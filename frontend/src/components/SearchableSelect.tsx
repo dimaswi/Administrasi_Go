@@ -45,12 +45,22 @@ export function SearchableSelect({
   disabled = false,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false)
+  const [triggerWidth, setTriggerWidth] = React.useState<number>(0)
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+
+  React.useEffect(() => {
+    if (open && triggerRef.current) {
+      setTriggerWidth(triggerRef.current.offsetWidth)
+    }
+  }, [open])
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
+            ref={triggerRef}
+            type="button"
             variant="outline"
             role="combobox"
             aria-expanded={open}
@@ -70,11 +80,15 @@ export function SearchableSelect({
         </span>
         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] min-w-[140px] p-0" align="start">
+      <PopoverContent
+        className="w-auto min-w-[140px] p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none"
+        align="start"
+        style={{ width: triggerWidth ? `${triggerWidth}px` : undefined }}
+      >
         <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+          <CommandInput placeholder={searchPlaceholder} className="h-9 text-xs" />
           <CommandList>
-            <CommandEmpty>{emptyMessage}</CommandEmpty>
+            <CommandEmpty className="py-4 text-center text-xs text-muted-foreground">{emptyMessage}</CommandEmpty>
             <CommandGroup>
               {options.map((option) => (
                 <CommandItem
@@ -84,6 +98,7 @@ export function SearchableSelect({
                     onValueChange(option.value === value ? "" : option.value)
                     setOpen(false)
                   }}
+                  className="text-xs rounded-none cursor-pointer"
                 >
                   <Check
                     className={cn(
@@ -91,7 +106,9 @@ export function SearchableSelect({
                       value === option.value ? "opacity-100" : "opacity-0"
                     )}
                   />
-                  {option.render ? option.render : option.label}
+                  <span className="truncate">
+                    {option.render ? option.render : option.label}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

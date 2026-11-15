@@ -6,6 +6,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface KpiTemplate {
@@ -27,6 +28,7 @@ interface KpiTemplate {
 
 export default function KpiTemplateIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<KpiTemplate[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -168,27 +170,31 @@ export default function KpiTemplateIndex() {
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/kpi/templates/${item.id}/edit`)}
-                        title="Edit Data"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                            setItemToDelete(item);
-                            setDeleteDialogOpen(true);
-                        }}
-                        title="Hapus Data"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('kpi.edit') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/kpi/templates/${item.id}/edit`)}
+                            title="Edit Data"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('kpi.delete') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => {
+                                setItemToDelete(item);
+                                setDeleteDialogOpen(true);
+                            }}
+                            title="Hapus Data"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -201,7 +207,7 @@ export default function KpiTemplateIndex() {
                 description="Kelola template dan standar indikator penilaian kinerja karyawan."
                 actions={[
                     { label: 'Kelola Kategori', href: '/hr/kpi/categories', variant: 'outline' },
-                    { label: 'Tambah Template', href: '/hr/kpi/templates/create', icon: Plus },
+                    ...(hasPermission('kpi.create') ? [{ label: 'Tambah Template', href: '/hr/kpi/templates/create', icon: Plus }] : []),
                 ]}
                 columns={columns}
                 data={paginatedData}

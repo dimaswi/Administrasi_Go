@@ -6,6 +6,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface PerformancePeriod {
@@ -23,6 +24,7 @@ interface PerformancePeriod {
 
 export default function PerformancePeriodIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<PerformancePeriod[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -147,27 +149,31 @@ export default function PerformancePeriodIndex() {
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/performance-periods/${item.id}/edit`)}
-                        title="Edit Data"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                            setItemToDelete(item);
-                            setDeleteDialogOpen(true);
-                        }}
-                        title="Hapus Data"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('performance_period.edit') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/performance-periods/${item.id}/edit`)}
+                            title="Edit Data"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('performance_period.delete') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => {
+                                setItemToDelete(item);
+                                setDeleteDialogOpen(true);
+                            }}
+                            title="Hapus Data"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -178,9 +184,9 @@ export default function PerformancePeriodIndex() {
             <IndexPage
                 title="Periode Penilaian Kinerja"
                 description="Kelola siklus penilaian kinerja bulanan, triwulan, semester, maupun tahunan."
-                actions={[
+                actions={hasPermission('performance_period.create') ? [
                     { label: 'Buat Periode Baru', href: '/hr/performance-periods/create', icon: Plus },
-                ]}
+                ] : undefined}
                 columns={columns}
                 data={paginatedData}
                 pagination={pagination}

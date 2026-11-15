@@ -20,12 +20,14 @@ import (
 type EmployeeHandler struct {
 	repo     *repository.EmployeeRepository
 	userRepo *repository.UserRepository
+	roleRepo *repository.RoleRepository
 }
 
-func NewEmployeeHandler(repo *repository.EmployeeRepository, userRepo *repository.UserRepository) *EmployeeHandler {
+func NewEmployeeHandler(repo *repository.EmployeeRepository, userRepo *repository.UserRepository, roleRepo *repository.RoleRepository) *EmployeeHandler {
 	return &EmployeeHandler{
 		repo:     repo,
 		userRepo: userRepo,
+		roleRepo: roleRepo,
 	}
 }
 
@@ -33,6 +35,7 @@ func (h *EmployeeHandler) GetAll(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	perPage, _ := strconv.Atoi(c.DefaultQuery("perPage", "10"))
 	search := c.Query("search")
+	scope := c.Query("scope")
 
 	if page < 1 {
 		page = 1
@@ -41,7 +44,37 @@ func (h *EmployeeHandler) GetAll(c *gin.Context) {
 		perPage = 10
 	}
 
-	result, err := h.repo.GetAll(page, perPage, search)
+	var viewerUserID *int
+	if scope == "hierarchy" {
+		isAdmin := false
+		if roleVal, exists := c.Get("role_id"); exists && h.roleRepo != nil {
+			var roleID int
+			if f, ok := roleVal.(float64); ok {
+				roleID = int(f)
+			} else if i, ok := roleVal.(int); ok {
+				roleID = i
+			}
+			if roleID > 0 {
+				if role, err := h.roleRepo.GetByID(roleID); err == nil && role != nil {
+					if role.Name == "super_admin" || role.Name == "admin" {
+						isAdmin = true
+					}
+				}
+			}
+		}
+		if !isAdmin {
+			if uidVal, exists := c.Get("user_id"); exists {
+				if f, ok := uidVal.(float64); ok {
+					uid := int(f)
+					viewerUserID = &uid
+				} else if i, ok := uidVal.(int); ok {
+					viewerUserID = &i
+				}
+			}
+		}
+	}
+
+	result, err := h.repo.GetAllScoped(page, perPage, search, viewerUserID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch employees"})
 		return

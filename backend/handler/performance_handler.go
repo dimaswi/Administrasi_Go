@@ -3,18 +3,69 @@ package handler
 import (
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 
 	"backend/models"
 	"backend/repository"
+
 	"github.com/gin-gonic/gin"
 )
 
-type PerformanceHandler struct {
-	repo *repository.PerformanceRepository
+func parseFlexDate(raw string) (time.Time, error) {
+	s := strings.TrimSpace(raw)
+	if t, err := time.Parse("2006-01-02", s); err == nil {
+		return t, nil
+	}
+	return time.Parse(time.RFC3339, s)
 }
 
-func NewPerformanceHandler(repo *repository.PerformanceRepository) *PerformanceHandler {
-	return &PerformanceHandler{repo: repo}
+type performancePeriodInput struct {
+	Name        string  `json:"name"`
+	Type        string  `json:"type"`
+	StartDate   string  `json:"start_date"`
+	EndDate     string  `json:"end_date"`
+	Status      string  `json:"status"`
+	Description *string `json:"description"`
+	IsCurrent   bool    `json:"is_current"`
+}
+
+func (in *performancePeriodInput) toModel() (*models.PerformancePeriod, error) {
+	start, err := parseFlexDate(in.StartDate)
+	if err != nil {
+		return nil, err
+	}
+	end, err := parseFlexDate(in.EndDate)
+	if err != nil {
+		return nil, err
+	}
+	return &models.PerformancePeriod{
+		Name:        in.Name,
+		Type:        in.Type,
+		StartDate:   start,
+		EndDate:     end,
+		Status:      in.Status,
+		Description: in.Description,
+		IsCurrent:   in.IsCurrent,
+	}, nil
+}
+
+type PerformanceHandler struct {
+	repo        *repository.PerformanceRepository
+	orgUnitRepo *repository.OrgUnitRepository
+	roleRepo    *repository.RoleRepository
+}
+
+func NewPerformanceHandler(
+	repo *repository.PerformanceRepository,
+	orgUnitRepo *repository.OrgUnitRepository,
+	roleRepo *repository.RoleRepository,
+) *PerformanceHandler {
+	return &PerformanceHandler{
+		repo:        repo,
+		orgUnitRepo: orgUnitRepo,
+		roleRepo:    roleRepo,
+	}
 }
 
 // ==================== Performance Periods ====================
@@ -47,12 +98,17 @@ func (h *PerformanceHandler) GetPeriodByID(c *gin.Context) {
 }
 
 func (h *PerformanceHandler) CreatePeriod(c *gin.Context) {
-	var p models.PerformancePeriod
-	if err := c.ShouldBindJSON(&p); err != nil {
+	var in performancePeriodInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.CreatePeriod(&p); err != nil {
+	p, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.CreatePeriod(p); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -65,12 +121,17 @@ func (h *PerformanceHandler) UpdatePeriod(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
-	var p models.PerformancePeriod
-	if err := c.ShouldBindJSON(&p); err != nil {
+	var in performancePeriodInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.UpdatePeriod(id, &p); err != nil {
+	p, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.UpdatePeriod(id, p); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -90,6 +151,37 @@ func (h *PerformanceHandler) DeletePeriod(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Period deleted successfully"})
 }
 
+func (h *PerformanceHandler) currentUserAndAdmin(c *gin.Context) (*int, bool) {
+	var userID *int
+	if uidVal, exists := c.Get("user_id"); exists {
+		if f, ok := uidVal.(float64); ok {
+			rid := int(f)
+			userID = &rid
+		} else if i, ok := uidVal.(int); ok {
+			userID = &i
+		}
+	}
+
+	isAdmin := false
+	if roleVal, exists := c.Get("role_id"); exists && h.roleRepo != nil {
+		var roleID int
+		if f, ok := roleVal.(float64); ok {
+			roleID = int(f)
+		} else if i, ok := roleVal.(int); ok {
+			roleID = i
+		}
+		if roleID > 0 {
+			if role, err := h.roleRepo.GetByID(roleID); err == nil && role != nil {
+				if role.Name == "super_admin" || role.Name == "admin" {
+					isAdmin = true
+				}
+			}
+		}
+	}
+
+	return userID, isAdmin
+}
+
 // ==================== Performance Reviews ====================
 
 func (h *PerformanceHandler) GetAllReviews(c *gin.Context) {
@@ -97,7 +189,13 @@ func (h *PerformanceHandler) GetAllReviews(c *gin.Context) {
 	periodID, _ := strconv.Atoi(c.Query("period_id"))
 	status := c.Query("status")
 
-	data, err := h.repo.GetAllReviews(search, periodID, status)
+	userID, isAdmin := h.currentUserAndAdmin(c)
+	var viewerUserID *int
+	if !isAdmin {
+		viewerUserID = userID
+	}
+
+	data, err := h.repo.GetAllReviews(search, periodID, status, viewerUserID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -111,6 +209,16 @@ func (h *PerformanceHandler) GetReviewByID(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
+
+	userID, isAdmin := h.currentUserAndAdmin(c)
+	if !isAdmin && userID != nil {
+		allowed, err := h.repo.CanUserAccessReview(id, *userID)
+		if err != nil || !allowed {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Anda tidak memiliki akses ke penilaian ini"})
+			return
+		}
+	}
+
 	r, err := h.repo.GetReviewByID(id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Review not found"})
@@ -124,6 +232,11 @@ func (h *PerformanceHandler) CreateReview(c *gin.Context) {
 	if err := c.ShouldBindJSON(&pr); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+	if pr.ReviewerID == nil && h.orgUnitRepo != nil {
+		if sup, err := h.orgUnitRepo.GetSupervisorByEmployeeID(pr.EmployeeID); err == nil && sup != nil {
+			pr.ReviewerID = &sup.UserID
+		}
 	}
 	if err := h.repo.CreateReview(&pr); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -179,6 +292,18 @@ func (h *PerformanceHandler) SubmitSelfReview(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+
+	userID, isAdmin := h.currentUserAndAdmin(c)
+	review, err := h.repo.GetReviewByID(id)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Review not found"})
+		return
+	}
+	if !isAdmin && (review.EmployeeUserID == nil || userID == nil || *review.EmployeeUserID != *userID) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Hanya pegawai yang dievaluasi yang dapat mengisi self review"})
+		return
+	}
+
 	if err := h.repo.SubmitSelfReview(id, req.Items, req.EmployeeNotes); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -206,14 +331,25 @@ func (h *PerformanceHandler) SubmitManagerReview(c *gin.Context) {
 		return
 	}
 
-	var reviewerID *int
-	if uidVal, exists := c.Get("user_id"); exists {
-		if f, ok := uidVal.(float64); ok {
-			rid := int(f)
-			reviewerID = &rid
-		} else if i, ok := uidVal.(int); ok {
-			reviewerID = &i
+	reviewerID, isAdmin := h.currentUserAndAdmin(c)
+
+	// Enforce organization hierarchy: only the assigned reviewer / hierarchy supervisor (or super_admin/admin) can submit manager review
+	review, err := h.repo.GetReviewByID(id)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Review not found"})
+		return
+	}
+
+	expectedReviewerID := review.ReviewerID
+	if expectedReviewerID == nil && h.orgUnitRepo != nil {
+		if sup, err := h.orgUnitRepo.GetSupervisorByEmployeeID(review.EmployeeID); err == nil && sup != nil {
+			expectedReviewerID = &sup.UserID
 		}
+	}
+
+	if !isAdmin && expectedReviewerID != nil && (reviewerID == nil || *reviewerID != *expectedReviewerID) {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Hanya atasan langsung sesuai hierarki organisasi yang dapat mengisi review atasan untuk karyawan ini"})
+		return
 	}
 
 	if err := h.repo.SubmitManagerReview(id, reviewerID, req.Items, req.ManagerNotes, req.Strengths, req.Improvements, req.DevelopmentPlan); err != nil {

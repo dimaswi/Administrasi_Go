@@ -4,14 +4,24 @@ import HrLayout from '@/layouts/hr-layout';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Shield, ShieldCheck } from 'lucide-react';
 import api from '@/lib/api';
 import { FormCard, FormSection } from '@/components/ui/form-card';
+import { RolePermissionPicker, type RolePermissionItem } from '@/components/RolePermissionPicker';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
 
 export default function RoleEdit() {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
+    const canManagePermissions = hasPermission('role.manage_permissions');
+
     const [loading, setLoading] = useState(false);
+    const [permLoading, setPermLoading] = useState(false);
+    const [permissions, setPermissions] = useState<RolePermissionItem[]>([]);
+    const [assignedIds, setAssignedIds] = useState<Set<number>>(new Set());
 
     const [formData, setFormData] = useState({
         name: '',
@@ -27,21 +37,69 @@ export default function RoleEdit() {
                     name: role.name || '',
                     description: role.description || ''
                 });
+
+                if (canManagePermissions) {
+                    setPermLoading(true);
+                    try {
+                        const [permRes, assignedRes] = await Promise.all([
+                            api.get('/permissions'),
+                            api.get(`/roles/${id}/permissions`),
+                        ]);
+                        setPermissions(permRes.data.data || []);
+                        setAssignedIds(new Set(assignedRes.data.data || []));
+                    } finally {
+                        setPermLoading(false);
+                    }
+                }
             } catch (err) {
                 console.error(err);
+                toast.error('Gagal memuat data role');
             }
         };
         fetchData();
-    }, [id]);
+    }, [id, canManagePermissions]);
+
+    const handleToggle = (permId: number) => {
+        setAssignedIds(prev => {
+            const next = new Set(prev);
+            if (next.has(permId)) {
+                next.delete(permId);
+            } else {
+                next.add(permId);
+            }
+            return next;
+        });
+    };
+
+    const handleSelectAllModule = (perms: RolePermissionItem[], selectAll: boolean) => {
+        setAssignedIds(prev => {
+            const next = new Set(prev);
+            perms.forEach(p => {
+                if (selectAll) {
+                    next.add(p.id);
+                } else {
+                    next.delete(p.id);
+                }
+            });
+            return next;
+        });
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setLoading(true);
         try {
             await api.put(`/roles/${id}`, formData);
+            if (canManagePermissions) {
+                await api.put(`/roles/${id}/permissions`, {
+                    permission_ids: Array.from(assignedIds)
+                });
+            }
+            toast.success('Role berhasil diperbarui');
             navigate('/hr/access/roles');
         } catch (error) {
             console.error(error);
+            toast.error('Gagal memperbarui role');
         } finally {
             setLoading(false);
         }
@@ -54,6 +112,20 @@ export default function RoleEdit() {
                 subtitle="Perbarui nama peran dan deskripsi wewenang akses"
                 icon={Shield}
                 onBack={() => navigate('/hr/access/roles')}
+                headerActions={
+                    canManagePermissions ? (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => navigate(`/hr/access/roles/${id}/permissions`)}
+                            className="h-8 px-3 rounded-none border-neutral-200 dark:border-neutral-800 shadow-none text-xs font-semibold gap-1.5"
+                        >
+                            <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
+                            Halaman Khusus Hak Akses
+                        </Button>
+                    ) : undefined
+                }
                 onSubmit={handleSubmit}
                 loading={loading}
                 submitText="Simpan Perubahan"
@@ -87,6 +159,21 @@ export default function RoleEdit() {
                         </div>
                     </div>
                 </FormSection>
+
+                {canManagePermissions && (
+                    <FormSection
+                        title={`2. Pemilihan Permission (${assignedIds.size} aktif)`}
+                        description="Pilih modul & aksi yang diizinkan untuk role ini"
+                    >
+                        <RolePermissionPicker
+                            permissions={permissions}
+                            assignedIds={assignedIds}
+                            loading={permLoading}
+                            onToggle={handleToggle}
+                            onSelectAllModule={handleSelectAllModule}
+                        />
+                    </FormSection>
+                )}
             </FormCard>
         </HrLayout>
     );

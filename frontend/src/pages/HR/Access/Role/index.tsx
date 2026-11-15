@@ -5,6 +5,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Plus, MoreHorizontal, Edit, Trash2, Shield, ShieldCheck } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -17,6 +18,7 @@ interface Role {
 export default function RoleIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     const [data, setData] = useState<Role[]>([]);
     const [loading, setLoading] = useState(true);
@@ -103,33 +105,39 @@ export default function RoleIndex() {
             className: 'w-[100px] text-right',
             render: (row: Role) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-amber-500 border-amber-200 hover:bg-amber-50"
-                        onClick={() => navigate(`/hr/access/roles/${row.id}/permissions`)}
-                        title="Atur Hak Akses"
-                    >
-                        <ShieldCheck className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/access/roles/${row.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDelete(row.id)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('role.manage_permissions') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-amber-500 border-amber-200 hover:bg-amber-50"
+                            onClick={() => navigate(`/hr/access/roles/${row.id}/permissions`)}
+                            title="Atur Hak Akses"
+                        >
+                            <ShieldCheck className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('role.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/access/roles/${row.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('role.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDelete(row.id)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -140,13 +148,13 @@ export default function RoleIndex() {
             <IndexPage
                 title="Daftar Role"
                 description="Kelola peran dan grup otorisasi pengguna"
-                actions={[
+                actions={hasPermission('role.create') ? [
                     {
                         label: 'Tambah Role',
                         href: '/hr/access/roles/create',
                         icon: Plus,
                     },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

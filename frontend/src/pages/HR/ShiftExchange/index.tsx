@@ -7,6 +7,7 @@ import { Plus, ArrowRightLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Check, X } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 function parseJwt(token: string) {
@@ -25,6 +26,7 @@ function parseJwt(token: string) {
 export default function ShiftExchangeIndex() {
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState([]);
     const [usersMap, setUsersMap] = useState<Record<string, string>>({});
     const [loading, setLoading] = useState(true);
@@ -124,7 +126,7 @@ export default function ShiftExchangeIndex() {
             label: '',
             className: 'w-[100px] text-right',
             render: (row: any) => {
-                if (row.status !== 'pending') return null;
+                if (row.status !== 'pending' || !hasPermission('shift_exchange.approve')) return null;
                 return (
                     <div className="flex items-center justify-end gap-2">
                         <Button size="icon" variant="outline" className="h-8 w-8 text-green-600 border-green-200 hover:bg-green-50" onClick={() => handleUpdateStatus(row.id, 'approved')} title="Approve">
@@ -144,7 +146,7 @@ export default function ShiftExchangeIndex() {
             <IndexPage
                 title="Tukar Shift"
                 description="Kelola pengajuan pertukaran jadwal dinas antar perawat/dokter"
-                actions={[{ label: 'Ajukan Tukar Shift', href: '/hr/shift-exchanges/create', icon: Plus }]}
+                actions={(hasPermission('shift_exchange.create') || hasPermission('shift_exchange.my_request')) ? [{ label: 'Ajukan Tukar Shift', href: '/hr/shift-exchanges/create', icon: Plus }] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

@@ -23,6 +23,7 @@ type PerformancePeriod struct {
 type PerformanceReview struct {
 	ID                int        `db:"id" json:"id"`
 	EmployeeID        int        `db:"employee_id" json:"employee_id"`
+	EmployeeUserID    *int       `db:"employee_user_id" json:"employee_user_id"`
 	EmployeeName      string     `db:"employee_name" json:"employee_name"`
 	EmployeeNik       string     `db:"employee_nik" json:"employee_nik"`
 	OrganizationUnit  *string    `db:"organization_unit" json:"organization_unit"`

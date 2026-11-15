@@ -23,6 +23,7 @@ interface DispositionWithDetails {
     incoming_sender: string;
     incoming_received_date: string;
     incoming_classification: string;
+    child_count?: number;
 }
 
 export default function DispositionIndex() {
@@ -145,45 +146,57 @@ export default function DispositionIndex() {
                 </div>
             )
         },
-        { 
-            label: 'Instruksi', 
+        {
+            label: 'Instruksi',
             key: 'instruction',
-            render: (item: DispositionWithDetails) => (
-                <div className="max-w-[250px]">
-                    <div className="text-sm font-medium">{item.instruction}</div>
-                    {item.deadline && (
-                        <div className="text-xs text-red-500 mt-1 flex items-center gap-1">
-                            Batas: {new Date(item.deadline).toLocaleDateString('id-ID')}
+            render: (item: DispositionWithDetails) => {
+                const isOverdue = item.deadline && item.status !== 'completed' && new Date(item.deadline) < new Date(new Date().toDateString());
+                return (
+                    <div className="max-w-[260px]">
+                        <div className="text-sm font-medium text-neutral-900 dark:text-white">{item.instruction}</div>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                            {item.deadline && (
+                                <span className={`text-[11px] font-mono ${isOverdue ? 'text-rose-600 font-semibold' : 'text-neutral-500'}`}>
+                                    Batas: {new Date(item.deadline).toLocaleDateString('id-ID')}
+                                    {isOverdue ? ' (Terlambat)' : ''}
+                                </span>
+                            )}
+                            {(item.child_count || 0) > 0 && (
+                                <Badge variant="outline" className="rounded-none text-[10px] font-mono px-1.5 py-0">
+                                    {item.child_count} Sub-Disposisi
+                                </Badge>
+                            )}
                         </div>
-                    )}
-                </div>
-            )
+                    </div>
+                );
+            }
         },
         {
             label: 'Prioritas & Status',
             key: 'priority',
             render: (item: DispositionWithDetails) => {
                 const statusMap: Record<string, { label: string, variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-                    'pending': { label: 'Pending', variant: 'destructive' },
-                    'read': { label: 'Dibaca', variant: 'secondary' },
-                    'in_progress': { label: 'Diproses', variant: 'outline' },
+                    'pending': { label: 'Menunggu', variant: 'destructive' },
+                    'read': { label: 'Sudah Dibaca', variant: 'secondary' },
+                    'in_progress': { label: 'Dalam Proses', variant: 'outline' },
                     'completed': { label: 'Selesai', variant: 'default' }
                 };
                 const mappedStatus = statusMap[item.status] || { label: item.status, variant: 'outline' };
-                
-                const priorityMap: Record<string, string> = {
-                    'low': 'bg-slate-100 text-slate-700',
-                    'normal': 'bg-blue-100 text-blue-700',
-                    'high': 'bg-orange-100 text-orange-700',
-                    'urgent': 'bg-red-100 text-red-700'
+
+                const priorityMap: Record<string, { label: string; cls: string }> = {
+                    'normal': { label: 'Normal', cls: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700' },
+                    'high': { label: 'Tinggi', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' },
+                    'urgent': { label: 'Mendesak', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800' }
                 };
-                const pClass = priorityMap[item.priority] || priorityMap['normal'];
+                const pInfo = priorityMap[item.priority] || priorityMap['normal'];
 
                 return (
                     <div className="flex flex-col gap-1.5 items-start">
-                        <Badge variant={mappedStatus.variant}>{mappedStatus.label}</Badge>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${pClass}`}>
-                            {item.priority.toUpperCase()}
+                        <Badge variant={mappedStatus.variant} className="rounded-none text-[10px] uppercase">
+                            {mappedStatus.label}
+                        </Badge>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-none border font-mono uppercase font-medium ${pInfo.cls}`}>
+                            {pInfo.label}
                         </span>
                     </div>
                 );
@@ -194,24 +207,24 @@ export default function DispositionIndex() {
             key: 'id',
             className: 'w-[120px] text-right',
             render: (item: DispositionWithDetails) => (
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex items-center justify-end gap-1.5">
                     {item.status === 'pending' && (
-                        <Button 
-                            variant="outline" 
-                            size="icon" 
-                            className="h-8 w-8 text-green-600 border-green-200 hover:bg-green-50"
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 rounded-none border-neutral-200 dark:border-neutral-800 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                             onClick={() => markAsRead(item.id)}
                             title="Tandai Dibaca"
                         >
                             <CheckCircle className="h-4 w-4" />
                         </Button>
                     )}
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/admin/incoming-letters/${item.incoming_letter_id}`)}
-                        title="Buka Surat"
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-8 w-8 rounded-none border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        onClick={() => navigate(`/admin/dispositions/${item.id}`)}
+                        title="Lihat Detail Disposisi"
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
@@ -248,8 +261,8 @@ export default function DispositionIndex() {
                         type: 'select',
                         placeholder: 'Semua Status',
                         options: [
-                            { value: 'pending', label: 'Pending' },
-                            { value: 'read', label: 'Dibaca' },
+                            { value: 'pending', label: 'Menunggu' },
+                            { value: 'read', label: 'Sudah Dibaca' },
                             { value: 'in_progress', label: 'Dalam Proses' },
                             { value: 'completed', label: 'Selesai' }
                         ]
@@ -260,10 +273,9 @@ export default function DispositionIndex() {
                         type: 'select',
                         placeholder: 'Semua Prioritas',
                         options: [
-                            { value: 'low', label: 'Low' },
                             { value: 'normal', label: 'Normal' },
-                            { value: 'high', label: 'High' },
-                            { value: 'urgent', label: 'Urgent' }
+                            { value: 'high', label: 'Tinggi' },
+                            { value: 'urgent', label: 'Mendesak' }
                         ]
                     }
                 ]}

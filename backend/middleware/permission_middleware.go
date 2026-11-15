@@ -9,6 +9,11 @@ import (
 
 // RequirePermission is a middleware that checks if the logged-in user has the required permission
 func RequirePermission(roleRepo *repository.RoleRepository, requiredPermission string) gin.HandlerFunc {
+	return RequireAnyPermission(roleRepo, requiredPermission)
+}
+
+// RequireAnyPermission checks if the logged-in user has at least one of the listed permissions
+func RequireAnyPermission(roleRepo *repository.RoleRepository, requiredPermissions ...string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		// Get role_id from context (set by JWTAuthMiddleware)
 		roleIDValue, exists := c.Get("role_id")
@@ -41,9 +46,14 @@ func RequirePermission(roleRepo *repository.RoleRepository, requiredPermission s
 			return
 		}
 
+		allowedSet := make(map[string]bool, len(requiredPermissions))
+		for _, reqPerm := range requiredPermissions {
+			allowedSet[reqPerm] = true
+		}
+
 		hasAccess := false
 		for _, perm := range permissions {
-			if perm == requiredPermission {
+			if allowedSet[perm] {
 				hasAccess = true
 				break
 			}

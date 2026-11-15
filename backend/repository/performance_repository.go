@@ -2,6 +2,7 @@ package repository
 
 import (
 	"fmt"
+	"math"
 
 	"backend/models"
 	"github.com/jmoiron/sqlx"
@@ -137,10 +138,11 @@ func (r *PerformanceRepository) DeletePeriod(id int) error {
 
 // ==================== Performance Reviews ====================
 
-func (r *PerformanceRepository) GetAllReviews(search string, periodID int, status string) ([]models.PerformanceReview, error) {
+func (r *PerformanceRepository) GetAllReviews(search string, periodID int, status string, viewerUserID *int) ([]models.PerformanceReview, error) {
 	query := `
 		SELECT 
 			pr.id, pr.employee_id,
+			e.user_id AS employee_user_id,
 			CONCAT(e.first_name, ' ', COALESCE(e.last_name, '')) AS employee_name,
 			e.employee_id AS employee_nik,
 			ou.name AS organization_unit,
@@ -148,7 +150,23 @@ func (r *PerformanceRepository) GetAllReviews(search string, periodID int, statu
 			pp.name AS period_name,
 			pr.reviewer_id,
 			u.name AS reviewer_name,
-			pr.status, pr.self_score, pr.manager_score, pr.final_score, pr.final_grade,
+			pr.status,
+			COALESCE(pr.self_score, (
+				SELECT ROUND((SUM(pri.self_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.self_score IS NOT NULL AND pri.weight > 0
+			)) AS self_score,
+			COALESCE(pr.manager_score, (
+				SELECT ROUND((SUM(pri.manager_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.manager_score IS NOT NULL AND pri.weight > 0
+			)) AS manager_score,
+			COALESCE(pr.final_score, (
+				SELECT ROUND((SUM(pri.manager_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.manager_score IS NOT NULL AND pri.weight > 0
+			)) AS final_score,
+			pr.final_grade,
 			pr.employee_notes, pr.manager_notes, pr.strengths, pr.improvements, pr.development_plan,
 			pr.self_reviewed_at, pr.manager_reviewed_at, pr.completed_at,
 			pr.created_at, pr.updated_at
@@ -177,6 +195,23 @@ func (r *PerformanceRepository) GetAllReviews(search string, periodID int, statu
 		args = append(args, status)
 		argIdx++
 	}
+	if viewerUserID != nil {
+		query += fmt.Sprintf(` AND (
+			e.user_id = $%d
+			OR pr.reviewer_id = $%d
+			OR e.organization_unit_id IN (
+				WITH RECURSIVE sub_units AS (
+					SELECT id FROM organization_units WHERE head_id = $%d
+					UNION ALL
+					SELECT ou.id FROM organization_units ou
+					INNER JOIN sub_units su ON ou.parent_id = su.id
+				)
+				SELECT id FROM sub_units
+			)
+		)`, argIdx, argIdx, argIdx)
+		args = append(args, *viewerUserID)
+		argIdx++
+	}
 
 	query += " ORDER BY pr.updated_at DESC"
 
@@ -200,15 +235,43 @@ func (r *PerformanceRepository) GetAllReviews(search string, periodID int, statu
 		} else {
 			list[i].StatusLabel = list[i].Status
 		}
+		if (list[i].FinalGrade == nil || *list[i].FinalGrade == "") && list[i].FinalScore != nil {
+			g := gradeFromScore(*list[i].FinalScore)
+			list[i].FinalGrade = &g
+		}
 	}
 
 	return list, nil
+}
+
+func (r *PerformanceRepository) CanUserAccessReview(reviewID, userID int) (bool, error) {
+	var count int
+	err := r.db.Get(&count, `
+		SELECT COUNT(*)
+		FROM performance_reviews pr
+		JOIN employees e ON e.id = pr.employee_id
+		WHERE pr.id = $1 AND (
+			e.user_id = $2
+			OR pr.reviewer_id = $2
+			OR e.organization_unit_id IN (
+				WITH RECURSIVE sub_units AS (
+					SELECT id FROM organization_units WHERE head_id = $2
+					UNION ALL
+					SELECT ou.id FROM organization_units ou
+					INNER JOIN sub_units su ON ou.parent_id = su.id
+				)
+				SELECT id FROM sub_units
+			)
+		)
+	`, reviewID, userID)
+	return count > 0, err
 }
 
 func (r *PerformanceRepository) GetReviewByID(id int) (*models.PerformanceReview, error) {
 	query := `
 		SELECT 
 			pr.id, pr.employee_id,
+			e.user_id AS employee_user_id,
 			CONCAT(e.first_name, ' ', COALESCE(e.last_name, '')) AS employee_name,
 			e.employee_id AS employee_nik,
 			ou.name AS organization_unit,
@@ -216,7 +279,23 @@ func (r *PerformanceRepository) GetReviewByID(id int) (*models.PerformanceReview
 			pp.name AS period_name,
 			pr.reviewer_id,
 			u.name AS reviewer_name,
-			pr.status, pr.self_score, pr.manager_score, pr.final_score, pr.final_grade,
+			pr.status,
+			COALESCE(pr.self_score, (
+				SELECT ROUND((SUM(pri.self_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.self_score IS NOT NULL AND pri.weight > 0
+			)) AS self_score,
+			COALESCE(pr.manager_score, (
+				SELECT ROUND((SUM(pri.manager_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.manager_score IS NOT NULL AND pri.weight > 0
+			)) AS manager_score,
+			COALESCE(pr.final_score, (
+				SELECT ROUND((SUM(pri.manager_score * pri.weight)::numeric / NULLIF(SUM(pri.weight), 0)), 2)
+				FROM performance_review_items pri
+				WHERE pri.review_id = pr.id AND pri.manager_score IS NOT NULL AND pri.weight > 0
+			)) AS final_score,
+			pr.final_grade,
 			pr.employee_notes, pr.manager_notes, pr.strengths, pr.improvements, pr.development_plan,
 			pr.self_reviewed_at, pr.manager_reviewed_at, pr.completed_at,
 			pr.created_at, pr.updated_at
@@ -254,7 +333,56 @@ func (r *PerformanceRepository) GetReviewByID(id int) (*models.PerformanceReview
 		pr.Items = []models.PerformanceReviewItem{}
 	}
 
+	if pr.SelfScore == nil {
+		pr.SelfScore = calculateWeightedScore(pr.Items, false)
+	}
+	if pr.ManagerScore == nil {
+		pr.ManagerScore = calculateWeightedScore(pr.Items, true)
+	}
+	if pr.FinalScore == nil && pr.ManagerScore != nil {
+		pr.FinalScore = pr.ManagerScore
+	}
+	if (pr.FinalGrade == nil || *pr.FinalGrade == "") && pr.FinalScore != nil {
+		g := gradeFromScore(*pr.FinalScore)
+		pr.FinalGrade = &g
+	}
+
 	return &pr, nil
+}
+
+func calculateWeightedScore(items []models.PerformanceReviewItem, useManager bool) *float64 {
+	var totalWeight float64
+	var weightedSum float64
+	for _, item := range items {
+		var val *float64
+		if useManager {
+			val = item.ManagerScore
+		} else {
+			val = item.SelfScore
+		}
+		if val != nil && item.Weight > 0 {
+			totalWeight += float64(item.Weight)
+			weightedSum += (*val) * float64(item.Weight)
+		}
+	}
+	if totalWeight <= 0 {
+		return nil
+	}
+	score := math.Round((weightedSum/totalWeight)*100) / 100
+	return &score
+}
+
+func gradeFromScore(score float64) string {
+	if score >= 90 {
+		return "A"
+	} else if score >= 80 {
+		return "B"
+	} else if score >= 70 {
+		return "C"
+	} else if score >= 60 {
+		return "D"
+	}
+	return "E"
 }
 
 func (r *PerformanceRepository) CreateReview(pr *models.PerformanceReview) error {
@@ -390,9 +518,6 @@ func (r *PerformanceRepository) SubmitSelfReview(reviewID int, items []models.Pe
 	}
 	defer tx.Rollback()
 
-	var totalWeight float64 = 0
-	var weightedSum float64 = 0
-
 	for _, item := range items {
 		_, err = tx.Exec(`
 			UPDATE performance_review_items SET
@@ -402,18 +527,13 @@ func (r *PerformanceRepository) SubmitSelfReview(reviewID int, items []models.Pe
 		if err != nil {
 			return err
 		}
-
-		if item.SelfScore != nil && item.Weight > 0 {
-			totalWeight += float64(item.Weight)
-			weightedSum += (*item.SelfScore) * float64(item.Weight)
-		}
 	}
 
-	var calculatedSelfScore *float64
-	if totalWeight > 0 {
-		score := weightedSum / totalWeight
-		calculatedSelfScore = &score
+	var dbItems []models.PerformanceReviewItem
+	if err = tx.Select(&dbItems, "SELECT weight, self_score FROM performance_review_items WHERE review_id = $1", reviewID); err != nil {
+		return err
 	}
+	calculatedSelfScore := calculateWeightedScore(dbItems, false)
 
 	_, err = tx.Exec(`
 		UPDATE performance_reviews SET
@@ -435,9 +555,6 @@ func (r *PerformanceRepository) SubmitManagerReview(reviewID int, reviewerID *in
 	}
 	defer tx.Rollback()
 
-	var totalWeight float64 = 0
-	var weightedSum float64 = 0
-
 	for _, item := range items {
 		_, err = tx.Exec(`
 			UPDATE performance_review_items SET
@@ -447,31 +564,16 @@ func (r *PerformanceRepository) SubmitManagerReview(reviewID int, reviewerID *in
 		if err != nil {
 			return err
 		}
-
-		if item.ManagerScore != nil && item.Weight > 0 {
-			totalWeight += float64(item.Weight)
-			weightedSum += (*item.ManagerScore) * float64(item.Weight)
-		}
 	}
 
-	var calculatedManagerScore *float64
+	var dbItems []models.PerformanceReviewItem
+	if err = tx.Select(&dbItems, "SELECT weight, manager_score FROM performance_review_items WHERE review_id = $1", reviewID); err != nil {
+		return err
+	}
+	calculatedManagerScore := calculateWeightedScore(dbItems, true)
 	var finalGrade *string
-	if totalWeight > 0 {
-		score := weightedSum / totalWeight
-		calculatedManagerScore = &score
-
-		var grade string
-		if score >= 90 {
-			grade = "A"
-		} else if score >= 80 {
-			grade = "B"
-		} else if score >= 70 {
-			grade = "C"
-		} else if score >= 60 {
-			grade = "D"
-		} else {
-			grade = "E"
-		}
+	if calculatedManagerScore != nil {
+		grade := gradeFromScore(*calculatedManagerScore)
 		finalGrade = &grade
 	}
 
@@ -491,11 +593,27 @@ func (r *PerformanceRepository) SubmitManagerReview(reviewID int, reviewerID *in
 }
 
 func (r *PerformanceRepository) CompleteReview(reviewID int) error {
+	var dbItems []models.PerformanceReviewItem
+	if err := r.db.Select(&dbItems, "SELECT weight, self_score, manager_score FROM performance_review_items WHERE review_id = $1", reviewID); err != nil {
+		return err
+	}
+	selfScore := calculateWeightedScore(dbItems, false)
+	managerScore := calculateWeightedScore(dbItems, true)
+	var finalGrade *string
+	if managerScore != nil {
+		g := gradeFromScore(*managerScore)
+		finalGrade = &g
+	}
+
 	_, err := r.db.Exec(`
 		UPDATE performance_reviews SET
+			self_score = COALESCE(self_score, $1),
+			manager_score = COALESCE(manager_score, $2),
+			final_score = COALESCE(final_score, $2),
+			final_grade = COALESCE(final_grade, $3),
 			status = 'completed', completed_at = NOW(), updated_at = NOW()
-		WHERE id = $1
-	`, reviewID)
+		WHERE id = $4
+	`, selfScore, managerScore, finalGrade, reviewID)
 	return err
 }
 

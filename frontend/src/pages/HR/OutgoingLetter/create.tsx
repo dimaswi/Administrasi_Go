@@ -42,7 +42,7 @@ export default function OutgoingLetterCreate() {
             try {
                 const token = localStorage.getItem('token');
                 // Fetch Templates
-                const resTpl = await fetch(getApiUrl(`/api/document-templates?per_page=1000`), {
+                const resTpl = await fetch(getApiUrl(`/api/document-templates?per_page=1000&is_active=1`), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const dataTpl = await resTpl.json();
@@ -268,7 +268,7 @@ export default function OutgoingLetterCreate() {
                                                                 : "Pilih template surat..."}
                                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                                         </PopoverTrigger>
-                                                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none" align="start">
+                                                        <PopoverContent className="w-[var(--anchor-width)] min-w-[240px] p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none" align="start">
                                                             <Command>
                                                                 <CommandInput placeholder="Cari template..." className="h-9 text-sm" />
                                                                 <CommandList>
@@ -277,7 +277,7 @@ export default function OutgoingLetterCreate() {
                                                                         {templates.map((t) => (
                                                                             <CommandItem
                                                                                 key={t.id}
-                                                                                value={`${t.code} ${t.name}`}
+                                                                                value={`${t.code} ${t.name} ${t.organization_unit_name || ''}`}
                                                                                 onSelect={() => {
                                                                                     setFormData({ ...formData, template_id: t.id.toString() });
                                                                                     setOpenTemplateBox(false);
@@ -290,7 +290,10 @@ export default function OutgoingLetterCreate() {
                                                                                         formData.template_id === t.id.toString() ? "opacity-100" : "opacity-0"
                                                                                     )}
                                                                                 />
-                                                                                {`[${t.code || t.id}] ${t.name}`}
+                                                                                <span>
+                                                                                    {`[${t.code || t.id}] ${t.name}`}
+                                                                                    {t.organization_unit_name ? ` — ${t.organization_unit_name}` : ''}
+                                                                                </span>
                                                                             </CommandItem>
                                                                         ))}
                                                                     </CommandGroup>

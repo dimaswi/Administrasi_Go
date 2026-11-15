@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, MoreHorizontal, Edit, Trash2, Eye, FileText } from 'lucide-react';
 import { buttonVariants, Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface EducationLevel {
@@ -18,6 +19,7 @@ interface EducationLevel {
 
 export default function EducationLevelIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<EducationLevel[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -105,24 +107,28 @@ export default function EducationLevelIndex() {
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/master-data/educationlevel/${item.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('education_level.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/master-data/educationlevel/${item.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('education_level.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -133,9 +139,9 @@ export default function EducationLevelIndex() {
             <IndexPage
                 title="Tingkat Pendidikan"
                 description="Kelola data tingkat pendidikan untuk sistem HR"
-                actions={[
+                actions={hasPermission('education_level.create') ? [
                     { label: 'Tambah Data', href: '/hr/master-data/educationlevel/create', icon: Plus },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

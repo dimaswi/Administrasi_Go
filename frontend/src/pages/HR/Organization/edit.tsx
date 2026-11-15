@@ -46,10 +46,14 @@ export default function OrganizationEdit() {
                     api.get('/org-units?perPage=100')
                 ]);
                 if (resEmp.data && resEmp.data.data) {
-                    setEmployees(resEmp.data.data.map((e: any) => ({
-                        value: e.id.toString(),
-                        label: `${e.first_name} ${e.last_name || ''} - ${e.position || 'No Position'}`
-                    })));
+                    setEmployees(
+                        resEmp.data.data
+                            .filter((e: any) => e.user_id)
+                            .map((e: any) => ({
+                                value: e.user_id.toString(),
+                                label: `${e.first_name} ${e.last_name || ''} - ${e.position || 'No Position'}`
+                            }))
+                    );
                 }
                 if (resOrg.data && resOrg.data.data) {
                     setOrgUnits(resOrg.data.data.map((o: any) => ({

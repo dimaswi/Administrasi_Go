@@ -5,6 +5,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Plus, MoreHorizontal, Edit, Trash2, Key } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -19,6 +20,7 @@ interface Permission {
 export default function PermissionIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     const [data, setData] = useState<Permission[]>([]);
     const [loading, setLoading] = useState(true);
@@ -119,24 +121,28 @@ export default function PermissionIndex() {
             className: 'w-[100px] text-right',
             render: (row: Permission) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/access/permissions/${row.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDelete(row.id)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('permission.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/access/permissions/${row.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('permission.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDelete(row.id)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -147,13 +153,13 @@ export default function PermissionIndex() {
             <IndexPage
                 title="Daftar Permission"
                 description="Kelola hak akses spesifik sistem"
-                actions={[
+                actions={hasPermission('permission.create') ? [
                     {
                         label: 'Tambah Permission',
                         href: '/hr/access/permissions/create',
                         icon: Plus,
                     },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

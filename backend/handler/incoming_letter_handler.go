@@ -7,10 +7,12 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"backend/models"
 	"backend/repository"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -66,7 +68,18 @@ func (h *IncomingLetterHandler) Create(c *gin.Context) {
 	}
 
 	orgUnitID, _ := strconv.ParseInt(c.PostForm("organization_unit_id"), 10, 64)
-	registeredBy, _ := strconv.ParseInt(c.PostForm("registered_by"), 10, 64) // Usually from context/JWT
+	registeredBy := int64(c.GetFloat64("user_id"))
+	if registeredBy <= 0 {
+		registeredBy, _ = strconv.ParseInt(c.PostForm("registered_by"), 10, 64)
+	}
+	if !h.repo.OrgUnitExists(c.Request.Context(), orgUnitID) {
+		resolvedID, err := h.repo.ResolveOrgUnitID(c.Request.Context(), registeredBy)
+		if err != nil || resolvedID <= 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Unit kerja tidak ditemukan. Pastikan minimal ada satu unit kerja aktif."})
+			return
+		}
+		orgUnitID = resolvedID
+	}
 	attachmentCount, _ := strconv.Atoi(c.PostForm("attachment_count"))
 
 	originalDate, _ := time.Parse("2006-01-02", c.PostForm("original_date"))
@@ -76,10 +89,15 @@ func (h *IncomingLetterHandler) Create(c *gin.Context) {
 	if desc := c.PostForm("attachment_description"); desc != "" {
 		attachmentDescription = &desc
 	}
-	
+
 	var notes *string
 	if n := c.PostForm("notes"); n != "" {
 		notes = &n
+	}
+
+	classification := strings.ToLower(strings.TrimSpace(c.PostForm("classification")))
+	if classification == "" {
+		classification = "biasa"
 	}
 
 	letter := &models.IncomingLetter{
@@ -90,7 +108,7 @@ func (h *IncomingLetterHandler) Create(c *gin.Context) {
 		Sender:                c.PostForm("sender"),
 		Subject:               c.PostForm("subject"),
 		Category:              c.PostForm("category"),
-		Classification:        c.PostForm("classification"),
+		Classification:        classification,
 		AttachmentCount:       attachmentCount,
 		AttachmentDescription: attachmentDescription,
 		OrganizationUnitID:    orgUnitID,
@@ -103,7 +121,7 @@ func (h *IncomingLetterHandler) Create(c *gin.Context) {
 	file, fileHeader, err := c.Request.FormFile("file")
 	if err == nil {
 		defer file.Close()
-		
+
 		// Create uploads directory if not exists
 		uploadDir := filepath.Join("uploads", "incoming_letters")
 		os.MkdirAll(uploadDir, os.ModePerm)
@@ -111,20 +129,20 @@ func (h *IncomingLetterHandler) Create(c *gin.Context) {
 		// Generate filename
 		filename := fmt.Sprintf("%d_%s", time.Now().Unix(), fileHeader.Filename)
 		filePath := filepath.Join(uploadDir, filename)
-		
+
 		out, err := os.Create(filePath)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Unable to save file"})
 			return
 		}
 		defer out.Close()
-		
+
 		_, err = io.Copy(out, file)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed saving file"})
 			return
 		}
-		
+
 		// Set logical path
 		logicalPath := "/uploads/incoming_letters/" + filename
 		letter.FilePath = &logicalPath
@@ -210,7 +228,7 @@ func (h *IncomingLetterHandler) Update(c *gin.Context) {
 	if val := c.PostForm("category"); val != "" {
 		letter.Category = val
 	}
-	if val := c.PostForm("classification"); val != "" {
+	if val := strings.ToLower(strings.TrimSpace(c.PostForm("classification"))); val != "" {
 		letter.Classification = val
 	}
 	if val := c.PostForm("attachment_count"); val != "" {

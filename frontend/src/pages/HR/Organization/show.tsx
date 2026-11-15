@@ -11,11 +11,32 @@ export default function OrganizationShow() {
     const navigate = useNavigate();
     const { id } = useParams();
     const [data, setData] = useState<any>(null);
+    const [headName, setHeadName] = useState<string>('-');
+    const [parentName, setParentName] = useState<string>('-');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        api.get(`/org-units/${id}`)
-            .then(res => setData(res.data))
+        Promise.all([
+            api.get(`/org-units/${id}`),
+            api.get('/employees?perPage=1000'),
+            api.get('/org-units?perPage=200'),
+        ])
+            .then(([unitRes, empRes, orgRes]) => {
+                const unit = unitRes.data;
+                setData(unit);
+
+                const emps: any[] = empRes.data?.data || [];
+                if (unit?.head_id) {
+                    const head = emps.find((e) => e.user_id === unit.head_id);
+                    setHeadName(head ? `${head.first_name} ${head.last_name || ''}`.trim() : `User #${unit.head_id}`);
+                }
+
+                const orgs: any[] = orgRes.data?.data || [];
+                if (unit?.parent_id) {
+                    const parent = orgs.find((o) => o.id === unit.parent_id);
+                    setParentName(parent ? `${parent.code} - ${parent.name}` : `Unit #${unit.parent_id}`);
+                }
+            })
             .finally(() => setLoading(false));
     }, [id]);
 
@@ -89,13 +110,13 @@ export default function OrganizationShow() {
                     </div>
 
                     <div className="border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/50">
-                        <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block">Induk Unit (Parent ID)</span>
-                        <span className="text-sm font-mono text-neutral-800 dark:text-neutral-200 mt-1 block">{data.parent_id || '-'}</span>
+                        <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block">Induk Unit</span>
+                        <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 mt-1 block">{parentName}</span>
                     </div>
 
                     <div className="border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/50">
-                        <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block">Kepala Unit (Head ID)</span>
-                        <span className="text-sm font-mono text-neutral-800 dark:text-neutral-200 mt-1 block">{data.head_id || '-'}</span>
+                        <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block">Kepala Unit</span>
+                        <span className="text-sm font-semibold text-neutral-800 dark:text-neutral-200 mt-1 block">{headName}</span>
                     </div>
 
                     <div className="border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/50">

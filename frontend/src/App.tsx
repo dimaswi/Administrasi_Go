@@ -10,6 +10,8 @@ import IncomingLetterCreate from './pages/HR/IncomingLetter/create';
 import IncomingLetterShow from './pages/HR/IncomingLetter/show';
 import IncomingLetterEdit from './pages/HR/IncomingLetter/edit';
 import DispositionIndex from './pages/HR/Disposition/index';
+import DispositionCreate from './pages/HR/Disposition/create';
+import DispositionShow from './pages/HR/Disposition/show';
 import OutgoingLetterIndex from './pages/HR/OutgoingLetter';
 import OutgoingLetterCreate from './pages/HR/OutgoingLetter/create';
 import OutgoingLetterEdit from './pages/HR/OutgoingLetter/edit';
@@ -21,6 +23,7 @@ import DocumentTemplatesIndex from './pages/Arsip/DocumentTemplates/index';
 import DocumentTemplatesCreate from './pages/Arsip/DocumentTemplates/create';
 import DocumentTemplatesEdit from './pages/Arsip/DocumentTemplates/edit';
 import DocumentTemplatesShow from './pages/Arsip/DocumentTemplates/show';
+import DocumentTemplatesDuplicate from './pages/Arsip/DocumentTemplates/duplicate';
 import EmployeeCreate from './pages/HR/Employee/create';
 import EmployeeEdit from './pages/HR/Employee/edit';
 import EmployeeShow from './pages/HR/Employee/show';
@@ -223,6 +226,8 @@ function App() {
           <Route path="/admin/incoming-letters/:id/edit" element={<ProtectedRoute><IncomingLetterEdit /></ProtectedRoute>} />
 
           <Route path="/admin/dispositions" element={<ProtectedRoute><DispositionIndex /></ProtectedRoute>} />
+          <Route path="/admin/dispositions/create" element={<ProtectedRoute><DispositionCreate /></ProtectedRoute>} />
+          <Route path="/admin/dispositions/:id" element={<ProtectedRoute><DispositionShow /></ProtectedRoute>} />
 
           <Route path="/admin/outgoing-letters" element={<ProtectedRoute><OutgoingLetterIndex /></ProtectedRoute>} />
           <Route path="/admin/outgoing-letters/create" element={<ProtectedRoute><OutgoingLetterCreate /></ProtectedRoute>} />
@@ -235,6 +240,7 @@ function App() {
           <Route path="/arsip/document-templates/create" element={<ProtectedRoute><DocumentTemplatesCreate /></ProtectedRoute>} />
           <Route path="/arsip/document-templates/:id" element={<ProtectedRoute><DocumentTemplatesShow /></ProtectedRoute>} />
           <Route path="/arsip/document-templates/:id/edit" element={<ProtectedRoute><DocumentTemplatesEdit /></ProtectedRoute>} />
+          <Route path="/arsip/document-templates/:id/duplicate" element={<ProtectedRoute><DocumentTemplatesDuplicate /></ProtectedRoute>} />
 
           {/* Master Data */}
           <Route path="/hr/master-data/jobcategory" element={<ProtectedRoute><JobCategoryIndex /></ProtectedRoute>} />

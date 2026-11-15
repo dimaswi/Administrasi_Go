@@ -8,6 +8,7 @@ import { Plus, MoreHorizontal, Edit, Trash2, Users } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -26,6 +27,7 @@ interface User {
 export default function UserIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     const [data, setData] = useState<User[]>([]);
     const [roles, setRoles] = useState<Role[]>([]);
@@ -154,24 +156,28 @@ export default function UserIndex() {
             className: 'w-[100px] text-right',
             render: (row: User) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/access/users/${row.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDelete(row.id)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('user.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/access/users/${row.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('user.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDelete(row.id)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -182,13 +188,13 @@ export default function UserIndex() {
             <IndexPage
                 title="Daftar User"
                 description="Kelola pengguna aplikasi administrasi HR"
-                actions={[
+                actions={hasPermission('user.create') ? [
                     {
                         label: 'Tambah User',
                         href: '/hr/access/users/create',
                         icon: Plus,
                     },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

@@ -84,6 +84,13 @@ export default function PerformanceReviewCreate() {
     const [periodId, setPeriodId] = useState('');
     const [employeeNotes, setEmployeeNotes] = useState('');
     const [items, setItems] = useState<ReviewItemForm[]>([]);
+    const [supervisor, setSupervisor] = useState<{
+        user_id: number;
+        name: string;
+        position?: string;
+        organization_unit_name?: string;
+    } | null>(null);
+    const [loadingSupervisor, setLoadingSupervisor] = useState(false);
 
     // Template Picker Modal State
     const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -95,7 +102,7 @@ export default function PerformanceReviewCreate() {
         const fetchInitialData = async () => {
             try {
                 const [empRes, periodRes, catRes, tplRes] = await Promise.all([
-                    api.get('/employees'),
+                    api.get('/employees?perPage=1000&scope=hierarchy'),
                     api.get('/performance-periods'),
                     api.get('/kpi/categories'),
                     api.get('/kpi/templates'),
@@ -219,6 +226,30 @@ export default function PerformanceReviewCreate() {
         return items.reduce((sum, item) => sum + (Number(item.weight) || 0), 0);
     }, [items]);
 
+    useEffect(() => {
+        if (!employeeId) {
+            setSupervisor(null);
+            return;
+        }
+        let cancelled = false;
+        setLoadingSupervisor(true);
+        api.get(`/employees/${employeeId}/supervisor`)
+            .then((res) => {
+                if (!cancelled) {
+                    setSupervisor(res.data?.data || null);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setSupervisor(null);
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingSupervisor(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [employeeId]);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!employeeId || !periodId) {
@@ -311,6 +342,28 @@ export default function PerformanceReviewCreate() {
                             />
                         </div>
                     </div>
+                    {employeeId && (
+                        <div className="mt-4 border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/50 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                            <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                                    Atasan / Penilai Langsung (Otomatis dari Hierarki Organisasi)
+                                </p>
+                                {loadingSupervisor ? (
+                                    <p className="text-xs text-neutral-400 font-mono mt-0.5">Mencari atasan berdasarkan unit organisasi...</p>
+                                ) : supervisor ? (
+                                    <p className="text-xs font-semibold text-neutral-900 dark:text-white mt-0.5">
+                                        {supervisor.name}
+                                        {supervisor.position ? ` • ${supervisor.position}` : ''}
+                                        {supervisor.organization_unit_name ? ` (Kepala ${supervisor.organization_unit_name})` : ''}
+                                    </p>
+                                ) : (
+                                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-0.5">
+                                        Belum ada kepala unit / atasan di atas unit pegawai ini.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
                 </FormSection>
 
                 {/* 2. Multiple KPI Indicators Section */}

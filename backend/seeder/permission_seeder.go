@@ -196,8 +196,11 @@ var AllPermissions = []PermDef{
 
 	{"performance_review.view", "Lihat Penilaian Kinerja", "Dapat melihat evaluasi kinerja karyawan", "Kinerja"},
 	{"performance_review.create", "Tambah Penilaian Kinerja", "Dapat membuat sesi penilaian kinerja baru", "Kinerja"},
-	{"performance_review.edit", "Edit Penilaian Kinerja", "Dapat menilai dan memperbarui evaluasi kinerja", "Kinerja"},
+	{"performance_review.edit", "Edit Penilaian Kinerja", "Dapat mengubah item dan indikator KPI penilaian kinerja", "Kinerja"},
 	{"performance_review.delete", "Hapus Penilaian Kinerja", "Dapat menghapus sesi penilaian kinerja", "Kinerja"},
+	{"performance_review.self_review", "Isi Self Review Kinerja", "Dapat mengisi penilaian mandiri (self review) pada evaluasi kinerja", "Kinerja"},
+	{"performance_review.manager_review", "Review Atasan (Manager) Kinerja", "Dapat mengisi dan melihat penilaian atasan pada evaluasi kinerja", "Kinerja"},
+	{"performance_review.complete", "Selesaikan Penilaian Kinerja", "Dapat memfinalisasi dan menyelesaikan sesi penilaian kinerja", "Kinerja"},
 
 	{"feedback_360.view", "Lihat 360 Feedback", "Dapat melihat sesi umpan balik 360 derajat", "Kinerja"},
 	{"feedback_360.create", "Tambah 360 Feedback", "Dapat membuat sesi survei 360 feedback baru", "Kinerja"},

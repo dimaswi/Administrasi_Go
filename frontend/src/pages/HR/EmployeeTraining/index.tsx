@@ -6,6 +6,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface EmployeeTraining {
@@ -26,6 +27,7 @@ interface EmployeeTraining {
 
 export default function EmployeeTrainingIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<EmployeeTraining[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -159,27 +161,31 @@ export default function EmployeeTrainingIndex() {
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/employee-trainings/${item.id}/edit`)}
-                        title="Edit Data"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                            setItemToDelete(item);
-                            setDeleteDialogOpen(true);
-                        }}
-                        title="Hapus Data"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('employee_training.edit') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/employee-trainings/${item.id}/edit`)}
+                            title="Edit Data"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('employee_training.delete') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => {
+                                setItemToDelete(item);
+                                setDeleteDialogOpen(true);
+                            }}
+                            title="Hapus Data"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -191,8 +197,8 @@ export default function EmployeeTrainingIndex() {
                 title="Peserta Training"
                 description="Pantau progres keikutsertaan, kelulusan, dan sertifikasi pelatihan staf."
                 actions={[
-                    { label: 'Daftar Program', href: '/hr/trainings', variant: 'outline' },
-                    { label: 'Daftarkan Peserta', href: '/hr/employee-trainings/create', icon: Plus },
+                    ...(hasPermission('training.view') ? [{ label: 'Daftar Program', href: '/hr/trainings', variant: 'outline' as const }] : []),
+                    ...(hasPermission('employee_training.create') ? [{ label: 'Daftarkan Peserta', href: '/hr/employee-trainings/create', icon: Plus }] : []),
                 ]}
                 columns={columns}
                 data={paginatedData}

@@ -19,6 +19,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import { toast } from 'sonner';
 import { Plus, MoreHorizontal, Edit, Trash2, Eye, Users, Key } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -37,6 +38,7 @@ interface Employee {
 export default function EmployeeIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     // State
     const [data, setData] = useState<Employee[]>([]);
@@ -365,7 +367,7 @@ export default function EmployeeIndex() {
             className: 'w-[150px] text-right',
             render: (emp: Employee) => (
                 <div className="flex items-center justify-end gap-2">
-                    {isAdmin && (
+                    {(isAdmin || hasPermission('employee.manage_account')) && (
                         <Button 
                             variant="outline" 
                             size="icon" 
@@ -376,33 +378,39 @@ export default function EmployeeIndex() {
                             <Key className="h-4 w-4" />
                         </Button>
                     )}
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-indigo-500 border-indigo-200 hover:bg-indigo-50"
-                        onClick={() => navigate(`/hr/employees/${emp.id}`)}
-                        title="Lihat Detail"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/employees/${emp.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDeleteClick(emp)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('employee.view') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-indigo-500 border-indigo-200 hover:bg-indigo-50"
+                            onClick={() => navigate(`/hr/employees/${emp.id}`)}
+                            title="Lihat Detail"
+                        >
+                            <Eye className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('employee.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/employees/${emp.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('employee.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDeleteClick(emp)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -413,13 +421,13 @@ export default function EmployeeIndex() {
             <IndexPage
                 title="Pegawai"
                 description="Kelola data pegawai"
-                actions={[
+                actions={hasPermission('employee.create') ? [
                     {
                         label: 'Tambah Pegawai',
                         href: '/hr/employees/create',
                         icon: Plus,
                     },
-                ]}
+                ] : undefined}
                 data={data}
                 columns={columns}
                 pagination={pagination}

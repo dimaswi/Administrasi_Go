@@ -17,6 +17,10 @@ func NewEmployeeRepository(db *sqlx.DB) *EmployeeRepository {
 }
 
 func (r *EmployeeRepository) GetAll(page int, perPage int, search string) (models.PaginatedResponse, error) {
+	return r.GetAllScoped(page, perPage, search, nil)
+}
+
+func (r *EmployeeRepository) GetAllScoped(page int, perPage int, search string, viewerUserID *int) (models.PaginatedResponse, error) {
 	var employees []models.Employee
 	
 	offset := (page - 1) * perPage
@@ -32,6 +36,14 @@ func (r *EmployeeRepository) GetAll(page int, perPage int, search string) (model
 		query += condition
 		countQuery += condition
 		args = append(args, "%"+search+"%")
+		argId++
+	}
+
+	if viewerUserID != nil {
+		scopeCond := " AND (user_id = $" + strconv.Itoa(argId) + " OR organization_unit_id IN (WITH RECURSIVE sub_units AS (SELECT id FROM organization_units WHERE head_id = $" + strconv.Itoa(argId) + " UNION ALL SELECT ou.id FROM organization_units ou INNER JOIN sub_units su ON ou.parent_id = su.id) SELECT id FROM sub_units))"
+		query += scopeCond
+		countQuery += scopeCond
+		args = append(args, *viewerUserID)
 		argId++
 	}
 

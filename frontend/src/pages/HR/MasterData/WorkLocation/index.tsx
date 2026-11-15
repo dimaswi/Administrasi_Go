@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LocationPickerMap } from '@/components/LocationPickerMap';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { toast } from 'sonner';
 
@@ -22,6 +23,7 @@ interface WorkLocation {
 }
 
 export default function WorkLocationIndex() {
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<WorkLocation[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -226,24 +228,28 @@ export default function WorkLocationIndex() {
             className: 'w-[100px] text-right',
             render: (item: WorkLocation) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => handleOpenEdit(item)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('work_location.edit') && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => handleOpenEdit(item)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('work_location.delete') && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -254,9 +260,9 @@ export default function WorkLocationIndex() {
             <IndexPage
                 title="Master Lokasi Presensi (Geofencing)"
                 description="Kelola daftar tempat & cabang lokasi kantor resmi untuk presensi pegawai"
-                actions={[
+                actions={hasPermission('work_location.create') ? [
                     { label: 'Tambah Lokasi Kantor', onClick: handleOpenCreate, icon: Plus },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

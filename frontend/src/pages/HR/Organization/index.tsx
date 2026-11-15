@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Plus, MoreHorizontal, Edit, Trash2, Eye, Building2, Network } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface OrganizationUnit {
@@ -38,6 +39,7 @@ interface OrganizationUnit {
 export default function OrganizationIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     // State
     const [data, setData] = useState<OrganizationUnit[]>([]);
@@ -190,33 +192,39 @@ export default function OrganizationIndex() {
             className: 'w-[100px] text-right',
             render: (unit: OrganizationUnit) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-indigo-500 border-indigo-200 hover:bg-indigo-50"
-                        onClick={() => navigate(`/hr/organizations/${unit.id}`)}
-                        title="Lihat Detail"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/organizations/${unit.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDeleteClick(unit)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('organization.view') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-indigo-500 border-indigo-200 hover:bg-indigo-50"
+                            onClick={() => navigate(`/hr/organizations/${unit.id}`)}
+                            title="Lihat Detail"
+                        >
+                            <Eye className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('organization.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/organizations/${unit.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('organization.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDeleteClick(unit)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -245,11 +253,11 @@ export default function OrganizationIndex() {
                         icon: Network,
                         variant: 'outline',
                     },
-                    {
+                    ...(hasPermission('organization.create') ? [{
                         label: 'Tambah Unit',
                         href: '/hr/organizations/create',
                         icon: Plus,
-                    },
+                    }] : []),
                 ]}
                 data={data}
                 columns={columns}

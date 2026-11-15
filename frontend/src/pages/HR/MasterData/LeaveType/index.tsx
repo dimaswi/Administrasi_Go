@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, MoreHorizontal, Edit, Trash2, Eye, FileText } from 'lucide-react';
 import { buttonVariants, Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface LeaveType {
@@ -19,6 +20,7 @@ interface LeaveType {
 
 export default function LeaveTypeIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<LeaveType[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -98,33 +100,37 @@ export default function LeaveTypeIndex() {
             className: 'w-[100px] text-right',
             render: (item: LeaveType) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
+                    <Button
+                        variant="outline"
+                        size="icon"
                         className="h-8 w-8 text-indigo-500 border-indigo-200 hover:bg-indigo-50"
                         onClick={() => navigate(`/hr/master-data/leavetype/${item.id}`)}
                         title="Lihat Detail"
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/master-data/leavetype/${item.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('leave_type.edit') && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/master-data/leavetype/${item.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('leave_type.delete') && (
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => { setItemToDelete(item); setDeleteDialogOpen(true); }}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -135,9 +141,9 @@ export default function LeaveTypeIndex() {
             <IndexPage
                 title="Jenis Cuti"
                 description="Kelola data jenis cuti untuk sistem HR"
-                actions={[
+                actions={hasPermission('leave_type.create') ? [
                     { label: 'Tambah Data', href: '/hr/master-data/leavetype/create', icon: Plus },
-                ]}
+                ] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

@@ -115,3 +115,19 @@ func (h *OrgUnitHandler) Delete(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Organization unit deleted successfully"})
 }
+
+func (h *OrgUnitHandler) GetSupervisorByEmployee(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid employee ID"})
+		return
+	}
+
+	supervisor, err := h.repo.GetSupervisorByEmployeeID(id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mencari atasan karyawan"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": supervisor})
+}

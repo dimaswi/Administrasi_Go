@@ -245,7 +245,7 @@ export function EmployeeSearchDialog() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 overflow-hidden max-w-2xl sm:rounded-2xl border bg-card shadow-2xl top-[20%] sm:top-[25%] translate-y-0"
+          className="p-0 overflow-hidden max-w-2xl sm:rounded-2xl border bg-card shadow-2xl"
           onKeyDown={handleDialogKeyDown}
         >
           <DialogHeader className="sr-only">

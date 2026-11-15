@@ -13,6 +13,7 @@ import { SearchableSelect } from '@/components/SearchableSelect';
 import { Eye, CheckCircle, XCircle, FileText, Plus, CalendarPlus, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface Leave {
   id: number;
@@ -31,6 +32,7 @@ interface Leave {
 }
 
 export default function LeaveMonitoring() {
+  const { hasPermission } = useAuth();
   const [leaves, setLeaves] = useState<Leave[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -305,7 +307,7 @@ export default function LeaveMonitoring() {
       className: 'w-[160px] text-right',
       render: (leave: Leave) => (
         <div className="flex items-center justify-end gap-1.5">
-          {leave.status?.toLowerCase() === 'pending' && (
+          {leave.status?.toLowerCase() === 'pending' && hasPermission('leave.approve') && (
             <>
               <Button 
                 size="sm"
@@ -342,13 +344,13 @@ export default function LeaveMonitoring() {
       <IndexPage
         title="Izin & Cuti Karyawan"
         description="Monitor dan kelola permohonan cuti, izin sakit, izin khusus, dan libur karyawan"
-        actions={[
+        actions={(hasPermission('leave.create') || hasPermission('leave.my_leave')) ? [
           {
             label: 'Catat Izin / Cuti',
             onClick: () => setCreateModalOpen(true),
             icon: Plus,
           }
-        ]}
+        ] : undefined}
         data={leaves}
         columns={columns}
         pagination={pagination}
@@ -411,8 +413,8 @@ export default function LeaveMonitoring() {
             </div>
           )}
           
-          <DialogFooter className={selectedLeave?.status === 'pending' ? 'justify-between' : 'justify-end'}>
-            {selectedLeave?.status === 'pending' ? (
+          <DialogFooter className={selectedLeave?.status === 'pending' && hasPermission('leave.approve') ? 'justify-between' : 'justify-end'}>
+            {selectedLeave?.status === 'pending' && hasPermission('leave.approve') ? (
               <>
                 <Button 
                   variant="destructive" 

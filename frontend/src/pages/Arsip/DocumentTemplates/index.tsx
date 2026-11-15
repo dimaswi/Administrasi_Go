@@ -16,6 +16,9 @@ interface Template {
     name: string;
     code: string;
     category: string | null;
+    organization_unit_id: number;
+    organization_unit_name?: string | null;
+    numbering_group_id?: number | null;
     description: string | null;
     is_active: boolean;
     created_at: string;
@@ -23,6 +26,12 @@ interface Template {
         id: number;
         name: string;
     };
+}
+
+interface OrgUnit {
+    id: number;
+    name: string;
+    code?: string;
 }
 
 const breadcrumbs = [
@@ -58,40 +67,61 @@ export default function DocumentTemplatesIndex() {
     
     const [isLoading, setIsLoading] = useState(true);
     const [deleteId, setDeleteId] = useState<number | null>(null);
+    const [orgUnits, setOrgUnits] = useState<OrgUnit[]>([]);
     const [filterValues, setFilterValues] = useState({
         search: searchParams.get('search') || '',
         category: searchParams.get('category') || '',
         is_active: searchParams.get('is_active') || '',
+        organization_unit_id: searchParams.get('organization_unit_id') || '',
     });
 
     useEffect(() => {
-        const fetchTemplates = async () => {
-            setIsLoading(true);
+        const fetchOrgUnits = async () => {
             try {
-                const query = new URLSearchParams(searchParams);
                 const token = localStorage.getItem('token');
-                const res = await fetch(getApiUrl(`/api/document-templates?${query.toString()}`), {
+                const res = await fetch(getApiUrl('/api/org-units?perPage=1000'), {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (res.ok) {
                     const json = await res.json();
-                    setTemplates({
-                        data: json.data,
-                        current_page: json.pagination_meta.current_page,
-                        last_page: json.pagination_meta.last_page,
-                        per_page: json.pagination_meta.per_page,
-                        total: json.pagination_meta.total,
-                        from: (json.pagination_meta.current_page - 1) * json.pagination_meta.per_page + 1,
-                        to: Math.min(json.pagination_meta.current_page * json.pagination_meta.per_page, json.pagination_meta.total),
-                    });
+                    setOrgUnits(json.data || []);
                 }
             } catch (err) {
                 console.error(err);
-                toast.error("Gagal mengambil data template");
-            } finally {
-                setIsLoading(false);
             }
         };
+        fetchOrgUnits();
+    }, []);
+
+    const fetchTemplates = async () => {
+        setIsLoading(true);
+        try {
+            const query = new URLSearchParams(searchParams);
+            const token = localStorage.getItem('token');
+            const res = await fetch(getApiUrl(`/api/document-templates?${query.toString()}`), {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const json = await res.json();
+                setTemplates({
+                    data: json.data,
+                    current_page: json.pagination_meta.current_page,
+                    last_page: json.pagination_meta.last_page,
+                    per_page: json.pagination_meta.per_page,
+                    total: json.pagination_meta.total,
+                    from: json.pagination_meta.total === 0 ? 0 : (json.pagination_meta.current_page - 1) * json.pagination_meta.per_page + 1,
+                    to: Math.min(json.pagination_meta.current_page * json.pagination_meta.per_page, json.pagination_meta.total),
+                });
+            }
+        } catch (err) {
+            console.error(err);
+            toast.error("Gagal mengambil data template");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchTemplates();
     }, [searchParams]);
 
@@ -112,7 +142,7 @@ export default function DocumentTemplatesIndex() {
     };
 
     const handleFilterReset = () => {
-        setFilterValues({ search: '', category: '', is_active: '' });
+        setFilterValues({ search: '', category: '', is_active: '', organization_unit_id: '' });
         setSearchParams(new URLSearchParams());
     };
 
@@ -146,8 +176,8 @@ export default function DocumentTemplatesIndex() {
             });
             if (res.ok) {
                 toast.success('Template berhasil dihapus');
-                setSearchParams(new URLSearchParams(searchParams));
                 setDeleteId(null);
+                fetchTemplates();
             } else {
                 toast.error('Gagal menghapus template');
             }
@@ -179,7 +209,7 @@ export default function DocumentTemplatesIndex() {
             });
             if (res.ok) {
                 toast.success('Status template berhasil diubah');
-                setSearchParams(new URLSearchParams(searchParams));
+                fetchTemplates();
             }
         } catch (err) {
             toast.error('Gagal mengubah status template');
@@ -216,6 +246,15 @@ export default function DocumentTemplatesIndex() {
             ),
         },
         {
+            key: 'organization_unit_name',
+            label: 'Unit Organisasi',
+            render: (template: Template) => (
+                <div className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                    {template.organization_unit_name || '-'}
+                </div>
+            ),
+        },
+        {
             key: 'category',
             label: 'Kategori',
             render: (template: Template) => (
@@ -247,7 +286,7 @@ export default function DocumentTemplatesIndex() {
         {
             key: 'actions',
             label: 'Aksi',
-            className: 'w-[140px] text-right',
+            className: 'w-[180px] text-right',
             render: (template: Template) => (
                 <div className="flex items-center justify-end gap-1">
                     <Link to={`/arsip/document-templates/${template.id}`}>
@@ -255,6 +294,13 @@ export default function DocumentTemplatesIndex() {
                             <Eye className="h-3.5 w-3.5" />
                         </Button>
                     </Link>
+                    {hasPermission('document_template.create') && (
+                        <Link to={`/arsip/document-templates/${template.id}/duplicate`}>
+                            <Button variant="outline" size="icon" className="h-8 w-8 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50" title="Duplikat / Share ke Unit Lain">
+                                <Copy className="h-3.5 w-3.5" />
+                            </Button>
+                        </Link>
+                    )}
                     {hasPermission('document_template.edit') && (
                         <>
                             <Link to={`/arsip/document-templates/${template.id}/edit`}>
@@ -297,6 +343,13 @@ export default function DocumentTemplatesIndex() {
     ];
 
     const filterFields = [
+        {
+            key: 'organization_unit_id',
+            label: 'Unit Organisasi',
+            type: 'select' as const,
+            placeholder: 'Semua Unit Organisasi',
+            options: orgUnits.map(ou => ({ value: String(ou.id), label: ou.name })),
+        },
         {
             key: 'category',
             label: 'Kategori',

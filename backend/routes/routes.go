@@ -70,7 +70,7 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 	// Setup Handlers
 	authHandler := handler.NewAuthHandler(authService)
 	orgUnitHandler := handler.NewOrgUnitHandler(orgUnitRepo)
-	employeeHandler := handler.NewEmployeeHandler(employeeRepo, userRepo)
+	employeeHandler := handler.NewEmployeeHandler(employeeRepo, userRepo, roleRepo)
 	workScheduleHandler := handler.NewWorkScheduleHandler(workScheduleRepo)
 	leaveHandler := handler.NewLeaveHandler(leaveRepo)
 	incomingLetterHandler := handler.NewIncomingLetterHandler(incomingLetterRepo)
@@ -100,7 +100,7 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 	trainingRepo := repository.NewTrainingRepository(db)
 	trainingHandler := handler.NewTrainingHandler(trainingRepo)
 	performanceRepo := repository.NewPerformanceRepository(db)
-	performanceHandler := handler.NewPerformanceHandler(performanceRepo)
+	performanceHandler := handler.NewPerformanceHandler(performanceRepo, orgUnitRepo, roleRepo)
 
 	employeeDetailRepo := repository.NewEmployeeDetailRepository(db)
 	employeeDetailHandler := handler.NewEmployeeDetailHandler(employeeDetailRepo)
@@ -128,9 +128,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				orgUnits.GET("", orgUnitHandler.GetAll)
 				orgUnits.GET("/:id", orgUnitHandler.GetByID)
-				orgUnits.POST("", orgUnitHandler.Create)
-				orgUnits.PUT("/:id", orgUnitHandler.Update)
-				orgUnits.DELETE("/:id", orgUnitHandler.Delete)
+				orgUnits.POST("", middleware.RequirePermission(roleRepo, "organization.create"), orgUnitHandler.Create)
+				orgUnits.PUT("/:id", middleware.RequirePermission(roleRepo, "organization.edit"), orgUnitHandler.Update)
+				orgUnits.DELETE("/:id", middleware.RequirePermission(roleRepo, "organization.delete"), orgUnitHandler.Delete)
 			}
 
 			// Master Data - Job Categories
@@ -138,9 +138,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				jobCategories.GET("", jobCategoryHandler.GetAll)
 				jobCategories.GET("/:id", jobCategoryHandler.GetByID)
-				jobCategories.POST("", jobCategoryHandler.Create)
-				jobCategories.PUT("/:id", jobCategoryHandler.Update)
-				jobCategories.DELETE("/:id", jobCategoryHandler.Delete)
+				jobCategories.POST("", middleware.RequirePermission(roleRepo, "job_category.create"), jobCategoryHandler.Create)
+				jobCategories.PUT("/:id", middleware.RequirePermission(roleRepo, "job_category.edit"), jobCategoryHandler.Update)
+				jobCategories.DELETE("/:id", middleware.RequirePermission(roleRepo, "job_category.delete"), jobCategoryHandler.Delete)
 			}
 
 			// Master Data - Employment Statuses
@@ -148,9 +148,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				employmentStatuses.GET("", employmentStatusHandler.GetAll)
 				employmentStatuses.GET("/:id", employmentStatusHandler.GetByID)
-				employmentStatuses.POST("", employmentStatusHandler.Create)
-				employmentStatuses.PUT("/:id", employmentStatusHandler.Update)
-				employmentStatuses.DELETE("/:id", employmentStatusHandler.Delete)
+				employmentStatuses.POST("", middleware.RequirePermission(roleRepo, "employment_status.create"), employmentStatusHandler.Create)
+				employmentStatuses.PUT("/:id", middleware.RequirePermission(roleRepo, "employment_status.edit"), employmentStatusHandler.Update)
+				employmentStatuses.DELETE("/:id", middleware.RequirePermission(roleRepo, "employment_status.delete"), employmentStatusHandler.Delete)
 			}
 
 			// Master Data - Education Levels
@@ -158,9 +158,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				educationLevels.GET("", educationLevelHandler.GetAll)
 				educationLevels.GET("/:id", educationLevelHandler.GetByID)
-				educationLevels.POST("", educationLevelHandler.Create)
-				educationLevels.PUT("/:id", educationLevelHandler.Update)
-				educationLevels.DELETE("/:id", educationLevelHandler.Delete)
+				educationLevels.POST("", middleware.RequirePermission(roleRepo, "education_level.create"), educationLevelHandler.Create)
+				educationLevels.PUT("/:id", middleware.RequirePermission(roleRepo, "education_level.edit"), educationLevelHandler.Update)
+				educationLevels.DELETE("/:id", middleware.RequirePermission(roleRepo, "education_level.delete"), educationLevelHandler.Delete)
 			}
 
 			// Master Data - Leave Types
@@ -168,9 +168,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				leaveTypes.GET("", leaveTypeHandler.GetAll)
 				leaveTypes.GET("/:id", leaveTypeHandler.GetByID)
-				leaveTypes.POST("", leaveTypeHandler.Create)
-				leaveTypes.PUT("/:id", leaveTypeHandler.Update)
-				leaveTypes.DELETE("/:id", leaveTypeHandler.Delete)
+				leaveTypes.POST("", middleware.RequirePermission(roleRepo, "leave_type.create"), leaveTypeHandler.Create)
+				leaveTypes.PUT("/:id", middleware.RequirePermission(roleRepo, "leave_type.edit"), leaveTypeHandler.Update)
+				leaveTypes.DELETE("/:id", middleware.RequirePermission(roleRepo, "leave_type.delete"), leaveTypeHandler.Delete)
 			}
 
 			// Access Management - Users
@@ -178,31 +178,31 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				users.GET("", userHandler.GetAll)
 				users.GET("/:id", userHandler.GetByID)
-				users.POST("", userHandler.Create)
-				users.PUT("/:id", userHandler.Update)
-				users.DELETE("/:id", userHandler.Delete)
+				users.POST("", middleware.RequirePermission(roleRepo, "user.create"), userHandler.Create)
+				users.PUT("/:id", middleware.RequirePermission(roleRepo, "user.edit"), userHandler.Update)
+				users.DELETE("/:id", middleware.RequirePermission(roleRepo, "user.delete"), userHandler.Delete)
 			}
 
 			// Access Management - Roles
 			roles := protected.Group("/roles")
 			{
-				roles.GET("", roleHandler.GetAll)
-				roles.GET("/:id", roleHandler.GetByID)
-				roles.POST("", roleHandler.Create)
-				roles.PUT("/:id", roleHandler.Update)
-				roles.DELETE("/:id", roleHandler.Delete)
-				roles.GET("/:id/permissions", roleHandler.GetPermissions)
-				roles.POST("/:id/permissions", roleHandler.AssignPermissions)
+				roles.GET("", middleware.RequirePermission(roleRepo, "role.view"), roleHandler.GetAll)
+				roles.GET("/:id", middleware.RequirePermission(roleRepo, "role.view"), roleHandler.GetByID)
+				roles.POST("", middleware.RequirePermission(roleRepo, "role.create"), roleHandler.Create)
+				roles.PUT("/:id", middleware.RequirePermission(roleRepo, "role.edit"), roleHandler.Update)
+				roles.DELETE("/:id", middleware.RequirePermission(roleRepo, "role.delete"), roleHandler.Delete)
+				roles.GET("/:id/permissions", middleware.RequirePermission(roleRepo, "role.manage_permissions"), roleHandler.GetPermissions)
+				roles.POST("/:id/permissions", middleware.RequirePermission(roleRepo, "role.manage_permissions"), roleHandler.AssignPermissions)
 			}
 
 			// Access Management - Permissions
 			permissions := protected.Group("/permissions")
 			{
-				permissions.GET("", permissionHandler.GetAll)
-				permissions.GET("/:id", permissionHandler.GetByID)
-				permissions.POST("", permissionHandler.Create)
-				permissions.PUT("/:id", permissionHandler.Update)
-				permissions.DELETE("/:id", permissionHandler.Delete)
+				permissions.GET("", middleware.RequirePermission(roleRepo, "permission.view"), permissionHandler.GetAll)
+				permissions.GET("/:id", middleware.RequirePermission(roleRepo, "permission.view"), permissionHandler.GetByID)
+				permissions.POST("", middleware.RequirePermission(roleRepo, "permission.create"), permissionHandler.Create)
+				permissions.PUT("/:id", middleware.RequirePermission(roleRepo, "permission.edit"), permissionHandler.Update)
+				permissions.DELETE("/:id", middleware.RequirePermission(roleRepo, "permission.delete"), permissionHandler.Delete)
 			}
 
 			// Employees
@@ -210,29 +210,30 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				employees.GET("", employeeHandler.GetAll)
 				employees.GET("/:id", employeeHandler.GetByID)
+				employees.GET("/:id/supervisor", orgUnitHandler.GetSupervisorByEmployee)
 				employees.GET("/by-user/:userId", employeeHandler.GetByUserID)
-				employees.POST("", employeeHandler.Create)
-				employees.PUT("/:id", employeeHandler.Update)
-				employees.POST("/:id/account", employeeHandler.ManageAccount)
-				employees.POST("/:id/register-face", employeeHandler.RegisterFace)
+				employees.POST("", middleware.RequirePermission(roleRepo, "employee.create"), employeeHandler.Create)
+				employees.PUT("/:id", middleware.RequirePermission(roleRepo, "employee.edit"), employeeHandler.Update)
+				employees.POST("/:id/account", middleware.RequirePermission(roleRepo, "employee.manage_account"), employeeHandler.ManageAccount)
+				employees.POST("/:id/register-face", middleware.RequirePermission(roleRepo, "employee.face_register"), employeeHandler.RegisterFace)
 
 				// Employee Details - Family
 				employees.GET("/:id/families", employeeDetailHandler.GetFamilies)
-				employees.POST("/:id/families", employeeDetailHandler.CreateFamily)
-				employees.PUT("/:id/families/:detailId", employeeDetailHandler.UpdateFamily)
-				employees.DELETE("/:id/families/:detailId", employeeDetailHandler.DeleteFamily)
+				employees.POST("/:id/families", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.CreateFamily)
+				employees.PUT("/:id/families/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.UpdateFamily)
+				employees.DELETE("/:id/families/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.DeleteFamily)
 
 				// Employee Details - Education
 				employees.GET("/:id/educations", employeeDetailHandler.GetEducations)
-				employees.POST("/:id/educations", employeeDetailHandler.CreateEducation)
-				employees.PUT("/:id/educations/:detailId", employeeDetailHandler.UpdateEducation)
-				employees.DELETE("/:id/educations/:detailId", employeeDetailHandler.DeleteEducation)
+				employees.POST("/:id/educations", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.CreateEducation)
+				employees.PUT("/:id/educations/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.UpdateEducation)
+				employees.DELETE("/:id/educations/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.DeleteEducation)
 
 				// Employee Details - Work History
 				employees.GET("/:id/work-histories", employeeDetailHandler.GetWorkHistories)
-				employees.POST("/:id/work-histories", employeeDetailHandler.CreateWorkHistory)
-				employees.PUT("/:id/work-histories/:detailId", employeeDetailHandler.UpdateWorkHistory)
-				employees.DELETE("/:id/work-histories/:detailId", employeeDetailHandler.DeleteWorkHistory)
+				employees.POST("/:id/work-histories", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.CreateWorkHistory)
+				employees.PUT("/:id/work-histories/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.UpdateWorkHistory)
+				employees.DELETE("/:id/work-histories/:detailId", middleware.RequirePermission(roleRepo, "employee.edit"), employeeDetailHandler.DeleteWorkHistory)
 			}
 
 			// Work Schedules
@@ -240,9 +241,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				workSchedules.GET("", workScheduleHandler.GetAll)
 				workSchedules.GET("/:id", workScheduleHandler.GetByID)
-				workSchedules.POST("", workScheduleHandler.Create)
-				workSchedules.PUT("/:id", workScheduleHandler.Update)
-				workSchedules.DELETE("/:id", workScheduleHandler.Delete)
+				workSchedules.POST("", middleware.RequirePermission(roleRepo, "work_schedule.create"), workScheduleHandler.Create)
+				workSchedules.PUT("/:id", middleware.RequirePermission(roleRepo, "work_schedule.edit"), workScheduleHandler.Update)
+				workSchedules.DELETE("/:id", middleware.RequirePermission(roleRepo, "work_schedule.delete"), workScheduleHandler.Delete)
 			}
 
 			// Leaves
@@ -251,24 +252,24 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 				leaves.GET("", leaveHandler.GetAll)
 				leaves.GET("/:id", leaveHandler.GetByID)
 				leaves.POST("", leaveHandler.Create)
-				leaves.PUT("/:id/status", leaveHandler.UpdateStatus)
+				leaves.PUT("/:id/status", middleware.RequirePermission(roleRepo, "leave.approve"), leaveHandler.UpdateStatus)
 			}
 
 			// Employee Schedules
 			employeeSchedules := protected.Group("/employee-schedules")
 			{
-				employeeSchedules.GET("", employeeScheduleHandler.GetAll)
-				employeeSchedules.POST("", employeeScheduleHandler.Create)
+				employeeSchedules.GET("", middleware.RequirePermission(roleRepo, "employee_schedule.view"), employeeScheduleHandler.GetAll)
+				employeeSchedules.POST("", middleware.RequirePermission(roleRepo, "employee_schedule.manage"), employeeScheduleHandler.Create)
 			}
 
 			// Roster Schedules
 			rosterSchedules := protected.Group("/roster-schedules")
 			{
-				rosterSchedules.GET("", rosterScheduleHandler.GetAll)
-				rosterSchedules.POST("", rosterScheduleHandler.Create)
-				rosterSchedules.GET("/unit/:unit_id/:year_month", rosterScheduleHandler.GetByUnitAndMonth)
-				rosterSchedules.POST("/assign", rosterScheduleHandler.AssignShift)
-				rosterSchedules.POST("/auto-generate", rosterScheduleHandler.AutoGenerate)
+				rosterSchedules.GET("", middleware.RequirePermission(roleRepo, "roster.view"), rosterScheduleHandler.GetAll)
+				rosterSchedules.POST("", middleware.RequirePermission(roleRepo, "roster.create"), rosterScheduleHandler.Create)
+				rosterSchedules.GET("/unit/:unit_id/:year_month", middleware.RequirePermission(roleRepo, "roster.view"), rosterScheduleHandler.GetByUnitAndMonth)
+				rosterSchedules.POST("/assign", middleware.RequirePermission(roleRepo, "roster.create"), rosterScheduleHandler.AssignShift)
+				rosterSchedules.POST("/auto-generate", middleware.RequirePermission(roleRepo, "roster.auto_generate"), rosterScheduleHandler.AutoGenerate)
 			}
 
 			// Shift Exchanges
@@ -276,7 +277,7 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				shiftExchanges.GET("", shiftExchangeHandler.GetAll)
 				shiftExchanges.POST("", shiftExchangeHandler.Create)
-				shiftExchanges.PUT("/:id/status", shiftExchangeHandler.UpdateStatus)
+				shiftExchanges.PUT("/:id/status", middleware.RequirePermission(roleRepo, "shift_exchange.approve"), shiftExchangeHandler.UpdateStatus)
 			}
 
 			// Work Locations (Geofencing Master)
@@ -284,9 +285,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				workLocations.GET("", workLocationHandler.GetAll)
 				workLocations.GET("/:id", workLocationHandler.GetByID)
-				workLocations.POST("", workLocationHandler.Create)
-				workLocations.PUT("/:id", workLocationHandler.Update)
-				workLocations.DELETE("/:id", workLocationHandler.Delete)
+				workLocations.POST("", middleware.RequirePermission(roleRepo, "work_location.create"), workLocationHandler.Create)
+				workLocations.PUT("/:id", middleware.RequirePermission(roleRepo, "work_location.edit"), workLocationHandler.Update)
+				workLocations.DELETE("/:id", middleware.RequirePermission(roleRepo, "work_location.delete"), workLocationHandler.Delete)
 			}
 
 			// Attendances
@@ -296,7 +297,7 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 				attendances.GET("/today-status", attendanceHandler.GetTodayStatus)
 				attendances.POST("/check-in", attendanceHandler.CheckIn)
 				attendances.POST("/check-out", attendanceHandler.CheckOut)
-				attendances.PUT("/:id", attendanceHandler.Update)
+				attendances.PUT("/:id", middleware.RequirePermission(roleRepo, "attendance.edit"), attendanceHandler.Update)
 			}
 
 			// Incoming Letters
@@ -317,6 +318,8 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			{
 				documentTemplates.GET("", middleware.RequirePermission(roleRepo, "document_template.view"), documentTemplateHandler.GetAll)
 				documentTemplates.GET("/:id", middleware.RequirePermission(roleRepo, "document_template.view"), documentTemplateHandler.GetByID)
+				documentTemplates.GET("/:id/duplicate-info", middleware.RequirePermission(roleRepo, "document_template.create"), documentTemplateHandler.DuplicateInfo)
+				documentTemplates.POST("/:id/duplicate", middleware.RequirePermission(roleRepo, "document_template.create"), documentTemplateHandler.Duplicate)
 				documentTemplates.POST("", middleware.RequirePermission(roleRepo, "document_template.create"), documentTemplateHandler.Create)
 				documentTemplates.PUT("/:id", middleware.RequirePermission(roleRepo, "document_template.edit"), documentTemplateHandler.Update)
 				documentTemplates.DELETE("/:id", middleware.RequirePermission(roleRepo, "document_template.delete"), documentTemplateHandler.Delete)
@@ -339,8 +342,11 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			dispositions := protected.Group("/dispositions")
 			{
 				dispositions.GET("", middleware.RequirePermission(roleRepo, "disposition.view"), dispositionHandler.GetMyDispositions)
+				dispositions.GET("/:id", middleware.RequirePermission(roleRepo, "disposition.view"), dispositionHandler.Show)
 				dispositions.POST("", middleware.RequirePermission(roleRepo, "disposition.create"), dispositionHandler.Create)
 				dispositions.PUT("/:id/status", middleware.RequirePermission(roleRepo, "disposition.update_status"), dispositionHandler.UpdateStatus)
+				dispositions.POST("/:id/follow-ups", middleware.RequirePermission(roleRepo, "disposition.add_follow_up"), dispositionHandler.StoreFollowUp)
+				dispositions.DELETE("/:id", middleware.RequirePermission(roleRepo, "disposition.delete"), dispositionHandler.Delete)
 			}
 
 			// Rooms
@@ -356,39 +362,39 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			// Meetings
 			meetings := protected.Group("/meetings")
 			{
-				meetings.GET("", meetingHandler.GetAll)
-				meetings.GET("/:id", meetingHandler.GetByID)
-				meetings.POST("", meetingHandler.Create)
+				meetings.GET("", middleware.RequirePermission(roleRepo, "meeting.view"), meetingHandler.GetAll)
+				meetings.GET("/:id", middleware.RequirePermission(roleRepo, "meeting.view"), meetingHandler.GetByID)
+				meetings.POST("", middleware.RequirePermission(roleRepo, "meeting.create"), meetingHandler.Create)
 				meetings.PUT("/:id", middleware.RequirePermission(roleRepo, "meeting.edit"), meetingHandler.Update)
 				meetings.DELETE("/:id", middleware.RequirePermission(roleRepo, "meeting.delete"), meetingHandler.Delete)
 
 				// Lifecycle
-				meetings.POST("/:id/start", meetingHandler.StartMeeting)
-				meetings.PUT("/:id/complete", meetingHandler.CompleteMeeting)
-				meetings.POST("/:id/cancel", meetingHandler.CancelMeeting)
+				meetings.POST("/:id/start", middleware.RequirePermission(roleRepo, "meeting.complete"), meetingHandler.StartMeeting)
+				meetings.PUT("/:id/complete", middleware.RequirePermission(roleRepo, "meeting.complete"), meetingHandler.CompleteMeeting)
+				meetings.POST("/:id/cancel", middleware.RequirePermission(roleRepo, "meeting.complete"), meetingHandler.CancelMeeting)
 
 				// Participants
-				meetings.GET("/:id/participants", meetingHandler.GetParticipants)
-				meetings.POST("/:id/participants", meetingHandler.AddParticipant)
-				meetings.DELETE("/:id/participants/:participantId", meetingHandler.RemoveParticipant)
-				meetings.PUT("/:id/participants/:participantId/attendance", meetingHandler.UpdateAttendance)
+				meetings.GET("/:id/participants", middleware.RequirePermission(roleRepo, "meeting.view"), meetingHandler.GetParticipants)
+				meetings.POST("/:id/participants", middleware.RequirePermission(roleRepo, "meeting.manage-participants"), meetingHandler.AddParticipant)
+				meetings.DELETE("/:id/participants/:participantId", middleware.RequirePermission(roleRepo, "meeting.manage-participants"), meetingHandler.RemoveParticipant)
+				meetings.PUT("/:id/participants/:participantId/attendance", middleware.RequirePermission(roleRepo, "meeting.mark-attendance"), meetingHandler.UpdateAttendance)
 
 				// Action Items
-				meetings.GET("/:id/action-items", meetingHandler.GetActionItems)
-				meetings.POST("/:id/action-items", meetingHandler.CreateActionItem)
-				meetings.PUT("/:id/action-items/:itemId", meetingHandler.UpdateActionItem)
-				meetings.DELETE("/:id/action-items/:itemId", meetingHandler.DeleteActionItem)
+				meetings.GET("/:id/action-items", middleware.RequirePermission(roleRepo, "meeting.view"), meetingHandler.GetActionItems)
+				meetings.POST("/:id/action-items", middleware.RequirePermission(roleRepo, "meeting.edit"), meetingHandler.CreateActionItem)
+				meetings.PUT("/:id/action-items/:itemId", middleware.RequirePermission(roleRepo, "meeting.edit"), meetingHandler.UpdateActionItem)
+				meetings.DELETE("/:id/action-items/:itemId", middleware.RequirePermission(roleRepo, "meeting.edit"), meetingHandler.DeleteActionItem)
 
 				// Docs
-				meetings.GET("/:id/generate-memo", meetingHandler.GenerateMemo)
-				meetings.GET("/:id/generate-attendance", meetingHandler.GenerateAttendance)
-				meetings.GET("/:id/generate-invitation", meetingHandler.GenerateInvitation)
+				meetings.GET("/:id/generate-memo", middleware.RequirePermission(roleRepo, "meeting.generate-documents"), meetingHandler.GenerateMemo)
+				meetings.GET("/:id/generate-attendance", middleware.RequirePermission(roleRepo, "meeting.generate-documents"), meetingHandler.GenerateAttendance)
+				meetings.GET("/:id/generate-invitation", middleware.RequirePermission(roleRepo, "meeting.generate-documents"), meetingHandler.GenerateInvitation)
 
 				// Features
 				meetings.POST("/:id/check-in", meetingHandler.CheckIn)
 				meetings.POST("/check-in-by-token", meetingHandler.CheckInByToken)
-				meetings.PUT("/:id/memo", meetingHandler.UpdateMemo)
-				meetings.POST("/:id/generate-checkin-token", meetingHandler.GenerateCheckinToken)
+				meetings.PUT("/:id/memo", middleware.RequirePermission(roleRepo, "meeting.complete"), meetingHandler.UpdateMemo)
+				meetings.POST("/:id/generate-checkin-token", middleware.RequirePermission(roleRepo, "meeting.mark-attendance"), meetingHandler.GenerateCheckinToken)
 			}
 
 			// Settings
@@ -405,79 +411,79 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 				// Categories
 				kpi.GET("/categories", kpiHandler.GetAllCategories)
 				kpi.GET("/categories/:id", kpiHandler.GetCategoryByID)
-				kpi.POST("/categories", kpiHandler.CreateCategory)
-				kpi.PUT("/categories/:id", kpiHandler.UpdateCategory)
-				kpi.DELETE("/categories/:id", kpiHandler.DeleteCategory)
+				kpi.POST("/categories", middleware.RequirePermission(roleRepo, "kpi.create"), kpiHandler.CreateCategory)
+				kpi.PUT("/categories/:id", middleware.RequirePermission(roleRepo, "kpi.edit"), kpiHandler.UpdateCategory)
+				kpi.DELETE("/categories/:id", middleware.RequirePermission(roleRepo, "kpi.delete"), kpiHandler.DeleteCategory)
 
 				// Templates
 				kpi.GET("/templates", kpiHandler.GetAllTemplates)
 				kpi.GET("/templates/:id", kpiHandler.GetTemplateByID)
-				kpi.POST("/templates", kpiHandler.CreateTemplate)
-				kpi.PUT("/templates/:id", kpiHandler.UpdateTemplate)
-				kpi.DELETE("/templates/:id", kpiHandler.DeleteTemplate)
+				kpi.POST("/templates", middleware.RequirePermission(roleRepo, "kpi.create"), kpiHandler.CreateTemplate)
+				kpi.PUT("/templates/:id", middleware.RequirePermission(roleRepo, "kpi.edit"), kpiHandler.UpdateTemplate)
+				kpi.DELETE("/templates/:id", middleware.RequirePermission(roleRepo, "kpi.delete"), kpiHandler.DeleteTemplate)
 			}
 
 			// Trainings (Master Data Program Training)
 			trainings := protected.Group("/trainings")
 			{
-				trainings.GET("", trainingHandler.GetAllTrainings)
-				trainings.GET("/:id", trainingHandler.GetTrainingByID)
-				trainings.POST("", trainingHandler.CreateTraining)
-				trainings.PUT("/:id", trainingHandler.UpdateTraining)
-				trainings.DELETE("/:id", trainingHandler.DeleteTraining)
+				trainings.GET("", middleware.RequirePermission(roleRepo, "training.view"), trainingHandler.GetAllTrainings)
+				trainings.GET("/:id", middleware.RequirePermission(roleRepo, "training.view"), trainingHandler.GetTrainingByID)
+				trainings.POST("", middleware.RequirePermission(roleRepo, "training.create"), trainingHandler.CreateTraining)
+				trainings.PUT("/:id", middleware.RequirePermission(roleRepo, "training.edit"), trainingHandler.UpdateTraining)
+				trainings.DELETE("/:id", middleware.RequirePermission(roleRepo, "training.delete"), trainingHandler.DeleteTraining)
 			}
 
 			// Employee Trainings (Peserta Training)
 			employeeTrainings := protected.Group("/employee-trainings")
 			{
-				employeeTrainings.GET("", trainingHandler.GetAllEmployeeTrainings)
-				employeeTrainings.GET("/:id", trainingHandler.GetEmployeeTrainingByID)
-				employeeTrainings.POST("", trainingHandler.CreateEmployeeTraining)
-				employeeTrainings.PUT("/:id", trainingHandler.UpdateEmployeeTraining)
-				employeeTrainings.DELETE("/:id", trainingHandler.DeleteEmployeeTraining)
+				employeeTrainings.GET("", middleware.RequirePermission(roleRepo, "employee_training.view"), trainingHandler.GetAllEmployeeTrainings)
+				employeeTrainings.GET("/:id", middleware.RequirePermission(roleRepo, "employee_training.view"), trainingHandler.GetEmployeeTrainingByID)
+				employeeTrainings.POST("", middleware.RequirePermission(roleRepo, "employee_training.create"), trainingHandler.CreateEmployeeTraining)
+				employeeTrainings.PUT("/:id", middleware.RequirePermission(roleRepo, "employee_training.edit"), trainingHandler.UpdateEmployeeTraining)
+				employeeTrainings.DELETE("/:id", middleware.RequirePermission(roleRepo, "employee_training.delete"), trainingHandler.DeleteEmployeeTraining)
 			}
 
 			// Performance Periods (Periode Penilaian)
 			performancePeriods := protected.Group("/performance-periods")
 			{
-				performancePeriods.GET("", performanceHandler.GetAllPeriods)
-				performancePeriods.GET("/:id", performanceHandler.GetPeriodByID)
-				performancePeriods.POST("", performanceHandler.CreatePeriod)
-				performancePeriods.PUT("/:id", performanceHandler.UpdatePeriod)
-				performancePeriods.DELETE("/:id", performanceHandler.DeletePeriod)
+				performancePeriods.GET("", middleware.RequireAnyPermission(roleRepo, "performance_period.view", "performance_review.view", "performance_review.create", "performance_review.edit"), performanceHandler.GetAllPeriods)
+				performancePeriods.GET("/:id", middleware.RequireAnyPermission(roleRepo, "performance_period.view", "performance_review.view", "performance_review.create", "performance_review.edit"), performanceHandler.GetPeriodByID)
+				performancePeriods.POST("", middleware.RequirePermission(roleRepo, "performance_period.create"), performanceHandler.CreatePeriod)
+				performancePeriods.PUT("/:id", middleware.RequirePermission(roleRepo, "performance_period.edit"), performanceHandler.UpdatePeriod)
+				performancePeriods.DELETE("/:id", middleware.RequirePermission(roleRepo, "performance_period.delete"), performanceHandler.DeletePeriod)
 			}
 
 			// Performance Reviews (Penilaian Kinerja)
 			performanceReviews := protected.Group("/performance-reviews")
 			{
-				performanceReviews.GET("", performanceHandler.GetAllReviews)
-				performanceReviews.GET("/:id", performanceHandler.GetReviewByID)
-				performanceReviews.POST("", performanceHandler.CreateReview)
-				performanceReviews.PUT("/:id", performanceHandler.UpdateReview)
-				performanceReviews.DELETE("/:id", performanceHandler.DeleteReview)
-				performanceReviews.POST("/:id/self-review", performanceHandler.SubmitSelfReview)
-				performanceReviews.POST("/:id/manager-review", performanceHandler.SubmitManagerReview)
-				performanceReviews.POST("/:id/complete", performanceHandler.CompleteReview)
+				performanceReviews.GET("", middleware.RequirePermission(roleRepo, "performance_review.view"), performanceHandler.GetAllReviews)
+				performanceReviews.GET("/:id", middleware.RequirePermission(roleRepo, "performance_review.view"), performanceHandler.GetReviewByID)
+				performanceReviews.POST("", middleware.RequirePermission(roleRepo, "performance_review.create"), performanceHandler.CreateReview)
+				performanceReviews.PUT("/:id", middleware.RequirePermission(roleRepo, "performance_review.edit"), performanceHandler.UpdateReview)
+				performanceReviews.DELETE("/:id", middleware.RequirePermission(roleRepo, "performance_review.delete"), performanceHandler.DeleteReview)
+				performanceReviews.POST("/:id/self-review", middleware.RequirePermission(roleRepo, "performance_review.self_review"), performanceHandler.SubmitSelfReview)
+				performanceReviews.POST("/:id/manager-review", middleware.RequirePermission(roleRepo, "performance_review.manager_review"), performanceHandler.SubmitManagerReview)
+				performanceReviews.POST("/:id/complete", middleware.RequirePermission(roleRepo, "performance_review.complete"), performanceHandler.CompleteReview)
 			}
 
 			// 360 Feedback Sessions
 			feedback360 := protected.Group("/feedback360")
 			{
-				feedback360.GET("", performanceHandler.GetAllFeedback360Sessions)
-				feedback360.GET("/:id", performanceHandler.GetFeedback360SessionByID)
-				feedback360.POST("", performanceHandler.CreateFeedback360Session)
-				feedback360.PUT("/:id", performanceHandler.UpdateFeedback360Session)
-				feedback360.DELETE("/:id", performanceHandler.DeleteFeedback360Session)
+				feedback360.GET("", middleware.RequirePermission(roleRepo, "feedback_360.view"), performanceHandler.GetAllFeedback360Sessions)
+				feedback360.GET("/:id", middleware.RequirePermission(roleRepo, "feedback_360.view"), performanceHandler.GetFeedback360SessionByID)
+				feedback360.POST("", middleware.RequirePermission(roleRepo, "feedback_360.create"), performanceHandler.CreateFeedback360Session)
+				feedback360.PUT("/:id", middleware.RequirePermission(roleRepo, "feedback_360.edit"), performanceHandler.UpdateFeedback360Session)
+				feedback360.DELETE("/:id", middleware.RequirePermission(roleRepo, "feedback_360.delete"), performanceHandler.DeleteFeedback360Session)
 			}
 
 			// Calibration Sessions
 			calibration := protected.Group("/calibration")
 			{
-				calibration.GET("", performanceHandler.GetAllCalibrationSessions)
-				calibration.GET("/:id", performanceHandler.GetCalibrationSessionByID)
-				calibration.POST("", performanceHandler.CreateCalibrationSession)
-				calibration.PUT("/:id", performanceHandler.UpdateCalibrationSession)
-				calibration.DELETE("/:id", performanceHandler.DeleteCalibrationSession)
+				calibration.GET("", middleware.RequirePermission(roleRepo, "calibration.view"), performanceHandler.GetAllCalibrationSessions)
+				calibration.GET("/:id", middleware.RequirePermission(roleRepo, "calibration.view"), performanceHandler.GetCalibrationSessionByID)
+				calibration.POST("", middleware.RequirePermission(roleRepo, "calibration.create"), performanceHandler.CreateCalibrationSession)
+				calibration.PUT("/:id", middleware.RequirePermission(roleRepo, "calibration.edit"), performanceHandler.UpdateCalibrationSession)
+				calibration.DELETE("/:id", middleware.RequirePermission(roleRepo, "calibration.delete"), performanceHandler.DeleteCalibrationSession)
 			}
 		}
 	}

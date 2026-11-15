@@ -32,6 +32,7 @@ import {
     BarChart3,
 } from 'lucide-react';
 import { DetailCard } from '@/components/ui/form-card';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface PerformanceReviewItem {
@@ -57,6 +58,7 @@ interface PerformanceReviewItem {
 interface ReviewDetail {
     id: number;
     employee_id: number;
+    employee_user_id?: number | null;
     employee_name: string;
     employee_nik: string;
     organization_unit: string | null;
@@ -83,6 +85,7 @@ interface ReviewDetail {
 export default function PerformanceReviewShow() {
     const navigate = useNavigate();
     const { id } = useParams();
+    const { user, isAdmin, hasPermission } = useAuth();
     const [data, setData] = useState<ReviewDetail | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -311,6 +314,8 @@ export default function PerformanceReviewShow() {
         }
     };
 
+    const canViewManagerReview = hasPermission('performance_review.manager_review') || data?.status === 'completed';
+
     const getGradeBadge = (grade: string | null) => {
         if (!grade) return <span className="text-neutral-400">-</span>;
         const color = {
@@ -336,10 +341,20 @@ export default function PerformanceReviewShow() {
                 icon={Award}
                 onBack={() => navigate('/hr/performance-reviews')}
                 badges={getStatusBadge(data.status)}
-                headerActions={
+                headerActions={(() => {
+                    const canSelfReview =
+                        data.status !== 'completed' &&
+                        hasPermission('performance_review.self_review') &&
+                        (isAdmin || (!!data.employee_user_id && user?.id === data.employee_user_id));
+                    const canManagerReview =
+                        data.status !== 'completed' &&
+                        hasPermission('performance_review.manager_review') &&
+                        (isAdmin || !data.reviewer_id || user?.id === data.reviewer_id);
+
+                    return (
                     <div className="flex flex-wrap items-center gap-2">
                         {/* 1. Self Review Button */}
-                        {data.status !== 'completed' && (
+                        {canSelfReview && (
                             <Button
                                 size="sm"
                                 variant="outline"
@@ -352,7 +367,7 @@ export default function PerformanceReviewShow() {
                         )}
 
                         {/* 2. Manager Review Button */}
-                        {data.status !== 'completed' && (
+                        {canManagerReview && (
                             <Button
                                 size="sm"
                                 onClick={handleOpenManagerReview}
@@ -364,7 +379,7 @@ export default function PerformanceReviewShow() {
                         )}
 
                         {/* 3. Complete Review Button */}
-                        {data.status === 'manager_review' && (
+                        {data.status === 'manager_review' && hasPermission('performance_review.complete') && (
                             <Button
                                 size="sm"
                                 onClick={handleCompleteReview}
@@ -375,7 +390,7 @@ export default function PerformanceReviewShow() {
                         )}
 
                         {/* 4. Edit Configuration Button */}
-                        {data.status !== 'completed' && (
+                        {data.status !== 'completed' && hasPermission('performance_review.edit') && (
                             <Button
                                 size="sm"
                                 variant="ghost"
@@ -387,7 +402,8 @@ export default function PerformanceReviewShow() {
                             </Button>
                         )}
                     </div>
-                }
+                    );
+                })()}
             >
                 <div className="space-y-6">
                     {/* Score Summary Metrics */}
@@ -409,10 +425,10 @@ export default function PerformanceReviewShow() {
                                 Skor Atasan (Manager)
                             </div>
                             <div className="text-xl font-bold font-mono text-neutral-900 dark:text-white mt-1">
-                                {data.manager_score !== null && data.manager_score !== undefined ? `${data.manager_score}` : '-'}
+                                {canViewManagerReview && data.manager_score !== null && data.manager_score !== undefined ? `${data.manager_score}` : '-'}
                             </div>
                             <div className="text-[10px] text-neutral-400 font-mono mt-0.5">
-                                {data.reviewer_name ? `Oleh: ${data.reviewer_name}` : 'Belum dinilai'}
+                                {canViewManagerReview && data.reviewer_name ? `Oleh: ${data.reviewer_name}` : 'Menunggu finalisasi'}
                             </div>
                         </div>
 
@@ -421,7 +437,7 @@ export default function PerformanceReviewShow() {
                                 Skor Akhir (Weighted)
                             </div>
                             <div className="text-xl font-black font-mono text-neutral-900 dark:text-white mt-1">
-                                {data.final_score !== null && data.final_score !== undefined ? `${data.final_score}` : '-'}
+                                {canViewManagerReview && data.final_score !== null && data.final_score !== undefined ? `${data.final_score}` : '-'}
                             </div>
                             <div className="text-[10px] text-neutral-400 font-mono mt-0.5">
                                 Skala 0 - 100
@@ -433,7 +449,7 @@ export default function PerformanceReviewShow() {
                                 Predikat / Grade Akhir
                             </div>
                             <div className="mt-1">
-                                {getGradeBadge(data.final_grade)}
+                                {canViewManagerReview ? getGradeBadge(data.final_grade) : <span className="text-neutral-400">-</span>}
                             </div>
                             <div className="text-[10px] text-neutral-400 font-mono mt-1">
                                 {data.completed_at ? `Terkunci ${new Date(data.completed_at).toLocaleDateString('id-ID')}` : 'Status Berjalan'}
@@ -534,7 +550,7 @@ export default function PerformanceReviewShow() {
 
                                                 {/* Manager Score */}
                                                 <td className="py-2.5 px-3 text-right font-mono font-bold align-top text-neutral-900 dark:text-white">
-                                                    {item.manager_score !== null && item.manager_score !== undefined ? item.manager_score : '-'}
+                                                    {canViewManagerReview && item.manager_score !== null && item.manager_score !== undefined ? item.manager_score : '-'}
                                                 </td>
 
                                                 {/* Comments */}
@@ -544,12 +560,12 @@ export default function PerformanceReviewShow() {
                                                             <strong className="text-neutral-700 dark:text-neutral-300 font-mono">[Self]:</strong> {item.self_comment}
                                                         </div>
                                                     )}
-                                                    {item.manager_comment && (
+                                                    {canViewManagerReview && item.manager_comment && (
                                                         <div className="text-[11px] text-neutral-800 dark:text-neutral-200 bg-neutral-100 dark:bg-neutral-800/60 p-1.5 border border-neutral-300 dark:border-neutral-700">
                                                             <strong className="font-mono">[Atasan]:</strong> {item.manager_comment}
                                                         </div>
                                                     )}
-                                                    {!item.self_comment && !item.manager_comment && (
+                                                    {!item.self_comment && (!canViewManagerReview || !item.manager_comment) && (
                                                         <span className="text-neutral-400 font-mono text-[11px]">-</span>
                                                     )}
                                                 </td>
@@ -579,41 +595,45 @@ export default function PerformanceReviewShow() {
                                 </div>
                             </div>
 
-                            <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-                                <div className="text-[11px] font-mono font-semibold uppercase text-neutral-500">
-                                    Catatan Umum Evaluasi (Atasan)
-                                </div>
-                                <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
-                                    {data.manager_notes || 'Belum ada catatan dari penilai.'}
-                                </div>
-                            </div>
+                            {canViewManagerReview && (
+                                <>
+                                    <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
+                                        <div className="text-[11px] font-mono font-semibold uppercase text-neutral-500">
+                                            Catatan Umum Evaluasi (Atasan)
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                                            {data.manager_notes || 'Belum ada catatan dari penilai.'}
+                                        </div>
+                                    </div>
 
-                            <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-                                <div className="text-[11px] font-mono font-semibold uppercase text-emerald-600 dark:text-emerald-400">
-                                    Poin Keunggulan Staf (Strengths)
-                                </div>
-                                <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
-                                    {data.strengths || '-'}
-                                </div>
-                            </div>
+                                    <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
+                                        <div className="text-[11px] font-mono font-semibold uppercase text-emerald-600 dark:text-emerald-400">
+                                            Poin Keunggulan Staf (Strengths)
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                                            {data.strengths || '-'}
+                                        </div>
+                                    </div>
 
-                            <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-                                <div className="text-[11px] font-mono font-semibold uppercase text-amber-600 dark:text-amber-400">
-                                    Area Perbaikan (Improvements)
-                                </div>
-                                <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
-                                    {data.improvements || '-'}
-                                </div>
-                            </div>
+                                    <div className="p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
+                                        <div className="text-[11px] font-mono font-semibold uppercase text-amber-600 dark:text-amber-400">
+                                            Area Perbaikan (Improvements)
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                                            {data.improvements || '-'}
+                                        </div>
+                                    </div>
 
-                            <div className="md:col-span-2 p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
-                                <div className="text-[11px] font-mono font-semibold uppercase text-blue-600 dark:text-blue-400">
-                                    Rencana Pengembangan Individu (Individual Development Plan / Training)
-                                </div>
-                                <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
-                                    {data.development_plan || 'Belum ada rencana pelatihan / pengembangan yang ditetapkan.'}
-                                </div>
-                            </div>
+                                    <div className="md:col-span-2 p-3.5 bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
+                                        <div className="text-[11px] font-mono font-semibold uppercase text-blue-600 dark:text-blue-400">
+                                            Rencana Pengembangan Individu (Individual Development Plan / Training)
+                                        </div>
+                                        <div className="text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 whitespace-pre-wrap">
+                                            {data.development_plan || 'Belum ada rencana pelatihan / pengembangan yang ditetapkan.'}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>

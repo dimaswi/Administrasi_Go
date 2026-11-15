@@ -6,6 +6,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface CalibrationSession {
@@ -22,6 +23,7 @@ interface CalibrationSession {
 
 export default function CalibrationIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<CalibrationSession[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -144,27 +146,31 @@ export default function CalibrationIndex() {
                     >
                         <Eye className="h-4 w-4" />
                     </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/calibration/${item.id}/edit`)}
-                        title="Edit Data"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                            setItemToDelete(item);
-                            setDeleteDialogOpen(true);
-                        }}
-                        title="Hapus Data"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('calibration.edit') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/calibration/${item.id}/edit`)}
+                            title="Edit Data"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('calibration.delete') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => {
+                                setItemToDelete(item);
+                                setDeleteDialogOpen(true);
+                            }}
+                            title="Hapus Data"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -175,9 +181,9 @@ export default function CalibrationIndex() {
             <IndexPage
                 title="Sesi Kalibrasi Nilai Kinerja"
                 description="Standarisasi dan kalibrasi kurva distribusi nilai performa antar divisi secara objektif."
-                actions={[
+                actions={hasPermission('calibration.create') ? [
                     { label: 'Buat Sesi Kalibrasi', href: '/hr/calibration/create', icon: Plus },
-                ]}
+                ] : undefined}
                 columns={columns}
                 data={paginatedData}
                 pagination={pagination}

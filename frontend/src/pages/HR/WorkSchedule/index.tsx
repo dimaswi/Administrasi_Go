@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, CalendarClock } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface WorkSchedule {
@@ -22,6 +23,7 @@ interface WorkSchedule {
 export default function WorkScheduleIndex() {
     const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     
     const [data, setData] = useState<WorkSchedule[]>([]);
     const [loading, setLoading] = useState(true);
@@ -153,24 +155,28 @@ export default function WorkScheduleIndex() {
             className: 'w-[100px] text-right',
             render: (sch: WorkSchedule) => (
                 <div className="flex items-center justify-end gap-2">
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/work-schedules/${sch.id}/edit`)}
-                        title="Edit"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="outline" 
-                        size="icon" 
-                        className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
-                        onClick={() => handleDeleteClick(sch)}
-                        title="Hapus"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('work_schedule.edit') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-500 border-blue-200 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/work-schedules/${sch.id}/edit`)}
+                            title="Edit"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('work_schedule.delete') && (
+                        <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 text-red-500 border-red-200 hover:bg-red-50"
+                            onClick={() => handleDeleteClick(sch)}
+                            title="Hapus"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -181,7 +187,7 @@ export default function WorkScheduleIndex() {
             <IndexPage
                 title="Master Shift"
                 description="Kelola referensi jam kerja / shift"
-                actions={[{ label: 'Tambah Shift', href: '/hr/work-schedules/create', icon: Plus }]}
+                actions={hasPermission('work_schedule.create') ? [{ label: 'Tambah Shift', href: '/hr/work-schedules/create', icon: Plus }] : undefined}
                 data={paginatedData}
                 columns={columns}
                 pagination={pagination}

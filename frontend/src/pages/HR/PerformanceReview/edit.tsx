@@ -104,7 +104,7 @@ export default function PerformanceReviewEdit() {
         const fetchInitialData = async () => {
             try {
                 const [empRes, periodRes, catRes, tplRes, reviewRes] = await Promise.all([
-                    api.get('/employees'),
+                    api.get('/employees?perPage=1000'),
                     api.get('/performance-periods'),
                     api.get('/kpi/categories'),
                     api.get('/kpi/templates'),

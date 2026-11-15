@@ -6,6 +6,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Plus, Edit, Trash2, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 
 interface PerformanceReview {
@@ -25,6 +26,7 @@ interface PerformanceReview {
 
 export default function PerformanceReviewIndex() {
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const [data, setData] = useState<PerformanceReview[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -145,36 +147,42 @@ export default function PerformanceReviewIndex() {
             className: 'w-[120px] text-right',
             render: (item: PerformanceReview) => (
                 <div className="flex items-center justify-end gap-1">
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                        onClick={() => navigate(`/hr/performance-reviews/${item.id}`)}
-                        title="Lihat Detail"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                        onClick={() => navigate(`/hr/performance-reviews/${item.id}/edit`)}
-                        title="Edit Data"
-                    >
-                        <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                            setItemToDelete(item);
-                            setDeleteDialogOpen(true);
-                        }}
-                        title="Hapus Data"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {hasPermission('performance_review.view') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            onClick={() => navigate(`/hr/performance-reviews/${item.id}`)}
+                            title="Lihat Detail"
+                        >
+                            <Eye className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('performance_review.edit') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            onClick={() => navigate(`/hr/performance-reviews/${item.id}/edit`)}
+                            title="Edit Data"
+                        >
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    )}
+                    {hasPermission('performance_review.delete') && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={() => {
+                                setItemToDelete(item);
+                                setDeleteDialogOpen(true);
+                            }}
+                            title="Hapus Data"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    )}
                 </div>
             ),
         },
@@ -186,8 +194,8 @@ export default function PerformanceReviewIndex() {
                 title="Penilaian Kinerja Pegawai"
                 description="Evaluasi performa berkala karyawan berdasarkan indikator KPI dan arahan kompetensi."
                 actions={[
-                    { label: 'Periode Penilaian', href: '/hr/performance-periods', variant: 'outline' },
-                    { label: 'Buat Penilaian', href: '/hr/performance-reviews/create', icon: Plus },
+                    ...(hasPermission('performance_period.view') ? [{ label: 'Periode Penilaian', href: '/hr/performance-periods', variant: 'outline' as const }] : []),
+                    ...(hasPermission('performance_review.create') ? [{ label: 'Buat Penilaian', href: '/hr/performance-reviews/create', icon: Plus }] : []),
                 ]}
                 columns={columns}
                 data={paginatedData}

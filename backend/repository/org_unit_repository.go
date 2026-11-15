@@ -132,3 +132,74 @@ func (r *OrgUnitRepository) Delete(id int) error {
 	_, err := r.db.Exec("DELETE FROM organization_units WHERE id = $1", id)
 	return err
 }
+
+type SupervisorInfo struct {
+	UserID               int    `db:"user_id" json:"user_id"`
+	EmployeeID           *int   `db:"employee_id" json:"employee_id"`
+	Name                 string `db:"name" json:"name"`
+	Position             string `db:"position" json:"position"`
+	OrganizationUnitID   int    `db:"organization_unit_id" json:"organization_unit_id"`
+	OrganizationUnitName string `db:"organization_unit_name" json:"organization_unit_name"`
+}
+
+// GetSupervisorByEmployeeID resolves an employee's direct supervisor from the organization unit hierarchy.
+// For a regular employee, their supervisor is the head of their organization unit (or nearest ancestor unit with a head).
+// For an organization unit head, their supervisor is the head of their parent organization unit (walking up until a different head is found).
+func (r *OrgUnitRepository) GetSupervisorByEmployeeID(employeeID int) (*SupervisorInfo, error) {
+	var emp struct {
+		UserID             *int `db:"user_id"`
+		OrganizationUnitID *int `db:"organization_unit_id"`
+	}
+	if err := r.db.Get(&emp, "SELECT user_id, organization_unit_id FROM employees WHERE id = $1", employeeID); err != nil {
+		return nil, err
+	}
+	if emp.OrganizationUnitID == nil {
+		return nil, nil
+	}
+
+	visited := make(map[int]bool)
+	currentUnitID := emp.OrganizationUnitID
+
+	for currentUnitID != nil {
+		uid := *currentUnitID
+		if visited[uid] {
+			break
+		}
+		visited[uid] = true
+
+		var unit struct {
+			ID       int    `db:"id"`
+			Name     string `db:"name"`
+			ParentID *int   `db:"parent_id"`
+			HeadID   *int   `db:"head_id"`
+		}
+		if err := r.db.Get(&unit, "SELECT id, name, parent_id, head_id FROM organization_units WHERE id = $1", uid); err != nil {
+			return nil, err
+		}
+
+		if unit.HeadID != nil && (emp.UserID == nil || *unit.HeadID != *emp.UserID) {
+			var info SupervisorInfo
+			err := r.db.Get(&info, `
+				SELECT
+					u.id AS user_id,
+					e.id AS employee_id,
+					COALESCE(NULLIF(TRIM(CONCAT(e.first_name, ' ', COALESCE(e.last_name, ''))), ''), u.name) AS name,
+					COALESCE(e.position, '') AS position
+				FROM users u
+				LEFT JOIN employees e ON e.user_id = u.id
+				WHERE u.id = $1
+				LIMIT 1
+			`, *unit.HeadID)
+			if err != nil {
+				return nil, err
+			}
+			info.OrganizationUnitID = unit.ID
+			info.OrganizationUnitName = unit.Name
+			return &info, nil
+		}
+
+		currentUnitID = unit.ParentID
+	}
+
+	return nil, nil
+}

@@ -152,3 +152,28 @@ func (r *IncomingLetterRepository) Delete(ctx context.Context, id int64) error {
 	_, err := r.db.ExecContext(ctx, query, id)
 	return err
 }
+
+func (r *IncomingLetterRepository) OrgUnitExists(ctx context.Context, id int64) bool {
+	if id <= 0 {
+		return false
+	}
+	var exists bool
+	err := r.db.GetContext(ctx, &exists, `SELECT EXISTS(SELECT 1 FROM organization_units WHERE id = $1)`, id)
+	return err == nil && exists
+}
+
+func (r *IncomingLetterRepository) ResolveOrgUnitID(ctx context.Context, userID int64) (int64, error) {
+	var orgUnitID int64
+	if userID > 0 {
+		err := r.db.GetContext(ctx, &orgUnitID, `SELECT organization_unit_id FROM employees WHERE user_id = $1 AND organization_unit_id IS NOT NULL LIMIT 1`, userID)
+		if err == nil && orgUnitID > 0 {
+			return orgUnitID, nil
+		}
+	}
+	err := r.db.GetContext(ctx, &orgUnitID, `SELECT id FROM organization_units WHERE is_active = true ORDER BY id ASC LIMIT 1`)
+	if err == nil && orgUnitID > 0 {
+		return orgUnitID, nil
+	}
+	err = r.db.GetContext(ctx, &orgUnitID, `SELECT id FROM organization_units ORDER BY id ASC LIMIT 1`)
+	return orgUnitID, err
+}
