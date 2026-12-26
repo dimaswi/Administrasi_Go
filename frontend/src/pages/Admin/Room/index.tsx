@@ -148,49 +148,50 @@ export default function RoomIndex() {
         {
             key: 'code',
             label: 'Kode',
-            className: 'w-[120px]',
+            className: 'w-[110px]',
             render: (room: Room) => (
-                <span className="font-mono text-sm">{room.code}</span>
+                <span className="font-mono text-[12px] text-[var(--ink-2)]">{room.code}</span>
             ),
         },
         {
             key: 'name',
             label: 'Nama Ruangan',
-            className: 'w-[250px]',
             render: (room: Room) => (
-                <div className="font-medium">{room.name}</div>
+                <span className="font-semibold text-[var(--ink)]">{room.name}</span>
             ),
         },
         {
             key: 'location',
-            label: 'Lokasi & Kapasitas',
-            className: 'w-[200px]',
+            label: 'Lokasi',
             render: (room: Room) => (
-                <div>
-                    <div className="text-sm">{room.building || '-'} {room.floor ? `(Lt. ${room.floor})` : ''}</div>
-                    <div className="text-xs text-muted-foreground">{room.capacity ? `${room.capacity} Orang` : 'Kapasitas tidak diatur'}</div>
-                </div>
+                <span className="text-[var(--ink-2)]">
+                    {room.building || '-'}{room.floor ? ` (Lt. ${room.floor})` : ''}
+                </span>
+            ),
+        },
+        {
+            key: 'capacity',
+            label: 'Kapasitas',
+            className: 'w-[110px]',
+            render: (room: Room) => (
+                <span className="font-mono text-[var(--ink-2)]">{room.capacity ? `${room.capacity} Orang` : '-'}</span>
             ),
         },
         {
             key: 'is_active',
             label: 'Status',
-            className: 'w-[150px]',
+            className: 'w-[100px]',
             render: (room: Room) => (
                 room.is_active ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                        Aktif
-                    </Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
-                        Nonaktif
-                    </Badge>
+                    <Badge variant="secondary">Nonaktif</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (room: Room) => (
                 <div className="flex items-center justify-end gap-2">

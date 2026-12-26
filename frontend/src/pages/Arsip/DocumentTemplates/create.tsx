@@ -166,27 +166,27 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
 
     return (
         <AdminLayout>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-120px)]">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-110px)]">
                 {/* Unified Card Header */}
-                <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between shrink-0">
+                <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                         <Button 
                             variant="outline" 
                             size="sm" 
                             onClick={() => navigate('/arsip/document-templates')} 
-                            className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+                            className="h-8 w-8 p-0 rounded-[5px] shrink-0"
                             title="Kembali"
                         >
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
-                        <div className="size-8 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                        <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                             <FileText className="size-4" />
                         </div>
                         <div className="space-y-0.5 min-w-0">
-                            <h1 className="text-sm font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                            <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                 Buat Template Surat
                             </h1>
-                            <p className="text-[11px] text-neutral-500 font-mono truncate">
+                            <p className="text-[11.5px] text-[var(--ink-3)] truncate">
                                 Rancang tata letak, variabel data dinamis, dan struktur dokumen surat resmi
                             </p>
                         </div>
@@ -196,10 +196,10 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                 {/* Unified Card Body: 2-Column Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 items-stretch overflow-hidden">
                     {/* Left Column: Form Settings Container */}
-                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full min-h-0 bg-white dark:bg-neutral-950 overflow-hidden">
+                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[var(--line)] flex flex-col h-full min-h-0 bg-[var(--canvas)] overflow-hidden">
                         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-full min-h-0">
-                            {/* Tab Navigation Header: Clean Kawan-Dolan Tabs (No scrollbar bug) */}
-                            <div className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 px-2 shrink-0 flex items-center overflow-x-auto no-scrollbar">
+                            {/* Tab Navigation Header */}
+                            <div className="h-11 border-b border-[var(--line)] bg-[var(--rail)] px-2 shrink-0 flex items-stretch overflow-x-auto no-scrollbar">
                                 {[
                                     { id: 'general', label: 'Umum' },
                                     { id: 'page', label: 'Halaman' },
@@ -211,10 +211,10 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                                         key={tab.id}
                                         type="button"
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`h-10 px-3.5 flex items-center text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none shrink-0 whitespace-nowrap ${
+                                        className={`h-full px-3.5 flex items-center text-[11.5px] font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none shrink-0 whitespace-nowrap ${
                                             activeTab === tab.id
-                                                ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white bg-white dark:bg-neutral-950 -mb-px'
-                                                : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                                                ? 'border-[var(--wa)] text-[var(--ink)] bg-[var(--canvas)]'
+                                                : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink)]'
                                         }`}
                                     >
                                         {tab.label}
@@ -370,14 +370,14 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                     {/* Right Column: Live Document Preview */}
                     <div 
                         ref={previewContainerRef}
-                        className="lg:col-span-7 flex flex-col bg-neutral-100 dark:bg-neutral-900 min-h-[500px]"
+                        className="lg:col-span-7 h-full min-h-0 overflow-hidden flex flex-col bg-[var(--subtle)]"
                     >
                         {/* Preview Toolbar */}
-                        <div className="h-10 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between px-3 shrink-0">
-                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
-                                <FileText className="h-3.5 w-3.5 text-neutral-500" />
+                        <div className="h-11 border-b border-[var(--line)] bg-[var(--rail)] flex items-center justify-between px-4 shrink-0">
+                            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider font-mono text-[var(--ink-2)]">
+                                <FileText className="h-3.5 w-3.5 text-[var(--ink-3)]" />
                                 <span>Pratinjau Lembar Surat</span>
-                                <span className="text-[11px] font-mono text-neutral-400 font-normal">
+                                <span className="text-[11px] font-mono text-[var(--ink-3)] font-normal">
                                     ({template.page_settings?.paper_size || 'A4'} • {template.page_settings?.orientation || 'portrait'})
                                 </span>
                             </div>
@@ -385,20 +385,20 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                                 <Button 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                                     onClick={() => handleZoom(-0.1)}
                                     disabled={previewScale <= 0.3}
                                     title="Perkecil"
                                 >
                                     <ZoomOut className="h-3.5 w-3.5" />
                                 </Button>
-                                <span className="text-xs text-neutral-600 dark:text-neutral-400 w-12 text-center font-mono">
+                                <span className="text-xs text-[var(--ink-2)] w-12 text-center font-mono">
                                     {Math.round(previewScale * 100)}%
                                 </span>
                                 <Button 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                                     onClick={() => handleZoom(0.1)}
                                     disabled={previewScale >= 1}
                                     title="Perbesar"
@@ -409,7 +409,7 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                                 <Button 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                                     onClick={resetZoom}
                                     title="Reset Ukuran"
                                 >
@@ -419,7 +419,7 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                         </div>
 
                         {/* Preview Content */}
-                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex justify-center custom-scrollbar bg-neutral-100/80 dark:bg-neutral-900/50">
+                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex items-start justify-center custom-scrollbar bg-[var(--subtle)]">
                             <TemplatePreview
                                 pageSettings={template.page_settings}
                                 headerSettings={template.header_settings}
@@ -433,12 +433,12 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                 </div>
 
                 {/* Unified Card Footer */}
-                <div className="px-4 py-3 bg-neutral-50/70 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-2.5 shrink-0">
+                <div className="px-4 py-3 bg-[var(--rail)] border-t border-[var(--line)] flex items-center justify-end gap-2.5 shrink-0">
                     <Button 
                         type="button" 
                         variant="outline" 
                         size="sm" 
-                        className="h-8 px-4 rounded-none border-neutral-200 dark:border-neutral-800 shadow-none text-xs font-semibold" 
+                        className="h-8 px-4 rounded-[5px] border-[var(--line)] shadow-none text-xs font-semibold" 
                         onClick={() => navigate('/arsip/document-templates')} 
                         disabled={isSubmitting}
                     >
@@ -447,7 +447,7 @@ export default function DocumentTemplateCreate({ categories = [] }: Props) {
                     <Button 
                         onClick={() => handleSubmit()} 
                         size="sm" 
-                        className="h-8 px-5 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 shadow-none text-xs font-semibold gap-1.5" 
+                        className="h-8 px-5 rounded-[5px] bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] shadow-none text-xs font-semibold gap-1.5" 
                         disabled={isSubmitting}
                     >
                         {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}

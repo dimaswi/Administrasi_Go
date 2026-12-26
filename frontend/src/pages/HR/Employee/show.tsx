@@ -623,45 +623,45 @@ export default function EmployeeShow() {
 
   return (
     <HrLayout>
-      <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col font-sans print:border-none print:shadow-none mb-12">
+      <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col font-sans print:border-none print:shadow-none mb-10">
         {/* =========================================================
-            UNIFIED HEADER: Kawan-Dolan Standard
+            UNIFIED WORKBENCH HEADER
         ========================================================= */}
-        <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 print:hidden">
+        <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0 print:hidden">
           <div className="flex items-center gap-3 min-w-0">
             <Button
               variant="outline"
               size="sm"
-              className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+              className="h-8 w-8 p-0 rounded-[5px] shrink-0"
               type="button"
               onClick={() => navigate('/hr/employees')}
               title="Kembali"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+            <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
               <User className="size-4" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-sm font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                   {fullName || 'Profil & Data Karyawan'}
                 </h1>
-                <Badge className="bg-emerald-600 text-white font-bold text-[9px] px-1.5 py-0 rounded-none uppercase tracking-wide">
+                <Badge variant="default">
                   {data.status ? String(data.status).toUpperCase() : 'ACTIVE'}
                 </Badge>
               </div>
-              <p className="text-[11px] text-neutral-500 font-mono truncate">
+              <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate">
                 {data.employee_id || `EMP-${data.id}`} • {data.position || 'STAF'} {unitName !== '-' ? `• ${unitName}` : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Button
               variant="outline"
               size="sm"
-              className="h-8 gap-1.5 text-xs rounded-none border-neutral-200 dark:border-neutral-800 shadow-none px-3 font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              className="h-8 gap-1.5 text-[12px] rounded-[5px] px-3"
               onClick={() => navigate(`/hr/employees/${id}/edit`)}
             >
               <Edit className="h-3.5 w-3.5" />
@@ -669,7 +669,7 @@ export default function EmployeeShow() {
             </Button>
             <Button
               size="sm"
-              className="h-8 gap-1.5 text-xs rounded-none bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 shadow-none px-3 font-semibold"
+              className="h-8 gap-1.5 text-[12px] rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] px-3 font-semibold"
               onClick={() => window.print()}
             >
               <Printer className="h-3.5 w-3.5" />
@@ -679,16 +679,16 @@ export default function EmployeeShow() {
         </div>
 
         {/* =========================================================
-            MAIN GRID: Kolom Kiri & Kolom Kanan Tanpa Celah (Merged)
+            MAIN GRID: 2-Pane Profile Rail & Content Workspace
         ========================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 items-stretch">
           {/* -------------------------------------------------------
-              KOLOM KIRI: Identitas Profil (Menyatu dengan Border Kanan)
+              KOLOM KIRI: Identitas Profil (Warm Subtle Rail)
           ------------------------------------------------------- */}
-          <div className="lg:col-span-4 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 p-4 space-y-4 bg-white dark:bg-neutral-950">
+          <div className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-[var(--line)] p-4 space-y-4 bg-[var(--subtle)]">
             {/* Foto & Identitas */}
             <div className="flex flex-col items-center text-center">
-              <div className="h-24 w-24 overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center rounded-none shadow-none">
+              <div className="h-20 w-20 overflow-hidden border border-[var(--line-strong)] bg-[var(--rail)] flex items-center justify-center rounded-[6px] shadow-none">
                 {data.photo && !photoError ? (
                   <img
                     src={data.photo.startsWith('http') || data.photo.startsWith('data:') ? data.photo : getApiUrl(data.photo)}
@@ -697,7 +697,7 @@ export default function EmployeeShow() {
                     onError={() => setPhotoError(true)}
                   />
                 ) : (
-                  <div className="h-full w-full flex items-center justify-center bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-extrabold text-2xl select-none tracking-wider">
+                  <div className="h-full w-full flex items-center justify-center bg-[var(--wa-tint)] text-[var(--wa)] font-bold text-xl select-none tracking-wide">
                     <span>
                       {((data.first_name?.[0] || '') + (data.last_name?.[0] || '')).toUpperCase() || (fullName?.[0]?.toUpperCase() || 'K')}
                     </span>
@@ -705,30 +705,30 @@ export default function EmployeeShow() {
                 )}
               </div>
 
-              <h2 className="text-sm font-extrabold uppercase tracking-tight text-neutral-900 dark:text-white mt-3 leading-tight">
-                {fullName || 'KARYAWAN'}
+              <h2 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)] mt-3 leading-tight">
+                {fullName || 'Karyawan'}
               </h2>
-              <p className="text-[11px] text-neutral-500 font-mono mt-0.5">
+              <p className="text-[11px] text-[var(--ink-3)] font-mono mt-0.5">
                 {data.employee_id || `EMP-${data.id}`}
                 {data.nik ? ` • ${data.nik}` : ''}
               </p>
               <div className="mt-2">
-                <span className="text-[10px] font-semibold tracking-wide uppercase px-2.5 py-0.5 border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 inline-block">
+                <span className="text-[10.5px] font-mono font-medium px-2 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--canvas)] text-[var(--ink-2)] inline-block">
                   {data.position || 'STAF'}
                 </span>
               </div>
             </div>
 
             {/* List Informasi Identitas */}
-            <div className="border-t border-neutral-200 dark:border-neutral-800 pt-3 space-y-3 text-xs">
+            <div className="border-t border-[var(--line)] pt-3 space-y-3 text-xs">
               {/* Gender / Umur */}
               <div className="flex items-start gap-2.5">
-                <User className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
+                <User className="h-3.5 w-3.5 text-[var(--ink-3)] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-[9px] uppercase font-bold text-neutral-500 tracking-wider">
-                    GENDER / UMUR
+                  <p className="text-[10px] font-semibold text-[var(--ink-3)] uppercase tracking-[0.03em]">
+                    Gender / Umur
                   </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs mt-0.5">
+                  <p className="font-medium text-[var(--ink)] text-[12px] mt-0.5">
                     {genderLabel}
                     {age !== null ? ` • ${age} tahun` : ''}
                   </p>
@@ -737,26 +737,26 @@ export default function EmployeeShow() {
 
               {/* Kontak */}
               <div className="flex items-start gap-2.5">
-                <Phone className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
+                <Phone className="h-3.5 w-3.5 text-[var(--ink-3)] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-[9px] uppercase font-bold text-neutral-500 tracking-wider">
-                    KONTAK
+                  <p className="text-[10px] font-semibold text-[var(--ink-3)] uppercase tracking-[0.03em]">
+                    Kontak
                   </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs mt-0.5 truncate">
+                  <p className="font-medium text-[var(--ink)] text-[12px] mt-0.5 truncate">
                     {data.phone || '-'}
                     {data.email ? ` • ${data.email}` : ''}
                   </p>
                 </div>
               </div>
 
-              {/* Domisili (Data Asli dari Database) */}
+              {/* Domisili */}
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
+                <MapPin className="h-3.5 w-3.5 text-[var(--ink-3)] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-[9px] uppercase font-bold text-neutral-500 tracking-wider">
-                    DOMISILI
+                  <p className="text-[10px] font-semibold text-[var(--ink-3)] uppercase tracking-[0.03em]">
+                    Domisili
                   </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs mt-0.5 leading-snug">
+                  <p className="font-medium text-[var(--ink)] text-[12px] mt-0.5 leading-snug">
                     {fullAddress || data.address || '-'}
                   </p>
                 </div>
@@ -764,39 +764,35 @@ export default function EmployeeShow() {
 
               {/* Unit Kerja / Jabatan */}
               <div className="flex items-start gap-2.5">
-                <Briefcase className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
+                <Briefcase className="h-3.5 w-3.5 text-[var(--ink-3)] shrink-0 mt-0.5" />
                 <div className="min-w-0">
-                  <p className="text-[9px] uppercase font-bold text-neutral-500 tracking-wider">
-                    UNIT / JABATAN
+                  <p className="text-[10px] font-semibold text-[var(--ink-3)] uppercase tracking-[0.03em]">
+                    Unit / Jabatan
                   </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs mt-0.5 truncate">
+                  <p className="font-medium text-[var(--ink)] text-[12px] mt-0.5 truncate">
                     {data.position || 'STAF'} • {unitName !== '-' ? unitName : 'Administrasi'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Peringatan Kepegawaian */}
+            {/* Status Kepegawaian */}
             <div className="space-y-1.5 pt-1">
-              <p className="text-[9px] uppercase font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1 tracking-wider">
-                STATUS KEPEGAWAIAN
+              <p className="text-[10px] font-semibold text-[var(--ink-2)] uppercase tracking-[0.04em]">
+                Status Kepegawaian
               </p>
 
-              <div className="p-3 border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 text-xs space-y-1.5 rounded-none">
+              <div className="p-3 border border-[var(--line)] bg-[var(--canvas)] text-xs space-y-2 rounded-[5px]">
                 <div>
-                  <p className="text-[9px] uppercase font-bold text-neutral-500">
-                    STATUS &amp; KATEGORI
-                  </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs">
+                  <p className="text-[10px] text-[var(--ink-3)]">Status &amp; Kategori</p>
+                  <p className="font-semibold text-[var(--ink)] text-[12px] mt-0.5">
                     {statusEmpName} • {categoryName}
                   </p>
                 </div>
 
-                <div className="border-t border-neutral-200 dark:border-neutral-800 pt-1.5">
-                  <p className="text-[9px] uppercase font-bold text-neutral-500">
-                    MASA KERJA
-                  </p>
-                  <p className="font-semibold text-neutral-900 dark:text-white text-xs">
+                <div className="border-t border-[var(--line)] pt-2">
+                  <p className="text-[10px] text-[var(--ink-3)]">Masa Kerja</p>
+                  <p className="font-semibold text-[var(--ink)] text-[12px] mt-0.5">
                     {tenure || '-'} (Masuk: {formatIndonesianDate(data.join_date)})
                   </p>
                 </div>
@@ -807,7 +803,7 @@ export default function EmployeeShow() {
             <div className="pt-1">
               <Button
                 variant="outline"
-                className="w-full h-8 text-xs gap-1.5 rounded-none border-neutral-200 dark:border-neutral-800 shadow-none font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900"
+                className="w-full h-8 text-[12px] gap-1.5 rounded-[5px]"
                 onClick={() => window.print()}
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -819,20 +815,20 @@ export default function EmployeeShow() {
           {/* -------------------------------------------------------
               KOLOM KANAN: TABULASI & KONTEN MENYATU
           ------------------------------------------------------- */}
-          <div className="lg:col-span-8 xl:col-span-8 flex flex-col bg-white dark:bg-neutral-950">
-            {/* Tab Navigation: Kawan-Dolan Standard */}
-            <div className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 px-2 shrink-0 flex flex-wrap items-center no-scrollbar">
+          <div className="lg:col-span-8 xl:col-span-9 flex flex-col bg-[var(--canvas)]">
+            {/* Tab Navigation */}
+            <div className="border-b border-[var(--line)] bg-[var(--rail)] px-3 shrink-0 flex flex-wrap items-center gap-1 py-1.5 no-scrollbar">
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
                 className={cn(
-                  "h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none",
+                  "h-8 px-3 rounded-[5px] flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer",
                   activeTab === 'profile'
-                    ? "border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-bold bg-white dark:bg-neutral-950 -mb-px"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 )}
               >
-                <User className="h-3.5 w-3.5" />
+                <User className={cn("h-3.5 w-3.5", activeTab === 'profile' ? "text-[var(--wa)]" : "opacity-70")} />
                 <span>Detail Profil</span>
               </button>
 
@@ -840,16 +836,16 @@ export default function EmployeeShow() {
                 type="button"
                 onClick={() => setActiveTab('attendance')}
                 className={cn(
-                  "h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none",
+                  "h-8 px-3 rounded-[5px] flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer",
                   activeTab === 'attendance'
-                    ? "border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-bold bg-white dark:bg-neutral-950 -mb-px"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 )}
               >
-                <Clock className="h-3.5 w-3.5" />
+                <Clock className={cn("h-3.5 w-3.5", activeTab === 'attendance' ? "text-[var(--wa)]" : "opacity-70")} />
                 <span>Rekap Absensi</span>
                 {attendanceStats.total > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.2 bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-[4px] bg-[var(--rail)] border border-[var(--line)] text-[var(--ink-2)] font-mono">
                     {attendanceStats.total}
                   </span>
                 )}
@@ -859,16 +855,16 @@ export default function EmployeeShow() {
                 type="button"
                 onClick={() => setActiveTab('leave')}
                 className={cn(
-                  "h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none",
+                  "h-8 px-3 rounded-[5px] flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer",
                   activeTab === 'leave'
-                    ? "border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-bold bg-white dark:bg-neutral-950 -mb-px"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 )}
               >
-                <CalendarDays className="h-3.5 w-3.5" />
+                <CalendarDays className={cn("h-3.5 w-3.5", activeTab === 'leave' ? "text-[var(--wa)]" : "opacity-70")} />
                 <span>Cuti &amp; Izin</span>
                 {leaves.length > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.2 bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-[4px] bg-[var(--rail)] border border-[var(--line)] text-[var(--ink-2)] font-mono">
                     {leaves.length}
                   </span>
                 )}
@@ -878,16 +874,16 @@ export default function EmployeeShow() {
                 type="button"
                 onClick={() => setActiveTab('roster')}
                 className={cn(
-                  "h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none",
+                  "h-8 px-3 rounded-[5px] flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer",
                   activeTab === 'roster'
-                    ? "border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-bold bg-white dark:bg-neutral-950 -mb-px"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 )}
               >
-                <Timer className="h-3.5 w-3.5" />
+                <Timer className={cn("h-3.5 w-3.5", activeTab === 'roster' ? "text-[var(--wa)]" : "opacity-70")} />
                 <span>Jadwal &amp; Shift</span>
                 {rosters.length > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.2 bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.2 rounded-[4px] bg-[var(--rail)] border border-[var(--line)] text-[var(--ink-2)] font-mono">
                     {rosters.length}
                   </span>
                 )}
@@ -897,13 +893,13 @@ export default function EmployeeShow() {
                 type="button"
                 onClick={() => setActiveTab('history')}
                 className={cn(
-                  "h-10 px-3.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider border-b-2 transition-colors cursor-pointer rounded-none",
+                  "h-8 px-3 rounded-[5px] flex items-center gap-1.5 text-[12px] font-medium transition-colors cursor-pointer",
                   activeTab === 'history'
-                    ? "border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-bold bg-white dark:bg-neutral-950 -mb-px"
-                    : "border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.04)]"
+                    : "border border-transparent text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
                 )}
               >
-                <History className="h-3.5 w-3.5" />
+                <History className={cn("h-3.5 w-3.5", activeTab === 'history' ? "text-[var(--wa)]" : "opacity-70")} />
                 <span>Riwayat &amp; Keluarga</span>
               </button>
             </div>

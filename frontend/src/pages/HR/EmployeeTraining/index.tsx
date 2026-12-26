@@ -105,22 +105,42 @@ export default function EmployeeTrainingIndex() {
     const columns = [
         {
             key: 'employee_name',
-            label: 'Karyawan',
+            label: 'Nama Pegawai',
+            className: 'whitespace-nowrap',
             render: (item: EmployeeTraining) => (
-                <div>
-                    <div className="font-medium text-foreground">{item.employee_name}</div>
-                    <div className="text-xs text-muted-foreground">{item.employee_nik} • {item.organization_unit || '-'}</div>
-                </div>
+                <span className="font-semibold text-[var(--ink)]">{item.employee_name}</span>
+            )
+        },
+        {
+            key: 'employee_nik',
+            label: 'NIP',
+            className: 'whitespace-nowrap',
+            render: (item: EmployeeTraining) => (
+                <span className="font-mono text-[var(--ink-2)]">{item.employee_nik || '-'}</span>
+            )
+        },
+        {
+            key: 'organization_unit',
+            label: 'Unit Kerja',
+            className: 'whitespace-nowrap',
+            render: (item: EmployeeTraining) => (
+                <span className="text-[var(--ink-2)]">{item.organization_unit || '-'}</span>
+            )
+        },
+        {
+            key: 'training_code',
+            label: 'Kode',
+            className: 'whitespace-nowrap',
+            render: (item: EmployeeTraining) => (
+                <span className="font-mono text-[var(--ink-2)]">{item.training_code || '-'}</span>
             )
         },
         {
             key: 'training_name',
             label: 'Program Pelatihan',
+            className: 'whitespace-nowrap',
             render: (item: EmployeeTraining) => (
-                <div>
-                    <div className="font-medium text-foreground">{item.training_name}</div>
-                    <div className="text-xs font-mono text-muted-foreground">{item.training_code}</div>
-                </div>
+                <span className="font-medium text-[var(--ink)]">{item.training_name}</span>
             )
         },
         {

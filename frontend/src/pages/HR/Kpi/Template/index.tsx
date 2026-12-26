@@ -104,17 +104,13 @@ export default function KpiTemplateIndex() {
     };
 
     const columns = [
-        { key: 'code', label: 'Kode' },
+        { key: 'code', label: 'Kode', className: 'font-mono whitespace-nowrap' },
         { 
             key: 'name', 
             label: 'Indikator KPI',
+            className: 'whitespace-nowrap',
             render: (item: KpiTemplate) => (
-                <div>
-                    <div className="font-medium text-foreground">{item.name}</div>
-                    {item.description && (
-                        <div className="text-xs text-muted-foreground line-clamp-1">{item.description}</div>
-                    )}
-                </div>
+                <span className="font-semibold text-[var(--ink)]" title={item.description || undefined}>{item.name}</span>
             )
         },
         {

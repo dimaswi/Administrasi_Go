@@ -9,7 +9,7 @@ const Card = React.forwardRef<
     ref={ref}
     data-slot="card"
     className={cn(
-      "rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 shadow-none overflow-hidden",
+      "rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] shadow-none overflow-hidden",
       className
     )}
     {...props}
@@ -24,7 +24,7 @@ const CardHeader = React.forwardRef<
   <div
     ref={ref}
     data-slot="card-header"
-    className={cn("flex flex-col gap-1.5 px-4 py-3.5 sm:px-6 sm:py-4 border-b border-neutral-200 dark:border-neutral-800", className)}
+    className={cn("flex flex-col gap-1 px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)]", className)}
     {...props}
   />
 ))
@@ -37,7 +37,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     data-slot="card-title"
-    className={cn("text-base font-semibold tracking-tight text-neutral-900 dark:text-neutral-100", className)}
+    className={cn("text-[13.5px] font-semibold tracking-tight text-[var(--ink)]", className)}
     {...props}
   />
 ))
@@ -50,7 +50,7 @@ const CardDescription = React.forwardRef<
   <div
     ref={ref}
     data-slot="card-description"
-    className={cn("text-xs text-neutral-500 dark:text-neutral-400", className)}
+    className={cn("text-[12px] text-[var(--ink-3)]", className)}
     {...props}
   />
 ))
@@ -84,7 +84,7 @@ const CardFooter = React.forwardRef<
   <div
     ref={ref}
     data-slot="card-footer"
-    className={cn("flex items-center px-4 py-3 sm:px-6 border-t border-neutral-200 dark:border-neutral-800", className)}
+    className={cn("flex items-center px-4 py-2.5 border-t border-[var(--line)] bg-[var(--subtle)]", className)}
     {...props}
   />
 ))

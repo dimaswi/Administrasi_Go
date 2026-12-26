@@ -227,25 +227,25 @@ export function EmployeeSearchDialog() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative flex items-center justify-center sm:justify-between h-8 w-8 sm:w-48 md:w-60 lg:w-72 rounded-full border border-input/60 bg-muted/40 hover:bg-muted/70 p-0 sm:px-3 text-xs text-muted-foreground shadow-xs transition-all hover:border-primary/40 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+        className="relative flex items-center justify-center sm:justify-between h-8 w-8 sm:w-48 md:w-60 lg:w-68 rounded-[5px] border border-[var(--line-strong)] bg-[var(--subtle)] hover:bg-[var(--hover)] p-0 sm:px-2.5 text-[12px] text-[var(--ink-3)] transition-colors hover:border-[var(--ink-3)] cursor-pointer group focus-visible:outline-none focus-visible:border-[var(--ink)] shrink-0"
         title="Cari karyawan (/ atau Ctrl+K)"
       >
         <div className="flex items-center gap-2 truncate">
-          <Search className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
-          <span className="hidden sm:inline truncate text-muted-foreground group-hover:text-foreground transition-colors">
+          <Search className="h-3.5 w-3.5 text-[var(--ink-3)] group-hover:text-[var(--ink)] transition-colors shrink-0" />
+          <span className="hidden sm:inline truncate text-[var(--ink-3)] group-hover:text-[var(--ink)] transition-colors">
             Cari karyawan...
           </span>
         </div>
-        <kbd className="pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded border border-border/80 bg-background px-1 font-mono text-[9px] font-medium text-muted-foreground group-hover:text-foreground shadow-2xs">
+        <kbd className="pointer-events-none hidden sm:inline-flex h-4.5 select-none items-center gap-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--canvas)] px-1 font-mono text-[10px] font-medium text-[var(--ink-3)]">
           /
         </kbd>
       </button>
 
-      {/* Search Modal Dialog (matching Gambar 2) */}
+      {/* Search Modal Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
-          className="p-0 overflow-hidden max-w-2xl sm:rounded-2xl border bg-card shadow-2xl"
+          className="p-0 overflow-hidden max-w-2xl rounded-[7px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_12px_28px_rgba(24,23,21,0.14)]"
           onKeyDown={handleDialogKeyDown}
         >
           <DialogHeader className="sr-only">

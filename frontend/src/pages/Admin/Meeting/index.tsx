@@ -26,6 +26,8 @@ interface Meeting {
     start_time: string;
     end_time: string;
     status: string;
+    room_name?: string;
+    room?: { name?: string };
 }
 
 export default function MeetingIndex() {
@@ -168,43 +170,50 @@ export default function MeetingIndex() {
         {
             key: 'meeting_number',
             label: 'No. Rapat',
-            className: 'w-[150px]',
+            className: 'w-[140px]',
             render: (m: Meeting) => (
-                <span className="font-mono text-sm">{m.meeting_number}</span>
+                <span className="font-mono text-[12px] text-[var(--ink-2)]">{m.meeting_number}</span>
             ),
         },
         {
             key: 'title',
             label: 'Judul Rapat',
-            className: 'w-[250px]',
             render: (m: Meeting) => (
-                <div className="font-medium">{m.title}</div>
+                <span className="font-semibold text-[var(--ink)]">{m.title}</span>
             ),
         },
         {
             key: 'datetime',
-            label: 'Waktu Pelaksanaan',
-            className: 'w-[200px]',
+            label: 'Tanggal',
+            className: 'w-[130px] whitespace-nowrap',
             render: (m: Meeting) => {
                 const dateObj = parseISO(m.meeting_date);
-                
                 return (
-                    <div>
-                        <div className="text-sm">{format(dateObj, 'dd MMMM yyyy', { locale: idLocale })}</div>
-                        <div className="text-xs text-muted-foreground">{formatTime(m.start_time)} - {formatTime(m.end_time)}</div>
-                    </div>
-                )
+                    <span className="font-mono text-[12px] text-[var(--ink-2)]">
+                        {format(dateObj, 'dd MMM yyyy', { locale: idLocale })}
+                    </span>
+                );
             },
+        },
+        {
+            key: 'time',
+            label: 'Waktu',
+            className: 'w-[120px] whitespace-nowrap',
+            render: (m: Meeting) => (
+                <span className="font-mono text-[12px] text-[var(--ink-2)]">
+                    {formatTime(m.start_time)} – {formatTime(m.end_time)}
+                </span>
+            ),
         },
         {
             key: 'status',
             label: 'Status',
-            className: 'w-[150px]',
+            className: 'w-[110px]',
             render: (m: Meeting) => getStatusBadge(m.status),
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[120px] text-right',
             render: (m: Meeting) => (
                 <div className="flex items-center justify-end gap-2">
@@ -245,150 +254,284 @@ export default function MeetingIndex() {
     ];
 
     const [currentMonth, setCurrentMonth] = useState(new Date());
+    const [selectedDay, setSelectedDay] = useState<number | null>(new Date().getDate());
 
-    // Calendar View rendering - Premium Aesthetic
+    // Calendar View rendering - Warm-Paper Editorial Workbench
     const renderCalendarView = () => {
         const startDate = startOfMonth(currentMonth);
         const endDate = endOfMonth(currentMonth);
         const startDay = startDate.getDay() === 0 ? 6 : startDate.getDay() - 1; // Mon = 0, Sun = 6
         const daysInMonth = endDate.getDate();
-        
-        const prevMonth = () => setCurrentMonth(addMonths(currentMonth, -1));
-        const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
-        const today = () => setCurrentMonth(new Date());
+
+        const prevMonth = () => {
+            setCurrentMonth(addMonths(currentMonth, -1));
+            setSelectedDay(null);
+        };
+        const nextMonth = () => {
+            setCurrentMonth(addMonths(currentMonth, 1));
+            setSelectedDay(null);
+        };
+        const today = () => {
+            const now = new Date();
+            setCurrentMonth(now);
+            setSelectedDay(now.getDate());
+        };
+
+        const monthMeetings = allData.filter(m => {
+            if (!m.meeting_date) return false;
+            const date = parseISO(m.meeting_date);
+            return (
+                date.getMonth() === currentMonth.getMonth() &&
+                date.getFullYear() === currentMonth.getFullYear()
+            );
+        });
+
+        const selectedDayMeetings = selectedDay
+            ? monthMeetings
+                .filter(m => parseISO(m.meeting_date).getDate() === selectedDay)
+                .sort((a, b) => a.start_time.localeCompare(b.start_time))
+            : [];
 
         return (
-            <div className="flex flex-col h-full bg-white dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800 overflow-hidden">
+            <div className="flex flex-col bg-[var(--canvas)] overflow-hidden">
                 {/* Calendar Header Sub-bar */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-sm font-bold tracking-tight text-neutral-900 dark:text-white uppercase font-mono">
-                            {format(currentMonth, 'MMMM', { locale: idLocale })}
-                            <span className="ml-2 font-normal text-neutral-500">
-                                {format(currentMonth, 'yyyy')}
-                            </span>
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b border-[var(--line)] bg-[var(--rail)]">
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] capitalize">
+                            {format(currentMonth, 'MMMM yyyy', { locale: idLocale })}
                         </h2>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--canvas)] text-[11px] font-mono text-[var(--ink-2)] tabular-nums">
+                            {monthMeetings.length} rapat
+                        </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <Button 
-                            variant="outline" 
-                            size="sm" 
-                            onClick={today}
-                            className="text-xs font-mono h-7 px-2.5 rounded-none border-neutral-300 dark:border-neutral-700 shadow-none"
-                        >
-                            Hari Ini
-                        </Button>
-                        <div className="flex items-center border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={prevMonth}
-                                className="h-7 w-7 rounded-none"
-                                title="Bulan Sebelumnya"
+
+                    <div className="flex items-center gap-3">
+                        {/* Subtle Status Legend */}
+                        <div className="hidden lg:flex items-center gap-3 text-[11px] text-[var(--ink-3)] mr-1">
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="size-2 rounded-full bg-blue-500" /> Terjadwal
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="size-2 rounded-full bg-amber-500" /> Berlangsung
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="size-2 rounded-full bg-emerald-500" /> Selesai
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                                <span className="size-2 rounded-full bg-rose-500" /> Dibatalkan
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={today}
+                                className="text-[11.5px] font-medium h-7 px-2.5 rounded-[5px] border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--hover)] shadow-none"
                             >
-                                <span className="sr-only">Previous month</span>
-                                <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.84182 3.13514C9.04327 3.32401 9.05348 3.64042 8.86462 3.84188L5.43521 7.49991L8.86462 11.1579C9.05348 11.3594 9.04327 11.6758 8.84182 11.8647C8.64036 12.0535 8.32394 12.0433 8.13508 11.8419L4.38508 7.84188C4.20477 7.64955 4.20477 7.35027 4.38508 7.15794L8.13508 3.15794C8.32394 2.95648 8.64036 2.94628 8.84182 3.13514Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+                                Hari Ini
                             </Button>
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                onClick={nextMonth}
-                                className="h-7 w-7 rounded-none border-l border-neutral-200 dark:border-neutral-800"
-                                title="Bulan Berikutnya"
-                            >
-                                <span className="sr-only">Next month</span>
-                                <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.13508C5.95694 3.32394 5.94673 3.64036 6.1356 3.84182L9.565 7.49991L6.1356 11.158C5.94673 11.3595 5.95694 11.6759 6.1584 11.8648C6.35986 12.0536 6.67627 12.0434 6.86514 11.842L10.6151 7.84197C10.7954 7.64964 10.7954 7.35036 10.6151 7.15803L6.86514 3.15803C6.67627 2.95657 6.35986 2.94636 6.1584 3.13508Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
-                            </Button>
+                            <div className="inline-flex items-center rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] overflow-hidden">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={prevMonth}
+                                    className="h-7 w-7 rounded-none text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
+                                    title="Bulan Sebelumnya"
+                                >
+                                    <span className="sr-only">Previous month</span>
+                                    <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.84182 3.13514C9.04327 3.32401 9.05348 3.64042 8.86462 3.84188L5.43521 7.49991L8.86462 11.1579C9.05348 11.3594 9.04327 11.6758 8.84182 11.8647C8.64036 12.0535 8.32394 12.0433 8.13508 11.8419L4.38508 7.84188C4.20477 7.64955 4.20477 7.35027 4.38508 7.15794L8.13508 3.15794C8.32394 2.95648 8.64036 2.94628 8.84182 3.13514Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={nextMonth}
+                                    className="h-7 w-7 rounded-none border-l border-[var(--line)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
+                                    title="Bulan Berikutnya"
+                                >
+                                    <span className="sr-only">Next month</span>
+                                    <svg width="14" height="14" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.13508C5.95694 3.32394 5.94673 3.64036 6.1356 3.84182L9.565 7.49991L6.1356 11.158C5.94673 11.3595 5.95694 11.6759 6.1584 11.8648C6.35986 12.0536 6.67627 12.0434 6.86514 11.842L10.6151 7.84197C10.7954 7.64964 10.7954 7.35036 10.6151 7.15803L6.86514 3.15803C6.67627 2.95657 6.35986 2.94636 6.1584 3.13508Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </div>
-                
+
                 {/* Calendar Grid */}
-                <div className="flex-1 flex flex-col bg-white dark:bg-neutral-950">
+                <div className="flex-1 flex flex-col bg-[var(--canvas)]">
                     {/* Days Header */}
-                    <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/60 font-mono text-[11px] uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
-                        {['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].map(day => (
-                            <div key={day} className="py-2.5 text-center font-bold">
-                                {day}
+                    <div className="grid grid-cols-7 border-b border-[var(--line)] bg-[var(--subtle)] text-[10.5px] font-mono uppercase tracking-wider text-[var(--ink-3)]">
+                        {[
+                            { full: 'Senin', short: 'Sen' },
+                            { full: 'Selasa', short: 'Sel' },
+                            { full: 'Rabu', short: 'Rab' },
+                            { full: 'Kamis', short: 'Kam' },
+                            { full: 'Jumat', short: 'Jum' },
+                            { full: 'Sabtu', short: 'Sab' },
+                            { full: 'Minggu', short: 'Min' },
+                        ].map((day, idx) => (
+                            <div
+                                key={day.full}
+                                className={`py-2 text-center font-semibold ${idx >= 5 ? 'text-[var(--ink-3)]/80' : 'text-[var(--ink-2)]'}`}
+                            >
+                                <span className="hidden sm:inline">{day.full}</span>
+                                <span className="sm:hidden">{day.short}</span>
                             </div>
                         ))}
                     </div>
-                    
+
                     {/* Days Grid */}
-                    <div className="grid grid-cols-7 flex-1">
+                    <div className="grid grid-cols-7">
                         {Array.from({ length: (startDay + daysInMonth > 35) ? 42 : 35 }).map((_, i) => {
                             const dayNum = i - startDay + 1;
                             const isCurrentMonth = dayNum > 0 && dayNum <= daysInMonth;
-                            
-                            const hasMeeting = isCurrentMonth ? allData.filter(m => {
-                                const date = parseISO(m.meeting_date);
-                                return date.getDate() === dayNum && 
-                                       date.getMonth() === currentMonth.getMonth() && 
-                                       date.getFullYear() === currentMonth.getFullYear();
-                            }).sort((a, b) => a.start_time.localeCompare(b.start_time)) : [];
-                            
-                            const isToday = isCurrentMonth && 
-                                            dayNum === new Date().getDate() && 
-                                            currentMonth.getMonth() === new Date().getMonth() &&
-                                            currentMonth.getFullYear() === new Date().getFullYear();
+                            const isWeekend = i % 7 >= 5;
+
+                            const dayMeetings = isCurrentMonth
+                                ? monthMeetings
+                                    .filter(m => parseISO(m.meeting_date).getDate() === dayNum)
+                                    .sort((a, b) => a.start_time.localeCompare(b.start_time))
+                                : [];
+
+                            const now = new Date();
+                            const isToday =
+                                isCurrentMonth &&
+                                dayNum === now.getDate() &&
+                                currentMonth.getMonth() === now.getMonth() &&
+                                currentMonth.getFullYear() === now.getFullYear();
+
+                            const isSelected = isCurrentMonth && selectedDay === dayNum;
 
                             return (
-                                <div 
-                                    key={i} 
+                                <div
+                                    key={i}
+                                    onClick={() => isCurrentMonth && setSelectedDay(dayNum)}
                                     className={`
-                                        relative min-h-[72px] sm:min-h-[84px] p-1.5 sm:p-2 border-b border-r border-neutral-200 dark:border-neutral-800 transition-colors z-0 flex flex-col justify-between
+                                        relative min-h-[72px] sm:min-h-[104px] p-1.5 sm:p-2 border-b border-r border-[var(--line)] transition-colors flex flex-col gap-1.5
                                         ${i % 7 === 6 ? 'border-r-0' : ''}
-                                        ${isCurrentMonth ? 'bg-white dark:bg-neutral-950 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50' : 'bg-neutral-50/40 dark:bg-neutral-900/20 opacity-35'}
+                                        ${!isCurrentMonth
+                                            ? 'bg-[var(--rail)]/55'
+                                            : isSelected
+                                            ? 'bg-[var(--wa-tint)]/45 cursor-pointer'
+                                            : isToday
+                                            ? 'bg-[var(--wa-tint)]/25 hover:bg-[var(--wa-tint)]/40 cursor-pointer'
+                                            : isWeekend
+                                            ? 'bg-[var(--subtle)]/75 hover:bg-[var(--hover)]/60 cursor-pointer'
+                                            : 'bg-[var(--canvas)] hover:bg-[var(--subtle)] cursor-pointer'
+                                        }
                                     `}
                                 >
-                                    {/* Subtle Watermark Date */}
-                                    {dayNum > 0 && dayNum <= daysInMonth && (
-                                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden select-none z-0">
-                                            <span className={`text-[42px] sm:text-[50px] font-bold font-mono tracking-tighter leading-none ${isToday ? 'text-primary/[0.08]' : 'text-neutral-900/[0.03] dark:text-white/[0.03]'}`}>
+                                    <div className="flex items-center justify-between gap-1">
+                                        {isCurrentMonth ? (
+                                            <span
+                                                className={`inline-flex items-center justify-center text-[11.5px] font-mono tabular-nums transition-colors ${
+                                                    isToday
+                                                        ? 'size-6 rounded-full bg-[var(--wa)] text-white font-semibold'
+                                                        : isSelected
+                                                        ? 'size-6 rounded-full bg-[var(--ink)] text-[var(--canvas)] font-semibold'
+                                                        : isWeekend
+                                                        ? 'px-1 text-[var(--ink-3)] font-medium'
+                                                        : 'px-1 text-[var(--ink)] font-semibold'
+                                                }`}
+                                            >
                                                 {dayNum}
                                             </span>
-                                        </div>
-                                    )}
-
-                                    <div className="relative z-10 flex items-center justify-between mb-1">
-                                        {isCurrentMonth && (
-                                            <span className={`text-[11px] font-mono font-bold px-1 py-0.2 rounded-none ${isToday ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'text-neutral-700 dark:text-neutral-300'}`}>
-                                                {dayNum}
-                                            </span>
+                                        ) : (
+                                            <span className="h-6" />
                                         )}
-                                        {hasMeeting.length > 0 && (
-                                            <span className="text-[10px] font-mono px-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                                                {hasMeeting.length} rapat
+
+                                        {dayMeetings.length > 0 && (
+                                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] bg-[var(--rail)] border border-[var(--line)] text-[var(--ink-2)] tabular-nums">
+                                                {dayMeetings.length}
                                             </span>
                                         )}
                                     </div>
 
-                                    {isCurrentMonth && hasMeeting.length > 0 && (
-                                        <div className="relative z-10 space-y-0.5 overflow-hidden">
-                                            {hasMeeting.slice(0, 2).map(meeting => (
-                                                <div 
-                                                    key={meeting.id}
-                                                    onClick={() => navigate(`/admin/meetings/${meeting.id}`)}
-                                                    className="flex items-center gap-1 px-1 py-0.5 text-[10px] bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 rounded-none cursor-pointer"
-                                                    title={`${formatTime(meeting.start_time)} - ${meeting.title}`}
-                                                >
-                                                    <div className={`w-1.5 h-1.5 rounded-none flex-shrink-0 ${getDotColor(meeting.status)}`} />
-                                                    <span className="font-mono font-bold">{formatTime(meeting.start_time)}</span>
-                                                    <span className="truncate">{meeting.title}</span>
-                                                </div>
-                                            ))}
-                                            {hasMeeting.length > 2 && (
-                                                <div className="px-1 text-[9px] text-neutral-500 font-mono">
-                                                    +{hasMeeting.length - 2} lagi
-                                                </div>
-                                            )}
-                                        </div>
+                                    {isCurrentMonth && dayMeetings.length > 0 && (
+                                        <>
+                                            {/* Desktop: Event pills */}
+                                            <div className="hidden sm:flex flex-col gap-1 overflow-hidden">
+                                                {dayMeetings.slice(0, 3).map(meeting => (
+                                                    <div
+                                                        key={meeting.id}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            navigate(`/admin/meetings/${meeting.id}`);
+                                                        }}
+                                                        className="flex items-center gap-1.5 px-1.5 py-1 text-[11px] bg-[var(--canvas)] hover:bg-[var(--wa-tint)]/50 border border-[var(--line)] hover:border-[var(--wa)]/35 rounded-[4px] cursor-pointer transition-colors"
+                                                        title={`${formatTime(meeting.start_time)} • ${meeting.title}`}
+                                                    >
+                                                        <span className={`size-1.5 rounded-full shrink-0 ${getDotColor(meeting.status)}`} />
+                                                        <span className="font-mono text-[10px] font-semibold text-[var(--ink-2)] shrink-0 tabular-nums">
+                                                            {formatTime(meeting.start_time)}
+                                                        </span>
+                                                        <span className="truncate text-[var(--ink)] font-medium">{meeting.title}</span>
+                                                    </div>
+                                                ))}
+                                                {dayMeetings.length > 3 && (
+                                                    <div className="px-1.5 text-[10px] text-[var(--wa)] font-mono font-medium">
+                                                        +{dayMeetings.length - 3} rapat lainnya
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Mobile: Compact status dots */}
+                                            <div className="flex sm:hidden flex-wrap gap-1 pt-0.5">
+                                                {dayMeetings.slice(0, 4).map(meeting => (
+                                                    <span
+                                                        key={meeting.id}
+                                                        className={`size-2 rounded-full ${getDotColor(meeting.status)}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        </>
                                     )}
                                 </div>
                             );
                         })}
                     </div>
                 </div>
+
+                {/* Selected Day Agenda Footer Strip (Helpful on both Mobile & Desktop) */}
+                {selectedDay && (
+                    <div className="border-t border-[var(--line)] bg-[var(--subtle)] px-4 py-3">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                            <span className="text-[11px] font-semibold font-mono uppercase tracking-wider text-[var(--ink-2)]">
+                                Agenda {selectedDay} {format(currentMonth, 'MMMM yyyy', { locale: idLocale })}
+                            </span>
+                            <span className="text-[11px] font-mono text-[var(--ink-3)]">
+                                {selectedDayMeetings.length} jadwal
+                            </span>
+                        </div>
+                        {selectedDayMeetings.length === 0 ? (
+                            <p className="text-[12px] text-[var(--ink-3)]">
+                                Tidak ada jadwal rapat pada tanggal ini.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                                {selectedDayMeetings.map(meeting => (
+                                    <div
+                                        key={meeting.id}
+                                        onClick={() => navigate(`/admin/meetings/${meeting.id}`)}
+                                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-[5px] border border-[var(--line)] bg-[var(--canvas)] hover:border-[var(--wa)]/40 hover:bg-[var(--hover)]/50 cursor-pointer transition-colors"
+                                    >
+                                        <div className="min-w-0 flex items-center gap-2">
+                                            <span className={`size-2 rounded-full shrink-0 ${getDotColor(meeting.status)}`} />
+                                            <div className="min-w-0">
+                                                <div className="text-[12px] font-semibold text-[var(--ink)] truncate">{meeting.title}</div>
+                                                <div className="text-[11px] font-mono text-[var(--ink-3)]">
+                                                    {formatTime(meeting.start_time)}–{formatTime(meeting.end_time)}
+                                                    {(meeting.room?.name || meeting.room_name) ? ` • ${meeting.room?.name || meeting.room_name}` : ''}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <Eye className="size-3.5 text-[var(--ink-3)] shrink-0" />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         );
     };
@@ -399,25 +542,29 @@ export default function MeetingIndex() {
                 title="Manajemen Rapat"
                 description="Kelola jadwal rapat resmi, koordinasi, notulensi, dan presensi peserta."
                 headerExtra={
-                    <div className="flex items-center border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 p-0.5">
-                        <Button
+                    <div className="inline-flex items-center rounded-[6px] border border-[var(--line)] bg-[var(--rail)] p-0.5 gap-0.5">
+                        <button
                             type="button"
-                            variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                            size="sm"
-                            className="h-7 text-xs rounded-none px-2.5 font-semibold shadow-none"
+                            className={`h-7 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] transition-colors cursor-pointer ${
+                                viewMode === 'list'
+                                    ? 'bg-[var(--canvas)] text-[var(--wa)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.05)]'
+                                    : 'text-[var(--ink-2)] hover:text-[var(--ink)] font-medium border border-transparent'
+                            }`}
                             onClick={() => setViewMode('list')}
                         >
-                            <List className="h-3.5 w-3.5 mr-1.5" /> List
-                        </Button>
-                        <Button
+                            <List className="size-3.5" /> List
+                        </button>
+                        <button
                             type="button"
-                            variant={viewMode === 'calendar' ? 'secondary' : 'ghost'}
-                            size="sm"
-                            className="h-7 text-xs rounded-none px-2.5 font-semibold shadow-none"
+                            className={`h-7 px-2.5 rounded-[4px] inline-flex items-center gap-1.5 text-[12px] transition-colors cursor-pointer ${
+                                viewMode === 'calendar'
+                                    ? 'bg-[var(--canvas)] text-[var(--wa)] font-semibold border border-[var(--line)] shadow-[0_1px_2px_rgba(24,23,21,0.05)]'
+                                    : 'text-[var(--ink-2)] hover:text-[var(--ink)] font-medium border border-transparent'
+                            }`}
                             onClick={() => setViewMode('calendar')}
                         >
-                            <CalendarDays className="h-3.5 w-3.5 mr-1.5" /> Kalender
-                        </Button>
+                            <CalendarDays className="size-3.5" /> Kalender
+                        </button>
                     </div>
                 }
                 actions={

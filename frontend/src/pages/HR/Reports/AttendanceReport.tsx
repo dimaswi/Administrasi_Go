@@ -1158,34 +1158,34 @@ export default function AttendanceReport() {
           </div>
         </div>
 
-        {/* ─── Unified Card Container: Kawan-Dolan Sharp Frame ─── */}
-        <div className="w-full rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none overflow-hidden print:border-none print:bg-transparent">
+        {/* ─── Unified Workbench Report Frame ─── */}
+        <div className="w-full rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] shadow-none overflow-hidden print:border-none print:bg-transparent">
           {/* 1. Header Bar */}
-          <div className="px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 print:hidden">
+          <div className="px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--canvas)] print:hidden">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="size-8 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-bold text-xs shrink-0">
+              <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                 <FileText className="size-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase truncate">
-                    Rekap Absensi
+                  <h1 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
+                    Rekap &amp; Laporan Absensi
                   </h1>
-                  <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 shrink-0">
+                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-mono border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)] shrink-0 tabular-nums">
                     {kpiStats.totalStaff} Pegawai
                   </span>
                 </div>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">
+                <p className="text-[11.5px] text-[var(--ink-3)] mt-0.5 truncate">
                   Laporan rekapitulasi kehadiran, ketidakhadiran, jadwal shift, dan jam kerja pegawai
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 text-xs rounded-none border-neutral-200 dark:border-neutral-800 shadow-none"
+                className="h-8 gap-1.5 text-[12px] rounded-[5px]"
                 onClick={() => fetchAttendanceData()}
                 disabled={loading}
               >
@@ -1193,9 +1193,8 @@ export default function AttendanceReport() {
                 Segarkan
               </Button>
               <Button
-                variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 text-xs rounded-none text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 shadow-none"
+                className="h-8 gap-1.5 text-[12px] rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] font-semibold"
                 onClick={handleExportExcel}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -1203,7 +1202,7 @@ export default function AttendanceReport() {
               </Button>
               <Button
                 size="sm"
-                className="h-8 gap-1.5 text-xs rounded-none bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100 shadow-none font-semibold"
+                className="h-8 gap-1.5 text-[12px] rounded-[5px] bg-[var(--ink)] text-[var(--canvas)] hover:opacity-90 font-semibold"
                 onClick={handlePrint}
               >
                 <Printer className="h-3.5 w-3.5" />
@@ -1213,7 +1212,7 @@ export default function AttendanceReport() {
           </div>
 
           {/* 2. Report Selector Tab Strip (Screen only) */}
-          <div className="print:hidden border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="print:hidden border-b border-[var(--line)] bg-[var(--canvas)] px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="flex items-center gap-1 min-w-max py-2">
               {REPORT_TYPES.map((type) => {
                 const isActive = currentTab === type.id;
@@ -1222,10 +1221,10 @@ export default function AttendanceReport() {
                     key={type.id}
                     type="button"
                     onClick={() => setTab(type.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-none transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-[12px] rounded-[5px] transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold'
-                        : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-neutral-900 dark:hover:text-neutral-100'
+                        ? 'bg-[var(--ink)] text-[var(--canvas)] font-semibold'
+                        : 'text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)] font-medium'
                     }`}
                   >
                     {type.label}
@@ -1235,22 +1234,22 @@ export default function AttendanceReport() {
             </div>
           </div>
 
-          {/* 3. Shaded Filter & KPI Strip (Screen only) */}
-          <div className="print:hidden bg-neutral-50/70 dark:bg-neutral-900/40 border-b border-neutral-200 dark:border-neutral-800 px-4 py-3 flex flex-wrap items-center gap-2">
+          {/* 3. Shaded Filter Toolbar (Screen only) */}
+          <div className="print:hidden bg-[var(--subtle)] border-b border-[var(--line)] px-4 py-2.5 flex flex-wrap items-center gap-2">
             {/* Search bar */}
             <div className="relative flex-1 min-w-[200px] max-w-xs">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400 pointer-events-none" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--ink-3)] pointer-events-none" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari NIP, nama..."
-                className="h-8 pl-8 pr-8 text-xs rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none"
+                className="h-8 pl-8 pr-8 text-[12px] rounded-[5px]"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--ink-3)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1260,33 +1259,33 @@ export default function AttendanceReport() {
             {/* Date Controls */}
             {currentTab === 'daily' && (
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-neutral-500 font-mono uppercase">Tanggal:</span>
+                <span className="text-[11px] text-[var(--ink-3)] font-mono">Tanggal:</span>
                 <Input
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="h-8 text-xs w-36 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none font-mono"
+                  className="h-8 text-[12px] w-36 rounded-[5px] font-mono"
                 />
               </div>
             )}
 
             {currentTab === 'monthly' && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-neutral-500 font-mono uppercase">Bulan:</span>
+                <span className="text-[11px] text-[var(--ink-3)] font-mono">Bulan:</span>
                 <Input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="h-8 text-xs w-36 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none font-mono"
+                  className="h-8 text-[12px] w-36 rounded-[5px] font-mono"
                 />
-                <div className="flex items-center rounded-none border border-neutral-200 dark:border-neutral-800 p-0.5 bg-white dark:bg-neutral-950">
+                <div className="inline-flex items-center rounded-[5px] border border-[var(--line-strong)] overflow-hidden bg-[var(--canvas)]">
                   <button
                     type="button"
                     onClick={() => setMonthlyViewMode('summary')}
-                    className={`px-2.5 py-1 text-[11px] rounded-none transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11.5px] transition-colors cursor-pointer ${
                       monthlyViewMode === 'summary'
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                        ? 'bg-[var(--ink)] text-[var(--canvas)] font-semibold'
+                        : 'text-[var(--ink-2)] hover:bg-[var(--hover)]'
                     }`}
                   >
                     Tabel Kumulatif
@@ -1294,10 +1293,10 @@ export default function AttendanceReport() {
                   <button
                     type="button"
                     onClick={() => setMonthlyViewMode('matrix')}
-                    className={`px-2.5 py-1 text-[11px] rounded-none transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 text-[11.5px] transition-colors cursor-pointer ${
                       monthlyViewMode === 'matrix'
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                        ? 'bg-[var(--ink)] text-[var(--canvas)] font-semibold'
+                        : 'text-[var(--ink-2)] hover:bg-[var(--hover)]'
                     }`}
                   >
                     Matriks (1-31)
@@ -1314,38 +1313,38 @@ export default function AttendanceReport() {
                   onValueChange={setSelectedEmployeeId}
                   placeholder="-- Pilih Pegawai --"
                   searchPlaceholder="Cari NIP / nama..."
-                  className="h-8 text-xs rounded-none"
+                  className="h-8 text-[12px] rounded-[5px]"
                 />
               </div>
             )}
 
             {currentTab === 'unit' && (
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-neutral-500 font-mono uppercase">Bulan:</span>
+                <span className="text-[11px] text-[var(--ink-3)] font-mono">Bulan:</span>
                 <Input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="h-8 text-xs w-36 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none font-mono"
+                  className="h-8 text-[12px] w-36 rounded-[5px] font-mono"
                 />
               </div>
             )}
 
             {['shift', 'late', 'early', 'absence', 'overtime', 'workhours'].includes(currentTab) && (
               <div className="flex items-center gap-1.5">
-                <span className="text-xs text-neutral-500 font-mono uppercase">Periode:</span>
+                <span className="text-[11px] text-[var(--ink-3)] font-mono">Periode:</span>
                 <Input
                   type="date"
                   value={dateRange.start}
                   onChange={(e) => setDateRange((prev) => ({ ...prev, start: e.target.value }))}
-                  className="h-8 text-xs w-32 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none font-mono"
+                  className="h-8 text-[12px] w-32 rounded-[5px] font-mono"
                 />
-                <span className="text-xs text-neutral-400">-</span>
+                <span className="text-xs text-[var(--ink-3)]">–</span>
                 <Input
                   type="date"
                   value={dateRange.end}
                   onChange={(e) => setDateRange((prev) => ({ ...prev, end: e.target.value }))}
-                  className="h-8 text-xs w-32 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none font-mono"
+                  className="h-8 text-[12px] w-32 rounded-[5px] font-mono"
                 />
               </div>
             )}
@@ -1358,7 +1357,7 @@ export default function AttendanceReport() {
                 onValueChange={setSelectedUnit}
                 placeholder="Pilih Unit Kerja"
                 searchPlaceholder="Cari unit kerja..."
-                className="h-8 text-xs rounded-none"
+                className="h-8 text-[12px] rounded-[5px]"
               />
             </div>
 
@@ -1370,40 +1369,45 @@ export default function AttendanceReport() {
                 onValueChange={setSelectedShift}
                 placeholder="Pilih Shift"
                 searchPlaceholder="Cari shift..."
-                className="h-8 text-xs rounded-none"
+                className="h-8 text-[12px] rounded-[5px]"
               />
             </div>
+          </div>
 
-            {/* KPI Summary Chips */}
-            <div className="ml-auto flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-neutral-600 dark:text-neutral-400">
-                Pegawai: <strong className="text-neutral-900 dark:text-neutral-100">{kpiStats.totalStaff}</strong>
+          {/* 3b. Compact Mono Meta Strip (OpenClaw db-meta-strip style) */}
+          <div className="print:hidden px-4 py-2 border-b border-[var(--line)] bg-[var(--canvas)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)]">
+                Pegawai <strong className="text-[var(--ink)]">{kpiStats.totalStaff}</strong>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
-                Hadir: <strong>{kpiStats.totalPresent}</strong>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--wa-tint)] text-[var(--wa)]">
+                Hadir <strong>{kpiStats.totalPresent}</strong>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300">
-                Terlambat: <strong>{kpiStats.totalLate}</strong>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)]">
+                Terlambat <strong>{kpiStats.totalLate}</strong>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-orange-200 dark:border-orange-900 bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300">
-                Pulang Awal: <strong>{kpiStats.totalEarly}</strong>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)]">
+                Pulang Awal <strong>{kpiStats.totalEarly}</strong>
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300">
-                Cuti/Izin: <strong>{kpiStats.totalLeaves}</strong>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--staff-tint)] text-[var(--staff-ink)]">
+                Cuti/Izin <strong>{kpiStats.totalLeaves}</strong>
               </span>
               {currentTab === 'daily' && (
                 <>
-                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
-                    Libur: <strong>{kpiStats.totalOff}</strong>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--subtle)] text-[var(--ink-2)]">
+                    Libur <strong>{kpiStats.totalOff}</strong>
                   </span>
                   {kpiStats.totalPending > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-1 rounded-none border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">
-                      Belum Hadir: <strong>{kpiStats.totalPending}</strong>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--danger-tint)] text-[var(--danger)]">
+                      Belum Hadir <strong>{kpiStats.totalPending}</strong>
                     </span>
                   )}
                 </>
               )}
             </div>
+            <span className="text-[var(--ink-3)]">
+              {REPORT_TYPES.find((t) => t.id === currentTab)?.label}
+            </span>
           </div>
 
           {/* 4. Main Report Table Content */}

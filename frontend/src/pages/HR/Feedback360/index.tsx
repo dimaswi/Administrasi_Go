@@ -99,13 +99,9 @@ export default function Feedback360Index() {
         { 
             key: 'name', 
             label: 'Nama Sesi 360 Feedback',
+            className: 'whitespace-nowrap',
             render: (item: Feedback360Session) => (
-                <div>
-                    <div className="font-semibold text-foreground">{item.name}</div>
-                    {item.description && (
-                        <div className="text-xs text-muted-foreground line-clamp-1">{item.description}</div>
-                    )}
-                </div>
+                <span className="font-semibold text-[var(--ink)]" title={item.description || undefined}>{item.name}</span>
             )
         },
         {

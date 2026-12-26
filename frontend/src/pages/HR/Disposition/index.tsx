@@ -124,56 +124,90 @@ export default function DispositionIndex() {
 
     const columns = [
         {
-            label: 'Surat',
+            label: 'No. Surat',
             key: 'incoming_number',
+            className: 'whitespace-nowrap',
             render: (item: DispositionWithDetails) => (
-                <div className="max-w-[200px]">
-                    <div className="font-medium text-blue-600 cursor-pointer hover:underline" onClick={() => navigate(`/admin/incoming-letters/${item.incoming_letter_id}`)}>
-                        {item.incoming_number}
-                    </div>
-                    <div className="text-xs text-muted-foreground truncate" title={item.incoming_subject}>{item.incoming_subject}</div>
-                    <div className="text-xs text-muted-foreground mt-1">Pengirim: {item.incoming_sender}</div>
-                </div>
+                <span
+                    className="font-mono font-medium text-[var(--wa)] cursor-pointer hover:underline"
+                    onClick={() => navigate(`/admin/incoming-letters/${item.incoming_letter_id}`)}
+                >
+                    {item.incoming_number}
+                </span>
+            )
+        },
+        {
+            label: 'Perihal',
+            key: 'incoming_subject',
+            className: 'max-w-[220px] truncate',
+            render: (item: DispositionWithDetails) => (
+                <span className="text-[var(--ink)] truncate block max-w-[220px]" title={`${item.incoming_subject} (${item.incoming_sender})`}>
+                    {item.incoming_subject || '-'}
+                </span>
             )
         },
         {
             label: 'Dari',
             key: 'from_user_name',
+            className: 'whitespace-nowrap',
             render: (item: DispositionWithDetails) => (
-                <div>
-                    <div className="font-medium">{item.from_user_name}</div>
-                    <div className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString('id-ID')}</div>
-                </div>
+                <span className="font-medium text-[var(--ink)]">{item.from_user_name}</span>
+            )
+        },
+        {
+            label: 'Tanggal',
+            key: 'created_at',
+            className: 'whitespace-nowrap',
+            render: (item: DispositionWithDetails) => (
+                <span className="font-mono text-[var(--ink-2)]">{new Date(item.created_at).toLocaleDateString('id-ID')}</span>
             )
         },
         {
             label: 'Instruksi',
             key: 'instruction',
+            className: 'max-w-[240px] truncate',
+            render: (item: DispositionWithDetails) => (
+                <span className="text-[var(--ink)] truncate block max-w-[240px]" title={item.instruction}>
+                    {item.instruction}
+                </span>
+            )
+        },
+        {
+            label: 'Batas Waktu',
+            key: 'deadline',
+            className: 'whitespace-nowrap',
             render: (item: DispositionWithDetails) => {
-                const isOverdue = item.deadline && item.status !== 'completed' && new Date(item.deadline) < new Date(new Date().toDateString());
+                if (!item.deadline) return <span className="text-[var(--ink-3)]">-</span>;
+                const isOverdue = item.status !== 'completed' && new Date(item.deadline) < new Date(new Date().toDateString());
                 return (
-                    <div className="max-w-[260px]">
-                        <div className="text-sm font-medium text-neutral-900 dark:text-white">{item.instruction}</div>
-                        <div className="flex flex-wrap items-center gap-2 mt-1">
-                            {item.deadline && (
-                                <span className={`text-[11px] font-mono ${isOverdue ? 'text-rose-600 font-semibold' : 'text-neutral-500'}`}>
-                                    Batas: {new Date(item.deadline).toLocaleDateString('id-ID')}
-                                    {isOverdue ? ' (Terlambat)' : ''}
-                                </span>
-                            )}
-                            {(item.child_count || 0) > 0 && (
-                                <Badge variant="outline" className="rounded-none text-[10px] font-mono px-1.5 py-0">
-                                    {item.child_count} Sub-Disposisi
-                                </Badge>
-                            )}
-                        </div>
-                    </div>
+                    <span className={`font-mono text-[11.5px] ${isOverdue ? 'text-[var(--danger)] font-semibold' : 'text-[var(--ink-2)]'}`}>
+                        {new Date(item.deadline).toLocaleDateString('id-ID')}
+                    </span>
                 );
             }
         },
         {
-            label: 'Prioritas & Status',
+            label: 'Prioritas',
             key: 'priority',
+            className: 'whitespace-nowrap',
+            render: (item: DispositionWithDetails) => {
+                const priorityMap: Record<string, { label: string; cls: string }> = {
+                    'normal': { label: 'Normal', cls: 'bg-[var(--rail)] text-[var(--ink-2)] border-[var(--line)]' },
+                    'high': { label: 'Tinggi', cls: 'bg-[var(--warn-tint)] text-[var(--warn-ink)] border-transparent' },
+                    'urgent': { label: 'Mendesak', cls: 'bg-[var(--danger-tint)] text-[var(--danger)] border-transparent' }
+                };
+                const pInfo = priorityMap[item.priority] || priorityMap['normal'];
+                return (
+                    <span className={`text-[10.5px] px-1.5 py-0.5 rounded-[4px] border font-mono font-medium ${pInfo.cls}`}>
+                        {pInfo.label}
+                    </span>
+                );
+            }
+        },
+        {
+            label: 'Status',
+            key: 'status',
+            className: 'whitespace-nowrap',
             render: (item: DispositionWithDetails) => {
                 const statusMap: Record<string, { label: string, variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
                     'pending': { label: 'Menunggu', variant: 'destructive' },
@@ -182,24 +216,7 @@ export default function DispositionIndex() {
                     'completed': { label: 'Selesai', variant: 'default' }
                 };
                 const mappedStatus = statusMap[item.status] || { label: item.status, variant: 'outline' };
-
-                const priorityMap: Record<string, { label: string; cls: string }> = {
-                    'normal': { label: 'Normal', cls: 'bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700' },
-                    'high': { label: 'Tinggi', cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' },
-                    'urgent': { label: 'Mendesak', cls: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800' }
-                };
-                const pInfo = priorityMap[item.priority] || priorityMap['normal'];
-
-                return (
-                    <div className="flex flex-col gap-1.5 items-start">
-                        <Badge variant={mappedStatus.variant} className="rounded-none text-[10px] uppercase">
-                            {mappedStatus.label}
-                        </Badge>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-none border font-mono uppercase font-medium ${pInfo.cls}`}>
-                            {pInfo.label}
-                        </span>
-                    </div>
-                );
+                return <Badge variant={mappedStatus.variant}>{mappedStatus.label}</Badge>;
             }
         },
         {

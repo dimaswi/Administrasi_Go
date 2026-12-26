@@ -534,20 +534,20 @@ export default function DispositionShow() {
 
             {/* Modal Tambah Tindak Lanjut */}
             <Dialog open={followUpOpen} onOpenChange={setFollowUpOpen}>
-                <DialogContent className="sm:max-w-[540px] rounded-none border-neutral-200 dark:border-neutral-800">
+                <DialogContent className="sm:max-w-[540px]">
                     <DialogHeader>
-                        <DialogTitle className="text-sm font-semibold uppercase tracking-tight">
+                        <DialogTitle>
                             Tambah Tindak Lanjut Disposisi
                         </DialogTitle>
-                        <DialogDescription className="sr-only">
-                            Catat hasil tindak lanjut atas instruksi disposisi.
+                        <DialogDescription>
+                            Catat hasil tindak lanjut atas instruksi disposisi surat.
                         </DialogDescription>
                     </DialogHeader>
                     <form onSubmit={handleSubmitFollowUp} className="space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-1.5">
-                                <Label htmlFor="follow_up_date" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                    Tanggal Tindak Lanjut <span className="text-rose-500">*</span>
+                                <Label htmlFor="follow_up_date" className="text-xs font-semibold text-[var(--ink-2)] block">
+                                    Tanggal Tindak Lanjut <span className="text-[var(--danger)]">*</span>
                                 </Label>
                                 <Input
                                     id="follow_up_date"
@@ -555,12 +555,12 @@ export default function DispositionShow() {
                                     required
                                     value={followUpDate}
                                     onChange={(e) => setFollowUpDate(e.target.value)}
-                                    className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                    className="h-9 text-sm"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                    Jenis Tindak Lanjut <span className="text-rose-500">*</span>
+                                <Label className="text-xs font-semibold text-[var(--ink-2)] block">
+                                    Jenis Tindak Lanjut <span className="text-[var(--danger)]">*</span>
                                 </Label>
                                 <SearchableSelect
                                     value={followUpType}
@@ -568,14 +568,14 @@ export default function DispositionShow() {
                                     options={FOLLOW_UP_TYPES}
                                     placeholder="Pilih jenis..."
                                     searchPlaceholder="Cari jenis..."
-                                    className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                    className="h-9 text-sm"
                                 />
                             </div>
                         </div>
 
                         {followUpType === 'rapat' && (
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
+                                <Label className="text-xs font-semibold text-[var(--ink-2)] block">
                                     Tautkan Rapat (Opsional)
                                 </Label>
                                 <SearchableSelect
@@ -584,14 +584,14 @@ export default function DispositionShow() {
                                     options={meetings}
                                     placeholder="Pilih rapat terkait..."
                                     searchPlaceholder="Cari rapat..."
-                                    className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                    className="h-9 text-sm"
                                 />
                             </div>
                         )}
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="fu_description" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Deskripsi / Hasil Tindak Lanjut <span className="text-rose-500">*</span>
+                            <Label htmlFor="fu_description" className="text-xs font-semibold text-[var(--ink-2)] block">
+                                Deskripsi / Hasil Tindak Lanjut <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <Textarea
                                 id="fu_description"
@@ -600,12 +600,12 @@ export default function DispositionShow() {
                                 value={followUpDesc}
                                 onChange={(e) => setFollowUpDesc(e.target.value)}
                                 placeholder="Jelaskan hasil tindak lanjut yang sudah dilakukan..."
-                                className="rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="text-sm"
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="fu_file" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
+                            <Label htmlFor="fu_file" className="text-xs font-semibold text-[var(--ink-2)] block">
                                 Lampiran Bukti (Opsional)
                             </Label>
                             <Input
@@ -613,7 +613,7 @@ export default function DispositionShow() {
                                 type="file"
                                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                                 onChange={(e) => setFollowUpFile(e.target.files?.[0] || null)}
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-xs file:mr-3 file:py-1 file:px-2 file:rounded-none file:border-0 file:bg-neutral-900 file:text-white dark:file:bg-white dark:file:text-neutral-900"
+                                className="h-9 text-xs file:mr-3 file:py-1 file:px-2.5 file:rounded-[4px] file:border-0 file:bg-[var(--wa)] file:text-white"
                             />
                         </div>
 
@@ -621,7 +621,6 @@ export default function DispositionShow() {
                             <Button
                                 type="button"
                                 variant="outline"
-                                className="rounded-none border-neutral-200 dark:border-neutral-800"
                                 onClick={() => setFollowUpOpen(false)}
                             >
                                 Batal

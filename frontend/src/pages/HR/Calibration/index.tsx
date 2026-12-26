@@ -98,13 +98,9 @@ export default function CalibrationIndex() {
         { 
             key: 'name', 
             label: 'Nama Sesi Kalibrasi',
+            className: 'whitespace-nowrap',
             render: (item: CalibrationSession) => (
-                <div>
-                    <div className="font-semibold text-foreground">{item.name}</div>
-                    {item.description && (
-                        <div className="text-xs text-muted-foreground line-clamp-1">{item.description}</div>
-                    )}
-                </div>
+                <span className="font-semibold text-[var(--ink)]" title={item.description || undefined}>{item.name}</span>
             )
         },
         {

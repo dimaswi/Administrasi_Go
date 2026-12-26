@@ -42,9 +42,9 @@ export function FormCard({
 
     return (
         <div className={cn("w-full max-w-full", className)}>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 overflow-hidden shadow-none">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] overflow-hidden shadow-none">
                 {/* Unified Card Header */}
-                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--canvas)]">
                     <div className="flex items-center gap-3 min-w-0">
                         {onBack && (
                             <Button
@@ -52,7 +52,7 @@ export function FormCard({
                                 variant="outline"
                                 size="sm"
                                 onClick={onBack}
-                                className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+                                className="h-8 w-8 p-0 rounded-[5px] shrink-0"
                                 title="Kembali"
                             >
                                 <ArrowLeft className="size-4" />
@@ -60,16 +60,16 @@ export function FormCard({
                         )}
                         <div className="flex items-center gap-2.5 min-w-0">
                             {Icon && (
-                                <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                                <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                     <Icon className="size-4" />
                                 </div>
                             )}
                             <div className="min-w-0">
-                                <h1 className="text-sm sm:text-base font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                     {title}
                                 </h1>
                                 {subtitle && (
-                                    <p className="text-[11px] sm:text-xs text-neutral-500 font-mono truncate">
+                                    <p className="text-[11.5px] text-[var(--ink-3)] truncate">
                                         {subtitle}
                                     </p>
                                 )}
@@ -86,11 +86,11 @@ export function FormCard({
                 {/* Form or Card Body */}
                 {onSubmit ? (
                     <form onSubmit={onSubmit}>
-                        <div className={cn("p-4 sm:p-6 space-y-5", contentClassName)}>
+                        <div className={cn("p-4 sm:p-5 space-y-5", contentClassName)}>
                             {children}
                         </div>
                         {footer !== null && (
-                            <div className="px-4 py-3 sm:px-6 bg-neutral-50/70 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between sm:justify-end gap-2.5">
+                            <div className="px-4 py-3 sm:px-5 bg-[var(--subtle)] border-t border-[var(--line)] flex items-center justify-between sm:justify-end gap-2">
                                 {footer ? footer : (
                                     <>
                                         {onCancel && (
@@ -99,7 +99,7 @@ export function FormCard({
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={onCancel}
-                                                className="h-8 rounded-none border border-neutral-200 dark:border-neutral-800 text-xs px-3 shadow-none"
+                                                className="h-8 rounded-[5px] text-[12px] px-3"
                                             >
                                                 {cancelText}
                                             </Button>
@@ -108,7 +108,7 @@ export function FormCard({
                                             type="submit"
                                             size="sm"
                                             disabled={loading}
-                                            className="h-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs px-3.5 gap-1.5 shadow-none"
+                                            className="h-8 rounded-[5px] bg-[var(--wa)] text-white border border-[var(--wa)] hover:bg-[var(--wa-hover)] text-[12px] font-semibold px-3.5 gap-1.5"
                                         >
                                             {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
                                             <span>{submitText}</span>
@@ -120,11 +120,11 @@ export function FormCard({
                     </form>
                 ) : (
                     <div>
-                        <div className={cn("p-4 sm:p-6 space-y-5", contentClassName)}>
+                        <div className={cn("p-4 sm:p-5 space-y-5", contentClassName)}>
                             {children}
                         </div>
                         {footer && (
-                            <div className="px-4 py-3 sm:px-6 bg-neutral-50/70 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between sm:justify-end gap-2.5">
+                            <div className="px-4 py-3 sm:px-5 bg-[var(--subtle)] border-t border-[var(--line)] flex items-center justify-between sm:justify-end gap-2">
                                 {footer}
                             </div>
                         )}
@@ -146,13 +146,13 @@ export interface FormSectionProps {
 export function FormSection({ title, description, icon: Icon, children, className }: FormSectionProps) {
     return (
         <div className={cn("space-y-3.5", className)}>
-            <div className="border-b border-neutral-200 dark:border-neutral-800 pb-2 flex items-center gap-2">
-                {Icon && <Icon className="size-3.5 text-neutral-500 shrink-0" />}
+            <div className="border-b border-[var(--line)] pb-2 flex items-center gap-2">
+                {Icon && <Icon className="size-3.5 text-[var(--wa)] shrink-0" />}
                 <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">
+                    <h3 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--ink)]">
                         {title}
                     </h3>
-                    {description && <p className="text-[11px] text-neutral-500">{description}</p>}
+                    {description && <p className="text-[11.5px] text-[var(--ink-3)]">{description}</p>}
                 </div>
             </div>
             {children}
@@ -192,9 +192,9 @@ export function DetailCard({
 
     return (
         <div className={cn("w-full max-w-full", className)}>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 overflow-hidden shadow-none">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] overflow-hidden shadow-none">
                 {/* Header */}
-                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+                <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--canvas)]">
                     <div className="flex items-center gap-3 min-w-0">
                         {onBack && (
                             <Button
@@ -202,7 +202,7 @@ export function DetailCard({
                                 variant="outline"
                                 size="sm"
                                 onClick={onBack}
-                                className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+                                className="h-8 w-8 p-0 rounded-[5px] shrink-0"
                                 title="Kembali"
                             >
                                 <ArrowLeft className="size-4" />
@@ -210,19 +210,19 @@ export function DetailCard({
                         )}
                         <div className="flex items-center gap-2.5 min-w-0">
                             {Icon && (
-                                <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                                <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                     <Icon className="size-4" />
                                 </div>
                             )}
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <h1 className="text-sm sm:text-base font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                    <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                         {title}
                                     </h1>
                                     {finalBadges}
                                 </div>
                                 {subtitle && (
-                                    <p className="text-[11px] sm:text-xs text-neutral-500 font-mono truncate">
+                                    <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate">
                                         {subtitle}
                                     </p>
                                 )}
@@ -237,7 +237,7 @@ export function DetailCard({
                 </div>
 
                 {/* Content */}
-                <div className={cn("p-4 sm:p-6 space-y-6", contentClassName)}>
+                <div className={cn("p-4 sm:p-5 space-y-5", contentClassName)}>
                     {children}
                 </div>
             </div>

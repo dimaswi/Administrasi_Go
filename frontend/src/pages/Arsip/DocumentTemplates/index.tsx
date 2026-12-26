@@ -221,26 +221,21 @@ export default function DocumentTemplatesIndex() {
             key: 'name',
             label: 'Nama Template',
             render: (template: Template) => (
-                <div className="max-w-[300px] md:max-w-[500px] lg:max-w-[700px] whitespace-normal text-wrap">
-                    <Link 
-                        to={`/arsip/document-templates/${template.id}`}
-                        className="font-bold text-sm text-neutral-900 dark:text-neutral-100 hover:underline block truncate"
-                    >
-                        {template.name}
-                    </Link>
-                    {template.description && (
-                        <div className="text-xs text-neutral-500 font-mono line-clamp-1 mt-0.5">
-                            {template.description}
-                        </div>
-                    )}
-                </div>
+                <Link 
+                    to={`/arsip/document-templates/${template.id}`}
+                    className="font-semibold text-[12px] text-[var(--ink)] hover:text-[var(--wa)] hover:underline truncate block max-w-[280px]"
+                    title={template.description ? `${template.name} — ${template.description}` : template.name}
+                >
+                    {template.name}
+                </Link>
             ),
         },
         {
             key: 'code',
             label: 'Kode',
+            className: 'w-[120px]',
             render: (template: Template) => (
-                <code className="text-xs bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 px-1.5 py-0.5 rounded-none font-mono font-semibold">
+                <code className="text-[11px] bg-[var(--rail)] border border-[var(--line)] px-1.5 py-0.5 rounded-[4px] font-mono font-medium text-[var(--ink-2)]">
                     {template.code}
                 </code>
             ),

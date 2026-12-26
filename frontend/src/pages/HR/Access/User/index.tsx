@@ -21,6 +21,7 @@ interface Role {
 interface User {
     id: number;
     name: string;
+    nip?: string;
     role_id?: number;
 }
 
@@ -123,8 +124,13 @@ export default function UserIndex() {
         {
             key: 'name',
             label: 'Nama Lengkap',
-            className: 'w-[300px]',
-            render: (row: User) => <div className="font-medium">{row.name}</div>,
+            render: (row: User) => <span className="font-semibold text-[var(--ink)]">{row.name}</span>,
+        },
+        {
+            key: 'nip',
+            label: 'NIP / Username',
+            className: 'w-[180px]',
+            render: (row: User) => <span className="font-mono text-[var(--ink-2)]">{row.nip || '-'}</span>,
         },
         {
             key: 'role',
@@ -135,7 +141,7 @@ export default function UserIndex() {
                     value={row.role_id?.toString() || ""}
                     onValueChange={(val) => handleRoleChange(row.id, val)}
                 >
-                    <SelectTrigger className="h-8">
+                    <SelectTrigger className="h-[26px] text-[11.5px] rounded-[5px] border-[var(--line-strong)] bg-[var(--canvas)]">
                         <SelectValue placeholder="Pilih Role">
                             {row.role_id ? roles.find(r => r.id === row.role_id)?.display_name || roles.find(r => r.id === row.role_id)?.name : "Pilih Role"}
                         </SelectValue>
@@ -152,7 +158,7 @@ export default function UserIndex() {
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (row: User) => (
                 <div className="flex items-center justify-end gap-2">

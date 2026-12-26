@@ -183,29 +183,38 @@ export default function WorkLocationIndex() {
             key: 'name',
             label: 'Nama Lokasi Kantor',
             render: (item: WorkLocation) => (
-                <div>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 text-teal-600 inline" />
-                        {item.name}
-                    </span>
-                    {item.address && <p className="text-xs text-muted-foreground mt-0.5">{item.address}</p>}
-                </div>
+                <span className="font-semibold text-[var(--ink)] inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--wa)] shrink-0" />
+                    {item.name}
+                </span>
+            )
+        },
+        {
+            key: 'address',
+            label: 'Alamat',
+            className: 'max-w-[240px] truncate',
+            render: (item: WorkLocation) => (
+                <span className="text-[var(--ink-2)] truncate block max-w-[240px]" title={item.address || undefined}>
+                    {item.address || '-'}
+                </span>
             )
         },
         {
             key: 'coords',
-            label: 'Koordinat (Lat, Long)',
+            label: 'Koordinat',
+            className: 'w-[180px]',
             render: (item: WorkLocation) => (
-                <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                <span className="font-mono text-[11.5px] text-[var(--ink-2)]">
                     {item.latitude}, {item.longitude}
                 </span>
             )
         },
         {
             key: 'radius',
-            label: 'Radius Geofence',
+            label: 'Radius',
+            className: 'w-[110px]',
             render: (item: WorkLocation) => (
-                <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
+                <Badge variant="default">
                     {item.radius} Meter
                 </Badge>
             )
@@ -213,18 +222,18 @@ export default function WorkLocationIndex() {
         {
             key: 'is_active',
             label: 'Status',
-            className: 'w-[120px]',
+            className: 'w-[100px]',
             render: (item: WorkLocation) => (
                 item.is_active ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Aktif</Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Nonaktif</Badge>
+                    <Badge variant="secondary">Nonaktif</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (item: WorkLocation) => (
                 <div className="flex items-center justify-end gap-2">

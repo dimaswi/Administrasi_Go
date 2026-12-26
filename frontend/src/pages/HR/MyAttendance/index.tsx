@@ -93,14 +93,14 @@ const LiveClockBadge = React.memo(function LiveClockBadge() {
   };
 
   return (
-    <div className="flex items-center justify-between sm:justify-end gap-2.5 px-3 py-1.5 rounded-none border border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 text-xs shadow-none font-mono w-full sm:w-auto">
+    <div className="flex items-center justify-between sm:justify-end gap-2.5 px-3 py-1.5 rounded-[5px] border border-[var(--line)] bg-[var(--subtle)] text-xs shadow-none font-mono w-full sm:w-auto tabular-nums">
       <div className="flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-        <Clock className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300 shrink-0" />
-        <span className="font-bold text-neutral-900 dark:text-white text-sm tracking-wider">{formatClock(time)}</span>
-        <span className="text-[10px] font-bold text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-1.5 py-0.2 rounded-none">WIB</span>
+        <span className="size-2 rounded-full bg-[var(--wa)] shrink-0" />
+        <Clock className="size-3.5 text-[var(--ink-2)] shrink-0" />
+        <span className="font-bold text-[var(--ink)] text-[13.5px] tracking-wider">{formatClock(time)}</span>
+        <span className="text-[10px] font-semibold text-[var(--ink-2)] border border-[var(--line)] bg-[var(--canvas)] px-1.5 py-0.5 rounded-[4px]">WIB</span>
       </div>
-      <span className="text-neutral-500 font-sans text-xs border-l border-neutral-200 dark:border-neutral-800 pl-2.5">
+      <span className="text-[var(--ink-3)] font-sans text-[11.5px] border-l border-[var(--line)] pl-2.5 truncate">
         {time.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
       </span>
     </div>
@@ -812,24 +812,24 @@ export default function MyAttendancePortal() {
         {/* =========================================================
             UNIFIED TOP CARD: Header, Clock & Quick Action Toolbar
         ========================================================= */}
-        <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col">
+        <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col">
           {/* Top Header */}
-          <div className="px-4 py-3.5 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="size-8 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0 rounded-none">
+          <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
+              <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                 <Clock className="size-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-sm sm:text-base font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                  <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                     Dashboard Presensi
                   </h1>
-                  <Badge variant="outline" className="rounded-none border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 font-mono text-[10px] uppercase font-semibold py-0.5 px-2">
+                  <Badge variant="secondary" className="rounded-[4px] border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)] font-mono text-[10.5px] font-medium py-0.5 px-1.5">
                     {employee?.position || 'Karyawan'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-neutral-500 font-mono truncate mt-0.5">
-                  Selamat datang, <span className="font-semibold text-neutral-800 dark:text-neutral-200">{employee ? `${employee.first_name} ${employee.last_name || ''}` : user?.name || 'Pegawai'}</span> • NIK: {employee?.nik || employee?.employee_id || '-'}
+                <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate mt-0.5">
+                  <span className="font-sans font-semibold text-[var(--ink)]">{employee ? `${employee.first_name} ${employee.last_name || ''}` : user?.name || 'Pegawai'}</span> • NIK {employee?.nik || employee?.employee_id || '-'}
                 </p>
               </div>
             </div>
@@ -837,9 +837,10 @@ export default function MyAttendancePortal() {
             <LiveClockBadge />
           </div>
 
-          {/* Quick Action Toolbar */}
-          <div className="p-3 sm:p-4 bg-neutral-50/50 dark:bg-neutral-900/30 border-b border-neutral-200 dark:border-neutral-800">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5">
+          {/* Mobile-First Action Deck */}
+          <div className="p-3.5 sm:p-4 bg-[var(--subtle)] border-b border-[var(--line)] space-y-2.5">
+            {/* Primary Thumb-Friendly Attendance Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Button
                 disabled={todayStatusInfo ? (!todayStatusInfo.can_check_in || todayStatusInfo.is_on_leave) : hasActiveSession}
                 onClick={() => {
@@ -848,28 +849,29 @@ export default function MyAttendancePortal() {
                   setCheckinModalOpen(true);
                   refreshLocation();
                 }}
-                className={`h-10 text-xs uppercase tracking-wider font-bold gap-1.5 sm:gap-2 text-white w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none ${
+                className={cn(
+                  "h-10 sm:h-11 text-[13px] font-semibold gap-2 w-full px-4 rounded-[5px] shadow-none transition-colors",
                   todayStatusInfo?.is_on_leave
-                    ? 'bg-amber-600/70 dark:bg-amber-800/60 cursor-not-allowed text-white'
+                    ? "bg-[var(--warn-tint)] text-[var(--warn-ink)] border border-[var(--warn-ink)]/25 cursor-not-allowed hover:bg-[var(--warn-tint)]"
                     : todayStatusInfo?.is_day_off || todayStatusInfo?.all_completed
-                    ? 'bg-neutral-400 dark:bg-neutral-700 cursor-not-allowed text-neutral-100'
+                    ? "bg-[var(--rail)] text-[var(--ink-3)] border border-[var(--line)] cursor-not-allowed hover:bg-[var(--rail)]"
                     : hasActiveSession
-                    ? 'bg-emerald-600/60 cursor-not-allowed'
-                    : 'bg-emerald-600 hover:bg-emerald-700'
-                }`}
+                    ? "bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/25 cursor-not-allowed hover:bg-[var(--wa-tint)]"
+                    : "bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)]"
+                )}
               >
-                <LogIn className="w-4 h-4 shrink-0" />
+                <LogIn className="size-4 shrink-0" />
                 <span className="truncate">
                   {todayStatusInfo?.is_on_leave
                     ? 'Sedang Cuti'
                     : todayStatusInfo?.is_day_off
                     ? 'Hari Libur'
                     : todayStatusInfo?.all_completed
-                    ? 'Selesai'
+                    ? 'Shift Hari Ini Selesai'
                     : hasActiveSession
-                    ? 'Sesi Berjalan'
+                    ? 'Sesi Presensi Berjalan'
                     : todayStatusInfo?.completed_count > 0
-                    ? 'Shift Berikut'
+                    ? 'Presensi Shift Berikutnya'
                     : 'Presensi Masuk'}
                 </span>
               </Button>
@@ -882,12 +884,20 @@ export default function MyAttendancePortal() {
                   setCheckoutModalOpen(true);
                   refreshLocation();
                 }}
-                className="h-10 text-xs uppercase tracking-wider font-bold gap-1.5 sm:gap-2 bg-rose-600 hover:bg-rose-700 text-white w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none"
+                className={cn(
+                  "h-10 sm:h-11 text-[13px] font-semibold gap-2 w-full px-4 rounded-[5px] shadow-none transition-colors",
+                  hasActiveSession
+                    ? "bg-[var(--danger)] hover:opacity-90 text-white border border-[var(--danger)]"
+                    : "bg-[var(--rail)] text-[var(--ink-3)] border border-[var(--line)] cursor-not-allowed hover:bg-[var(--rail)]"
+                )}
               >
-                <LogOut className="w-4 h-4 shrink-0" />
+                <LogOut className="size-4 shrink-0" />
                 <span className="truncate">Presensi Pulang</span>
               </Button>
+            </div>
 
+            {/* Secondary Quick Utilities */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
               <Button
                 variant="outline"
                 disabled={!hasActiveSession}
@@ -896,9 +906,9 @@ export default function MyAttendancePortal() {
                   setEarlyReason('');
                   setEarlyLeaveModalOpen(true);
                 }}
-                className="h-10 text-xs uppercase tracking-wider font-semibold gap-1.5 sm:gap-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-850 w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none"
+                className="h-9 text-[12px] font-medium gap-1.5 w-full px-3 min-w-0 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--hover)] shadow-none justify-start sm:justify-center"
               >
-                <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+                <Zap className="size-3.5 text-[var(--warn-ink)] shrink-0" />
                 <span className="truncate">Pulang Cepat</span>
               </Button>
 
@@ -908,9 +918,9 @@ export default function MyAttendancePortal() {
                   setMeetingToken('');
                   setMeetingModalOpen(true);
                 }}
-                className="h-10 text-xs uppercase tracking-wider font-semibold gap-1.5 sm:gap-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-850 w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none"
+                className="h-9 text-[12px] font-medium gap-1.5 w-full px-3 min-w-0 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--hover)] shadow-none justify-start sm:justify-center"
               >
-                <QrCode className="w-4 h-4 shrink-0" />
+                <QrCode className="size-3.5 text-[var(--ink-2)] shrink-0" />
                 <span className="truncate">Presensi Rapat</span>
               </Button>
 
@@ -920,9 +930,9 @@ export default function MyAttendancePortal() {
                   fetchColleagues();
                   setLeaveModalOpen(true);
                 }}
-                className="h-10 text-xs uppercase tracking-wider font-semibold gap-1.5 sm:gap-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-850 w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none"
+                className="h-9 text-[12px] font-medium gap-1.5 w-full px-3 min-w-0 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--hover)] shadow-none justify-start sm:justify-center"
               >
-                <CalendarPlus className="w-4 h-4 shrink-0" />
+                <CalendarPlus className="size-3.5 text-[var(--ink-2)] shrink-0" />
                 <span className="truncate">Ajukan Cuti</span>
               </Button>
 
@@ -932,143 +942,143 @@ export default function MyAttendancePortal() {
                   setActiveTab('leaves');
                   setHistoryModalOpen(true);
                 }}
-                className="h-10 text-xs uppercase tracking-wider font-semibold gap-1.5 sm:gap-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-850 w-full px-2 sm:px-3 min-w-0 rounded-none shadow-none"
+                className="h-9 text-[12px] font-medium gap-1.5 w-full px-3 min-w-0 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--hover)] shadow-none justify-start sm:justify-center"
               >
-                <History className="w-4 h-4 text-neutral-600 dark:text-neutral-400 shrink-0" />
+                <History className="size-3.5 text-[var(--ink-2)] shrink-0" />
                 <span className="truncate">Pantau Cuti</span>
                 {leaveHistory.filter((l: any) => l.status === 'pending').length > 0 && (
-                  <Badge className="bg-amber-500 text-white text-[10px] font-mono px-1.5 py-0 h-4 ml-0.5 rounded-none">
+                  <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)] border border-[var(--warn-ink)]/25 text-[10px] font-mono font-semibold ml-auto sm:ml-0.5">
                     {leaveHistory.filter((l: any) => l.status === 'pending').length}
-                  </Badge>
+                  </span>
                 )}
               </Button>
             </div>
           </div>
 
-          {/* 4 Compact Status / KPI Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-x-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 bg-white dark:bg-neutral-950">
-            {/* Card 1: Clock In */}
-            <div className="p-3.5 sm:p-4 space-y-1.5 border-b lg:border-b-0 border-r lg:border-r border-neutral-200 dark:border-neutral-800">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 truncate">
-                  <LogIn className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Masuk
+          {/* 4-Cell Live Telemetry Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 bg-[var(--canvas)]">
+            {/* Cell 1: Clock In */}
+            <div className="p-3.5 sm:p-4 space-y-1.5 border-b lg:border-b-0 border-r border-[var(--line)]">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider font-mono text-[var(--ink-3)] truncate">
+                  <LogIn className="size-3.5 text-[var(--wa)] shrink-0" /> Masuk
                 </span>
                 {todayAttendance ? (
                   <Badge
                     variant="outline"
-                    className={cn("rounded-none font-mono text-[10px] uppercase font-semibold py-0 px-1.5", statusConfig[todayAttendance.status]?.className)}
+                    className={cn("rounded-[4px] font-mono text-[10px] uppercase font-semibold py-0 px-1.5", statusConfig[todayAttendance.status]?.className)}
                   >
                     {statusConfig[todayAttendance.status]?.label || todayAttendance.status}
                   </Badge>
                 ) : todayStatusInfo?.is_on_leave ? (
-                  <span className="text-[10px] font-mono uppercase font-semibold text-amber-700 bg-amber-50 dark:bg-amber-950/60 dark:text-amber-400 px-1.5 py-0.2 border border-amber-200 dark:border-amber-800">
+                  <span className="text-[10px] font-mono uppercase font-semibold text-[var(--warn-ink)] bg-[var(--warn-tint)] px-1.5 py-0.5 rounded-[4px] border border-[var(--warn-ink)]/20">
                     Cuti
                   </span>
                 ) : todayStatusInfo?.is_day_off ? (
-                  <span className="text-[10px] font-mono uppercase font-semibold text-blue-700 bg-blue-50 dark:bg-blue-950/60 dark:text-blue-400 px-1.5 py-0.2 border border-blue-200 dark:border-blue-800">
+                  <span className="text-[10px] font-mono uppercase font-semibold text-[var(--staff-ink)] bg-[var(--staff-tint)] px-1.5 py-0.5 rounded-[4px] border border-[var(--staff-ink)]/20">
                     Libur
                   </span>
                 ) : todayStatusInfo?.all_completed ? (
-                  <span className="text-[10px] font-mono uppercase font-semibold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400 px-1.5 py-0.2 border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-[10px] font-mono uppercase font-semibold text-[var(--wa)] bg-[var(--wa-tint)] px-1.5 py-0.5 rounded-[4px] border border-[var(--wa)]/20">
                     Selesai
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono uppercase text-neutral-500 bg-neutral-100 dark:bg-neutral-900 px-1.5 py-0.2 border border-neutral-200 dark:border-neutral-800">
+                  <span className="text-[10px] font-mono uppercase text-[var(--ink-3)] bg-[var(--rail)] px-1.5 py-0.5 rounded-[4px] border border-[var(--line)]">
                     Belum
                   </span>
                 )}
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono text-neutral-900 dark:text-white tracking-tight">
+              <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--ink)] tracking-tight tabular-nums">
                 {formatTime(todayAttendance?.clock_in)}
               </div>
-              <div className="text-[11px] text-neutral-500 truncate font-mono">
+              <div className="text-[11px] text-[var(--ink-3)] truncate">
                 {todayAttendance?.late_minutes > 0 ? (
-                  <span className="text-rose-600 font-semibold font-sans">Terlambat {todayAttendance.late_minutes} mnt</span>
+                  <span className="text-[var(--danger)] font-medium">Terlambat {todayAttendance.late_minutes} mnt</span>
                 ) : todayStatusInfo?.is_on_leave ? (
-                  <span className="text-amber-700 dark:text-amber-400 font-medium font-sans">
+                  <span className="text-[var(--warn-ink)] font-medium">
                     Sedang Cuti: {todayStatusInfo?.leave_name || 'Cuti'}
                   </span>
                 ) : todayStatusInfo?.is_day_off ? (
-                  <span className="text-blue-600 dark:text-blue-400 font-medium font-sans">Hari ini libur (tidak ada jadwal)</span>
+                  <span className="text-[var(--staff-ink)] font-medium">Hari ini libur (tidak ada jadwal)</span>
                 ) : todayStatusInfo?.all_completed ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium font-sans">Semua shift selesai</span>
+                  <span className="text-[var(--wa)] font-medium">Semua shift selesai</span>
                 ) : (
                   `Shift: ${todayAttendance?.work_schedule_name || todayStatusInfo?.shift_name || todaySchedule?.work_schedule_name || todaySchedule?.name || 'Sesuai Jadwal'}`
                 )}
               </div>
             </div>
 
-            {/* Card 2: Clock Out */}
-            <div className="p-3.5 sm:p-4 space-y-1.5 border-b lg:border-b-0 border-neutral-200 dark:border-neutral-800">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 truncate">
-                  <LogOut className="w-3.5 h-3.5 text-rose-600 shrink-0" /> Pulang
+            {/* Cell 2: Clock Out */}
+            <div className="p-3.5 sm:p-4 space-y-1.5 border-b lg:border-b-0 lg:border-r border-[var(--line)]">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider font-mono text-[var(--ink-3)] truncate">
+                  <LogOut className="size-3.5 text-[var(--danger)] shrink-0" /> Pulang
                 </span>
                 {todayAttendance?.status === 'early_leave' && (
-                  <span className="text-[10px] font-mono uppercase font-semibold px-1.5 py-0.2 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                  <span className="text-[10px] font-mono uppercase font-semibold px-1.5 py-0.5 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)] border border-[var(--warn-ink)]/20">
                     Pulang Cepat
                   </span>
                 )}
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono text-neutral-900 dark:text-white tracking-tight">
+              <div className="text-xl sm:text-2xl font-bold font-mono text-[var(--ink)] tracking-tight tabular-nums">
                 {formatTime(todayAttendance?.clock_out)}
               </div>
-              <div className="text-[11px] text-neutral-500 truncate font-mono">
-                {todayAttendance?.clock_out ? 'Tercatat Selesai' : (todayAttendance?.clock_in ? 'Sedang Bekerja' : todayStatusInfo?.is_day_off ? 'Tidak Bekerja' : '-')}
+              <div className="text-[11px] text-[var(--ink-3)] truncate">
+                {todayAttendance?.clock_out ? 'Tercatat Selesai' : (todayAttendance?.clock_in ? 'Sedang Bekerja' : todayStatusInfo?.is_day_off ? 'Tidak Bekerja' : 'Menunggu presensi')}
               </div>
             </div>
 
-            {/* Card 3: Location / Geofence */}
-            <div className="p-3.5 sm:p-4 space-y-1.5 border-r border-neutral-200 dark:border-neutral-800">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 truncate">
-                  <MapPin className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300 shrink-0" /> Lokasi GPS
+            {/* Cell 3: Location / Geofence */}
+            <div className="p-3.5 sm:p-4 space-y-1.5 border-r border-[var(--line)]">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider font-mono text-[var(--ink-3)] truncate">
+                  <MapPin className="size-3.5 text-[var(--ink-2)] shrink-0" /> Lokasi GPS
                 </span>
                 <button
                   type="button"
                   onClick={refreshLocation}
                   disabled={isLocating}
-                  className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white p-0.5 rounded-none transition-colors cursor-pointer shrink-0"
+                  className="text-[var(--ink-3)] hover:text-[var(--ink)] p-1 rounded-[4px] hover:bg-[var(--hover)] transition-colors cursor-pointer shrink-0"
                   title="Segarkan GPS"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin text-neutral-900 dark:text-white' : ''}`} />
+                  <RefreshCw className={`size-3.5 ${isLocating ? 'animate-spin text-[var(--wa)]' : ''}`} />
                 </button>
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${isInsideGeofence === true ? 'bg-emerald-500' : isInsideGeofence === false ? 'bg-amber-500' : 'bg-neutral-400'}`} />
-                <span className={`text-xs sm:text-sm font-bold uppercase tracking-tight truncate ${isInsideGeofence === true ? 'text-emerald-700 dark:text-emerald-400' : isInsideGeofence === false ? 'text-amber-700 dark:text-amber-400' : 'text-neutral-900 dark:text-white'}`}>
+              <div className="flex items-center gap-1.5 pt-0.5">
+                <span className={`size-2 rounded-full shrink-0 ${isInsideGeofence === true ? 'bg-[var(--wa)]' : isInsideGeofence === false ? 'bg-[var(--warn-ink)]' : 'bg-[var(--ink-3)]'}`} />
+                <span className={`text-[13px] font-bold tracking-tight truncate ${isInsideGeofence === true ? 'text-[var(--wa)]' : isInsideGeofence === false ? 'text-[var(--warn-ink)]' : 'text-[var(--ink)]'}`}>
                   {isLocating ? 'Mendeteksi...' : isInsideGeofence === true ? 'Dalam Radius' : isInsideGeofence === false ? 'Luar Radius' : 'Mencari...'}
                 </span>
               </div>
-              <div className="text-[11px] text-neutral-500 truncate font-mono" title={locationName}>
+              <div className="text-[11px] text-[var(--ink-3)] truncate font-mono" title={locationName}>
                 {locationName || 'Mencari sinyal GPS...'}
               </div>
             </div>
 
-            {/* Card 4: AI Face Status */}
+            {/* Cell 4: AI Face Status */}
             <div className="p-3.5 sm:p-4 space-y-1.5">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 truncate">
-                  <ShieldCheck className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300 shrink-0" /> Face AI
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider font-mono text-[var(--ink-3)] truncate">
+                  <ShieldCheck className="size-3.5 text-[var(--ink-2)] shrink-0" /> Face AI
                 </span>
-                <span className={`text-[10px] font-mono uppercase font-semibold px-1.5 py-0.2 border rounded-none ${employee?.photo ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'}`}>
+                <span className={`text-[10px] font-mono uppercase font-semibold px-1.5 py-0.5 border rounded-[4px] ${employee?.photo ? 'bg-[var(--wa-tint)] text-[var(--wa)] border-[var(--wa)]/20' : 'bg-[var(--warn-tint)] text-[var(--warn-ink)] border-[var(--warn-ink)]/20'}`}>
                   {employee?.photo ? 'Aktif' : 'Daftar'}
                 </span>
               </div>
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-6 h-6 rounded-none border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 flex items-center justify-center font-bold text-[10px] overflow-hidden shrink-0">
+              <div className="flex items-center gap-2 min-w-0 pt-0.5">
+                <div className="size-6 rounded-[4px] border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)] flex items-center justify-center font-bold text-[10px] overflow-hidden shrink-0">
                   {employee?.photo ? (
                     <img src={employee.photo.startsWith('http') || employee.photo.startsWith('data:') ? employee.photo : getApiUrl(employee.photo)} alt="Face" className="w-full h-full object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                   ) : (
-                    <User className="w-3.5 h-3.5" />
+                    <User className="size-3.5" />
                   )}
                 </div>
-                <span className="text-xs sm:text-sm font-bold uppercase tracking-tight truncate text-neutral-900 dark:text-white">
-                  {employee?.photo ? 'Wajah Terdaftar' : 'Siap Didaftarkan'}
+                <span className="text-[13px] font-bold tracking-tight truncate text-[var(--ink)]">
+                  {employee?.photo ? 'Wajah Terdaftar' : 'Belum Terdaftar'}
                 </span>
               </div>
-              <div className="text-[11px] text-neutral-500 truncate font-mono">
-                {employee?.photo ? 'Model AI Terverifikasi' : 'Selfie untuk mendaftar'}
+              <div className="text-[11px] text-[var(--ink-3)] truncate">
+                {employee?.photo ? 'Model AI terverifikasi' : 'Ambil selfie saat presensi'}
               </div>
             </div>
           </div>
@@ -1249,19 +1259,19 @@ export default function MyAttendancePortal() {
 
           return (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              {/* Card 1: JADWAL KERJA */}
-              <div className="lg:col-span-7 border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col justify-between">
+              {/* Panel 1: JADWAL KERJA */}
+              <div className="lg:col-span-7 border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col justify-between">
                 <div>
-                  <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between gap-2">
+                  <div className="h-11 px-4 border-b border-[var(--line)] bg-[var(--rail)] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-900 dark:text-white">
+                      <span className="text-[11.5px] font-semibold tracking-wider uppercase font-mono text-[var(--ink-2)]">
                         Jadwal Kerja
                       </span>
                       <div className="flex items-center gap-1">
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="icon"
-                          className="h-7 w-7 rounded-none border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                          className="size-7 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                           onClick={() => {
                             const d = new Date(scheduleCenterDate);
                             d.setDate(d.getDate() - 5);
@@ -1269,12 +1279,12 @@ export default function MyAttendancePortal() {
                           }}
                           title="5 Hari Sebelumnya"
                         >
-                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <ChevronLeft className="size-3.5" />
                         </Button>
                         <Button
-                          variant="ghost"
+                          variant="outline"
                           size="icon"
-                          className="h-7 w-7 rounded-none border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                          className="size-7 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                           onClick={() => {
                             const d = new Date(scheduleCenterDate);
                             d.setDate(d.getDate() + 5);
@@ -1282,7 +1292,7 @@ export default function MyAttendancePortal() {
                           }}
                           title="5 Hari Berikutnya"
                         >
-                          <ChevronRight className="w-3.5 h-3.5" />
+                          <ChevronRight className="size-3.5" />
                         </Button>
                       </div>
                     </div>
@@ -1291,15 +1301,15 @@ export default function MyAttendancePortal() {
                       variant="outline"
                       size="sm"
                       onClick={() => setHistoryModalOpen(true)}
-                      className="h-7 sm:h-8 text-xs gap-1.5 px-3 rounded-none border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 font-semibold"
+                      className="h-7 text-[11.5px] gap-1.5 px-2.5 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] shadow-none text-[var(--ink)] hover:bg-[var(--hover)] font-medium"
                     >
-                      <History className="w-3.5 h-3.5" />
+                      <History className="size-3.5" />
                       Riwayat
                     </Button>
                   </div>
 
-                  {/* Horizontal 5-Day Strip */}
-                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3 sm:p-4">
+                  {/* Mobile-Friendly Horizontal 5-Day Strip */}
+                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-3.5 sm:p-4">
                     {calendarDays.map((d) => {
                       const dayName = DAY_NAMES[d.getDay()];
                       const dayNum = String(d.getDate()).padStart(2, '0');
@@ -1313,32 +1323,32 @@ export default function MyAttendancePortal() {
                           type="button"
                           onClick={() => setSelectedScheduleDate(d)}
                           className={cn(
-                            'flex flex-col items-center justify-center py-2.5 px-1 sm:px-2 rounded-none border transition-all text-center cursor-pointer',
+                            'flex flex-col items-center justify-center py-2.5 px-1 sm:px-2 rounded-[6px] border transition-colors text-center cursor-pointer',
                             isSelected
-                              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-none font-bold'
-                              : 'bg-neutral-50 dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-900 dark:text-white border-neutral-200 dark:border-neutral-800'
+                              ? 'bg-[var(--wa)] text-white border-[var(--wa)] font-semibold'
+                              : 'bg-[var(--subtle)] hover:bg-[var(--hover)] text-[var(--ink)] border-[var(--line)]'
                           )}
                         >
                           <span
                             className={cn(
-                              'text-[10px] sm:text-xs font-semibold tracking-wider uppercase',
-                              isSelected ? 'text-neutral-300 dark:text-neutral-700' : 'text-neutral-500'
+                              'text-[10px] font-semibold tracking-wider uppercase font-mono',
+                              isSelected ? 'text-white/80' : 'text-[var(--ink-3)]'
                             )}
                           >
                             {dayName}
                           </span>
                           <span
                             className={cn(
-                              'text-base sm:text-xl font-bold font-mono leading-tight mt-0.5',
-                              isSelected ? 'text-white dark:text-neutral-900' : 'text-neutral-900 dark:text-white'
+                              'text-base sm:text-lg font-bold font-mono leading-tight mt-0.5 tabular-nums',
+                              isSelected ? 'text-white' : 'text-[var(--ink)]'
                             )}
                           >
                             {dayNum}
                           </span>
                           <span
                             className={cn(
-                              'w-1.5 h-1.5 rounded-none mt-1.5 shrink-0',
-                              isSelected ? 'bg-white dark:bg-neutral-900' : dotColor
+                              'size-1.5 rounded-full mt-1.5 shrink-0',
+                              isSelected ? 'bg-white' : dotColor
                             )}
                           />
                         </button>
@@ -1347,12 +1357,12 @@ export default function MyAttendancePortal() {
                   </div>
                 </div>
 
-                {/* Selected Day Details Card */}
-                <div className="m-3 sm:m-4 mt-0 p-3 sm:p-3.5 rounded-none border border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-900 dark:text-white">
-                      <Calendar className="w-3.5 h-3.5 text-neutral-700 dark:text-neutral-300" />
-                      <span>
+                {/* Selected Day Details Strip (Flattened, no card-inside-card) */}
+                <div className="border-t border-[var(--line)] bg-[var(--subtle)]">
+                  <div className="px-4 py-2.5 border-b border-[var(--line)] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] min-w-0">
+                      <Calendar className="size-3.5 text-[var(--ink-3)] shrink-0" />
+                      <span className="truncate">
                         {selectedScheduleDate.toLocaleDateString('id-ID', {
                           weekday: 'long',
                           day: 'numeric',
@@ -1362,48 +1372,48 @@ export default function MyAttendancePortal() {
                       </span>
                     </div>
                     {isSelectedDateToday ? (
-                      <Badge variant="outline" className="rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-neutral-900 dark:border-white font-mono text-[10px] uppercase font-bold py-0.5">
+                      <span className="shrink-0 rounded-[4px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/20 font-mono text-[10px] uppercase font-semibold px-1.5 py-0.5">
                         Hari Ini
-                      </Badge>
+                      </span>
                     ) : (
-                      <Badge variant="outline" className="rounded-none text-[10px] font-mono uppercase font-semibold py-0.5 text-neutral-500 border-neutral-200 dark:border-neutral-800">
+                      <span className="shrink-0 rounded-[4px] bg-[var(--rail)] text-[var(--ink-3)] border border-[var(--line)] font-mono text-[10px] uppercase font-semibold px-1.5 py-0.5">
                         {selectedScheduleDate > new Date() ? 'Mendatang' : 'Riwayat'}
-                      </Badge>
+                      </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-xs">
-                    <div className="p-2.5 rounded-none bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-500 block">Jadwal / Shift</span>
-                      <span className="font-semibold text-neutral-900 dark:text-white truncate block mt-0.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--line)] text-xs">
+                    <div className="col-span-2 sm:col-span-1 px-4 py-3">
+                      <span className="text-[10px] uppercase font-semibold tracking-wider font-mono text-[var(--ink-3)] block">Jadwal / Shift</span>
+                      <span className="font-semibold text-[12.5px] text-[var(--ink)] truncate block mt-0.5">
                         {selectedLeave ? (
-                          <span className="text-amber-700 dark:text-amber-400 font-medium">
+                          <span className="text-[var(--warn-ink)] font-medium">
                             Cuti: {selectedLeave.leave_type_name || 'Cuti Tahunan'} ({selectedLeave.reason || 'Izin Cuti'})
                           </span>
                         ) : isSelectedDateToday ? (
                           todayStatusInfo?.is_on_leave ? (
-                            <span className="text-amber-700 dark:text-amber-400 font-medium">
+                            <span className="text-[var(--warn-ink)] font-medium">
                               Cuti: {todayStatusInfo?.leave_name || 'Cuti'}
                             </span>
                           ) : todayStatusInfo?.is_day_off ? (
-                            <span className="text-blue-600 dark:text-blue-400 font-medium">Libur (Tidak Ada Jadwal)</span>
+                            <span className="text-[var(--staff-ink)] font-medium">Libur (Tidak Ada Jadwal)</span>
                           ) : (
                             todayAttendance?.work_schedule_name || todayStatusInfo?.shift_name || todaySchedule?.work_schedule_name || selectedSchedule?.name || 'Shift Terjadwal'
                           )
                         ) : selectedAtt ? (
                           selectedAtt.work_schedule_name || selectedSchedule?.name || 'Shift Terjadwal'
                         ) : selectedSchedule ? (
-                          <span className="text-neutral-900 dark:text-white">{selectedSchedule.name}</span>
+                          <span className="text-[var(--ink)]">{selectedSchedule.name}</span>
                         ) : (
-                          <span className="text-neutral-500">Tidak Ada Jadwal / Libur</span>
+                          <span className="text-[var(--ink-3)]">Tidak Ada Jadwal / Libur</span>
                         )}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-none bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-500 block">Jam Masuk</span>
-                      <span className="font-semibold text-neutral-900 dark:text-white font-mono block mt-0.5">
+                    <div className="px-4 py-3 border-r sm:border-r-0 border-[var(--line)]">
+                      <span className="text-[10px] uppercase font-semibold tracking-wider font-mono text-[var(--ink-3)] block">Jam Masuk</span>
+                      <span className="font-semibold text-[13px] text-[var(--ink)] font-mono tabular-nums block mt-0.5">
                         {selectedLeave ? (
-                          <span className="text-xs text-amber-600 font-sans">--:-- (Cuti)</span>
+                          <span className="text-xs text-[var(--warn-ink)] font-sans">--:-- (Cuti)</span>
                         ) : isSelectedDateToday ? (
                           todayAttendance?.clock_in
                             ? formatTime(todayAttendance.clock_in)
@@ -1424,17 +1434,17 @@ export default function MyAttendancePortal() {
                           '--:--'
                         )}
                         {selectedAtt?.late_minutes > 0 && (
-                          <span className="text-[10px] text-amber-600 font-sans block">
+                          <span className="text-[10.5px] text-[var(--warn-ink)] font-sans block">
                             +{selectedAtt.late_minutes}m terlambat
                           </span>
                         )}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-none bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-500 block">Jam Pulang</span>
-                      <span className="font-semibold text-neutral-900 dark:text-white font-mono block mt-0.5">
+                    <div className="px-4 py-3">
+                      <span className="text-[10px] uppercase font-semibold tracking-wider font-mono text-[var(--ink-3)] block">Jam Pulang</span>
+                      <span className="font-semibold text-[13px] text-[var(--ink)] font-mono tabular-nums block mt-0.5">
                         {selectedLeave ? (
-                          <span className="text-xs text-amber-600 font-sans">--:-- (Cuti)</span>
+                          <span className="text-xs text-[var(--warn-ink)] font-sans">--:-- (Cuti)</span>
                         ) : isSelectedDateToday ? (
                           todayAttendance?.clock_out
                             ? formatTime(todayAttendance.clock_out)
@@ -1460,19 +1470,19 @@ export default function MyAttendancePortal() {
                 </div>
               </div>
 
-              {/* Card 2: SKOR DISIPLIN */}
-              <div className="lg:col-span-5 border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col justify-between">
+              {/* Panel 2: SKOR DISIPLIN */}
+              <div className="lg:col-span-5 border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col justify-between">
                 <div>
-                  <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between">
-                    <span className="text-xs sm:text-sm font-bold tracking-wider uppercase text-neutral-900 dark:text-white">
+                  <div className="h-11 px-4 border-b border-[var(--line)] bg-[var(--rail)] flex items-center justify-between">
+                    <span className="text-[11.5px] font-semibold tracking-wider uppercase font-mono text-[var(--ink-2)]">
                       Skor Disiplin
                     </span>
 
                     <div className="flex items-center gap-1">
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon"
-                        className="h-7 w-7 rounded-none border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                        className="size-7 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                         onClick={() => {
                           const d = new Date(disciplineMonthDate);
                           d.setMonth(d.getMonth() - 1);
@@ -1480,12 +1490,12 @@ export default function MyAttendancePortal() {
                         }}
                         title="Bulan Sebelumnya"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <ChevronLeft className="size-3.5" />
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="icon"
-                        className="h-7 w-7 rounded-none border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                        className="size-7 rounded-[5px] border-[var(--line)] bg-[var(--canvas)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                         onClick={() => {
                           const d = new Date(disciplineMonthDate);
                           d.setMonth(d.getMonth() + 1);
@@ -1493,18 +1503,18 @@ export default function MyAttendancePortal() {
                         }}
                         title="Bulan Berikutnya"
                       >
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="size-3.5" />
                       </Button>
                     </div>
                   </div>
 
                   {/* Circular Indicator & Score */}
-                  <div className="p-4 sm:p-5 flex items-center gap-4 sm:gap-5">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
+                  <div className="p-4 sm:p-5 flex items-center gap-4">
+                    <div className="relative size-16 sm:size-20 shrink-0 flex items-center justify-center">
                       <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                         <path
-                          className="text-neutral-200 dark:text-neutral-800"
-                          strokeWidth="3.2"
+                          className="text-[var(--line)]"
+                          strokeWidth="3"
                           stroke="currentColor"
                           fill="none"
                           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -1512,15 +1522,15 @@ export default function MyAttendancePortal() {
                         {hasData && parseFloat(scoreValue) > 0 && (
                           <path
                             className={cn(
-                              "transition-all duration-700 ease-out",
+                              "transition-all duration-500 ease-out",
                               parseFloat(scoreValue) >= 80
-                                ? "text-emerald-500"
+                                ? "text-[var(--wa)]"
                                 : parseFloat(scoreValue) >= 50
-                                  ? "text-amber-500"
-                                  : "text-rose-500"
+                                  ? "text-[var(--warn-ink)]"
+                                  : "text-[var(--danger)]"
                             )}
                             strokeDasharray={`${Math.min(100, Math.max(0, parseFloat(scoreValue)))}, 100`}
-                            strokeWidth="3.2"
+                            strokeWidth="3"
                             strokeLinecap="round"
                             stroke="currentColor"
                             fill="none"
@@ -1531,54 +1541,54 @@ export default function MyAttendancePortal() {
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div
                           className={cn(
-                            "w-8 h-8 rounded-none flex items-center justify-center border",
+                            "size-8 rounded-[5px] flex items-center justify-center border",
                             !hasData
-                              ? "bg-neutral-100 dark:bg-neutral-900 text-neutral-500 border-neutral-200 dark:border-neutral-800"
+                              ? "bg-[var(--rail)] text-[var(--ink-3)] border-[var(--line)]"
                               : parseFloat(scoreValue) >= 80
-                                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border-emerald-200 dark:border-emerald-800/40"
+                                ? "bg-[var(--wa-tint)] text-[var(--wa)] border-[var(--wa)]/20"
                                 : parseFloat(scoreValue) >= 50
-                                  ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 border-amber-200 dark:border-amber-800/40"
-                                  : "bg-rose-50 dark:bg-rose-950/40 text-rose-600 border-rose-200 dark:border-rose-800/40"
+                                  ? "bg-[var(--warn-tint)] text-[var(--warn-ink)] border-[var(--warn-ink)]/20"
+                                  : "bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]/20"
                           )}
                         >
                           {!hasData ? (
-                            <Clock className="w-4 h-4 text-neutral-500" />
+                            <Clock className="size-4" />
                           ) : parseFloat(scoreValue) >= 80 ? (
-                            <Check className="w-4 h-4 text-emerald-600" />
+                            <Check className="size-4" />
                           ) : (
-                            <AlertCircle className="w-4 h-4 text-amber-600" />
+                            <AlertCircle className="size-4" />
                           )}
                         </div>
                       </div>
                     </div>
 
                     <div className="space-y-0.5 min-w-0">
-                      <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white font-mono">
+                      <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ink)] font-mono tabular-nums">
                         {hasData ? `${scoreValue}%` : '0.00%'}
                       </div>
-                      <div className="text-xs sm:text-sm font-medium text-neutral-500 font-mono">
+                      <div className="text-[12.5px] font-medium text-[var(--ink-2)]">
                         {MONTH_NAMES[disciplineMonthDate.getMonth()]} {disciplineMonthDate.getFullYear()}
                       </div>
                       <div className="text-[11px] pt-0.5">
                         {!hasData ? (
-                          <span className="text-neutral-500 font-medium flex items-center gap-1 font-mono text-[10px]">
-                            <Info className="w-3.5 h-3.5" /> Belum Ada Data Presensi
+                          <span className="text-[var(--ink-3)] flex items-center gap-1">
+                            <Info className="size-3.5 shrink-0" /> Belum ada data presensi
                           </span>
                         ) : parseFloat(scoreValue) >= 95 ? (
-                          <span className="text-emerald-600 font-semibold inline-flex items-center gap-1 uppercase font-mono text-[10px] tracking-wide">
-                            <ShieldCheck className="w-3.5 h-3.5" /> Sangat Disiplin
+                          <span className="text-[var(--wa)] font-semibold inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-wide">
+                            <ShieldCheck className="size-3.5" /> Sangat Disiplin
                           </span>
                         ) : parseFloat(scoreValue) >= 80 ? (
-                          <span className="text-emerald-600 font-semibold inline-flex items-center gap-1 uppercase font-mono text-[10px] tracking-wide">
-                            <Check className="w-3.5 h-3.5" /> Disiplin Baik
+                          <span className="text-[var(--wa)] font-semibold inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-wide">
+                            <Check className="size-3.5" /> Disiplin Baik
                           </span>
                         ) : parseFloat(scoreValue) >= 50 ? (
-                          <span className="text-amber-600 font-semibold inline-flex items-center gap-1 uppercase font-mono text-[10px] tracking-wide">
-                            <AlertCircle className="w-3.5 h-3.5" /> Cukup Disiplin
+                          <span className="text-[var(--warn-ink)] font-semibold inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-wide">
+                            <AlertCircle className="size-3.5" /> Cukup Disiplin
                           </span>
                         ) : (
-                          <span className="text-rose-600 font-semibold inline-flex items-center gap-1 uppercase font-mono text-[10px] tracking-wide">
-                            <AlertCircle className="w-3.5 h-3.5" /> Perlu Evaluasi Disiplin
+                          <span className="text-[var(--danger)] font-semibold inline-flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-wide">
+                            <AlertCircle className="size-3.5" /> Perlu Evaluasi
                           </span>
                         )}
                       </div>
@@ -1586,32 +1596,32 @@ export default function MyAttendancePortal() {
                   </div>
                 </div>
 
-                {/* 3-Stats Breakdown */}
-                <div className="p-4 pt-0">
-                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-neutral-200 dark:border-neutral-800 text-center">
-                    <div className="p-2.5 rounded-none bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800">
-                      <div className="text-[10px] uppercase font-bold text-neutral-500 tracking-wider">Hadir</div>
-                      <div className="text-sm font-bold text-neutral-900 dark:text-white font-mono mt-0.5">
-                        {totalPresent} <span className="text-[10px] font-normal text-neutral-500">hari</span>
+                {/* 3-Stats Breakdown (Flattened hairline-divided footer strip) */}
+                <div className="border-t border-[var(--line)] bg-[var(--subtle)]">
+                  <div className="grid grid-cols-3 divide-x divide-[var(--line)] text-center">
+                    <div className="py-3 px-2">
+                      <div className="text-[10px] uppercase font-semibold font-mono text-[var(--ink-3)] tracking-wider">Hadir</div>
+                      <div className="text-[14px] font-bold text-[var(--ink)] font-mono tabular-nums mt-0.5">
+                        {totalPresent} <span className="text-[10px] font-normal text-[var(--ink-3)]">hr</span>
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-none bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800">
-                      <div className="text-[10px] uppercase font-bold text-neutral-500 tracking-wider">Tepat Waktu</div>
-                      <div className="text-sm font-bold text-emerald-600 font-mono mt-0.5">
-                        {onTimeCount} <span className="text-[10px] font-normal text-neutral-500">hari</span>
+                    <div className="py-3 px-2">
+                      <div className="text-[10px] uppercase font-semibold font-mono text-[var(--ink-3)] tracking-wider">Tepat</div>
+                      <div className="text-[14px] font-bold text-[var(--wa)] font-mono tabular-nums mt-0.5">
+                        {onTimeCount} <span className="text-[10px] font-normal text-[var(--ink-3)]">hr</span>
                       </div>
                     </div>
-                    <div className="p-2.5 rounded-none bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800">
-                      <div className="text-[10px] uppercase font-bold text-neutral-500 tracking-wider">Terlambat</div>
-                      <div className="text-sm font-bold text-amber-600 font-mono mt-0.5">
-                        {lateCount} <span className="text-[10px] font-normal text-neutral-500">kali</span>
+                    <div className="py-3 px-2">
+                      <div className="text-[10px] uppercase font-semibold font-mono text-[var(--ink-3)] tracking-wider">Terlambat</div>
+                      <div className="text-[14px] font-bold text-[var(--warn-ink)] font-mono tabular-nums mt-0.5">
+                        {lateCount} <span className="text-[10px] font-normal text-[var(--ink-3)]">x</span>
                       </div>
                     </div>
                   </div>
-                  <div className="text-[10px] font-mono text-neutral-500 text-center pt-2">
+                  <div className="px-3 py-2 border-t border-[var(--line)] text-[10.5px] font-mono text-[var(--ink-3)] text-center">
                     {hasData
-                      ? `Perhitungan: (${onTimeCount} tepat waktu / ${totalPresent} total hadir) × 100%`
-                      : `Belum ada riwayat kehadiran tercatat pada ${MONTH_NAMES[disciplineMonthDate.getMonth()]} ${disciplineMonthDate.getFullYear()}`}
+                      ? `(${onTimeCount} tepat waktu / ${totalPresent} total hadir) × 100%`
+                      : `Belum ada riwayat pada ${MONTH_NAMES[disciplineMonthDate.getMonth()]} ${disciplineMonthDate.getFullYear()}`}
                   </div>
                 </div>
               </div>
@@ -1621,147 +1631,130 @@ export default function MyAttendancePortal() {
 
         {/* Modal Dialog: Aktivitas & Riwayat Pegawai (Riwayat Absensi, Cuti & Profil) */}
         <Dialog open={historyModalOpen} onOpenChange={setHistoryModalOpen}>
-          <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-xl bg-white dark:bg-neutral-950">
-            {/* Header & Tabs */}
-            <div className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/60 dark:bg-neutral-900/40 p-4 sm:p-5 space-y-3.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <DialogTitle className="text-sm sm:text-base font-bold uppercase tracking-tight text-neutral-900 dark:text-white flex items-center gap-2">
-                    <History className="w-4 h-4 text-neutral-700 dark:text-neutral-300 shrink-0" />
-                    <span>Aktivitas &amp; Riwayat Pegawai</span>
-                  </DialogTitle>
-                  <DialogDescription className="text-xs text-neutral-500 mt-0.5">
-                    Catatan kehadiran harian, permohonan cuti, dan profil data kepegawaian Anda.
-                  </DialogDescription>
-                </div>
-
-                {/* Modern Responsive Tabs Switcher */}
-                <div className="grid grid-cols-3 gap-1 bg-neutral-100 dark:bg-neutral-900 p-1 rounded-none border border-neutral-200 dark:border-neutral-800 w-full sm:w-auto text-xs font-medium">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('attendance')}
-                    className={cn(
-                      'py-1.5 px-2.5 rounded-none transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer uppercase tracking-wider text-[11px]',
-                      activeTab === 'attendance'
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-none'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                    )}
-                  >
-                    <Clock className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Absensi</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('leaves')}
-                    className={cn(
-                      'py-1.5 px-2.5 rounded-none transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer uppercase tracking-wider text-[11px]',
-                      activeTab === 'leaves'
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-none'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                    )}
-                  >
-                    <CalendarPlus className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Cuti &amp; Izin</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('profile')}
-                    className={cn(
-                      'py-1.5 px-2.5 rounded-none transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer uppercase tracking-wider text-[11px]',
-                      activeTab === 'profile'
-                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold shadow-none'
-                        : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                    )}
-                  >
-                    <User className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">Profil</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Filter & Search Bar (Attendance Tab) */}
-              {activeTab === 'attendance' && (
-                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-                    <span className="text-xs text-muted-foreground font-medium mr-1 flex items-center gap-1 shrink-0">
-                      <Filter className="w-3.5 h-3.5 text-primary" /> Filter:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setAttendanceFilter('all')}
-                      className={cn(
-                        'text-xs px-3 py-1 rounded-full border transition-all shrink-0 cursor-pointer',
-                        attendanceFilter === 'all'
-                          ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-2xs'
-                          : 'bg-card text-muted-foreground border-border hover:bg-muted'
-                      )}
-                    >
-                      Semua
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAttendanceFilter('early_leave')}
-                      className={cn(
-                        'text-xs px-3 py-1 rounded-full border transition-all shrink-0 cursor-pointer',
-                        attendanceFilter === 'early_leave'
-                          ? 'bg-orange-600 text-white border-orange-600 font-semibold shadow-2xs'
-                          : 'bg-card text-muted-foreground border-border hover:bg-muted'
-                      )}
-                    >
-                      Pulang Cepat
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAttendanceFilter('late')}
-                      className={cn(
-                        'text-xs px-3 py-1 rounded-full border transition-all shrink-0 cursor-pointer',
-                        attendanceFilter === 'late'
-                          ? 'bg-rose-600 text-white border-rose-600 font-semibold shadow-2xs'
-                          : 'bg-card text-muted-foreground border-border hover:bg-muted'
-                      )}
-                    >
-                      Terlambat
-                    </button>
-                  </div>
-
-                  <div className="relative w-full sm:w-64">
-                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      type="text"
-                      placeholder="Cari catatan / tanggal..."
-                      value={attendanceSearch}
-                      onChange={(e) => setAttendanceSearch(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && fetchAttendanceHistory()}
-                      className="h-8.5 text-xs pl-8 pr-3 rounded-xl bg-card border-border/70"
-                    />
-                  </div>
-                </div>
-              )}
+          <DialogContent className="max-w-4xl max-h-[90dvh] p-0 gap-0 overflow-hidden flex flex-col">
+            {/* 1. Clean Dedicated Header (Never collides with × close button) */}
+            <div className="px-5 py-4 pr-12 border-b border-[var(--line)] bg-[var(--canvas)] shrink-0">
+              <DialogTitle>
+                <History className="size-4 shrink-0" />
+                <span>Aktivitas &amp; Riwayat Pegawai</span>
+              </DialogTitle>
+              <DialogDescription className="mt-0.5">
+                Catatan kehadiran harian, pemantauan permohonan cuti, dan profil kepegawaian Anda.
+              </DialogDescription>
             </div>
 
-            <div className="p-0">
+            {/* 2. Dedicated Tab Navigation Strip */}
+            <div className="h-11 px-4 sm:px-5 border-b border-[var(--line)] bg-[var(--rail)] flex items-stretch gap-1 overflow-x-auto no-scrollbar shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab('attendance')}
+                className={cn(
+                  'h-full px-3.5 inline-flex items-center gap-1.5 text-[12px] border-b-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap',
+                  activeTab === 'attendance'
+                    ? 'border-[var(--wa)] text-[var(--ink)] font-semibold bg-[var(--canvas)]'
+                    : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink)] font-medium'
+                )}
+              >
+                <Clock className="size-3.5 shrink-0" />
+                <span>Riwayat Absensi</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('leaves')}
+                className={cn(
+                  'h-full px-3.5 inline-flex items-center gap-1.5 text-[12px] border-b-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap',
+                  activeTab === 'leaves'
+                    ? 'border-[var(--wa)] text-[var(--ink)] font-semibold bg-[var(--canvas)]'
+                    : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink)] font-medium'
+                )}
+              >
+                <CalendarPlus className="size-3.5 shrink-0" />
+                <span>Pantau Cuti &amp; Izin</span>
+                {leaveHistory.filter((l: any) => l.status === 'pending').length > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)] border border-[var(--warn-ink)]/25 text-[10px] font-mono font-semibold">
+                    {leaveHistory.filter((l: any) => l.status === 'pending').length}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('profile')}
+                className={cn(
+                  'h-full px-3.5 inline-flex items-center gap-1.5 text-[12px] border-b-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap',
+                  activeTab === 'profile'
+                    ? 'border-[var(--wa)] text-[var(--ink)] font-semibold bg-[var(--canvas)]'
+                    : 'border-transparent text-[var(--ink-3)] hover:text-[var(--ink)] font-medium'
+                )}
+              >
+                <User className="size-3.5 shrink-0" />
+                <span>Profil Pegawai</span>
+              </button>
+            </div>
+
+            {/* 3. Scrollable Tab Body */}
+            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar bg-[var(--canvas)]">
               {activeTab === 'attendance' && (
                 <div>
+                  {/* Filter & Search Bar */}
+                  <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--line)] bg-[var(--subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 no-scrollbar">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--ink-3)] mr-1 flex items-center gap-1 shrink-0">
+                        <Filter className="size-3" /> Filter:
+                      </span>
+                      {[
+                        { id: 'all', label: 'Semua' },
+                        { id: 'early_leave', label: 'Pulang Cepat' },
+                        { id: 'late', label: 'Terlambat' },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setAttendanceFilter(f.id)}
+                          className={cn(
+                            'text-[11.5px] px-2.5 py-1 rounded-[5px] border transition-colors shrink-0 cursor-pointer',
+                            attendanceFilter === f.id
+                              ? 'bg-[var(--wa)] text-white border-[var(--wa)] font-semibold'
+                              : 'bg-[var(--canvas)] text-[var(--ink-2)] border-[var(--line)] hover:bg-[var(--hover)]'
+                          )}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="relative w-full sm:w-60">
+                      <Search className="size-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-3)]" />
+                      <Input
+                        type="text"
+                        placeholder="Cari catatan / tanggal..."
+                        value={attendanceSearch}
+                        onChange={(e) => setAttendanceSearch(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && fetchAttendanceHistory()}
+                        className="h-8 text-[12px] pl-8 pr-3 rounded-[5px] bg-[var(--canvas)]"
+                      />
+                    </div>
+                  </div>
+
                   {/* Loading State */}
                   {isLoadingHistory && (
-                    <div className="py-14 text-center text-muted-foreground space-y-2">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto text-primary" />
-                      <p className="text-xs">Memuat data riwayat absensi...</p>
+                    <div className="py-14 text-center text-[var(--ink-3)] space-y-2">
+                      <RefreshCw className="size-5 animate-spin mx-auto text-[var(--wa)]" />
+                      <p className="text-xs font-mono">Memuat data riwayat absensi...</p>
                     </div>
                   )}
 
                   {/* Empty State */}
                   {!isLoadingHistory && attendanceHistory.length === 0 && (
-                    <div className="py-14 text-center text-muted-foreground space-y-2">
-                      <Calendar className="w-9 h-9 mx-auto text-muted-foreground/40" />
-                      <p className="text-xs font-medium">Belum ada data absensi yang ditemukan.</p>
-                      <p className="text-[11px] text-muted-foreground/80">Coba ubah kata kunci pencarian atau filter.</p>
+                    <div className="py-14 text-center text-[var(--ink-3)] space-y-1.5">
+                      <Calendar className="size-8 mx-auto opacity-35" />
+                      <p className="text-[12.5px] font-semibold text-[var(--ink)]">Belum ada data absensi ditemukan.</p>
+                      <p className="text-[11.5px]">Coba ubah kata kunci pencarian atau filter.</p>
                     </div>
                   )}
 
-                  {/* MOBILE VIEW: Modern Cards (Visible on screens < 768px) */}
+                  {/* MOBILE VIEW: Flat Hairline-Divided Rows */}
                   {!isLoadingHistory && attendanceHistory.length > 0 && (
-                    <div className="block md:hidden p-3 space-y-2.5 bg-muted/20">
+                    <div className="block md:hidden divide-y divide-[var(--line)]">
                       {attendanceHistory.map((row: any) => {
                         const isEarly =
                           row.status === 'early_leave' ||
@@ -1769,59 +1762,53 @@ export default function MyAttendancePortal() {
                         const isAcc = row.notes && row.notes.includes('Disetujui HR');
 
                         return (
-                          <div
-                            key={row.id}
-                            className="p-3.5 rounded-xl border bg-card shadow-2xs space-y-2.5 transition-all hover:border-primary/40"
-                          >
-                            {/* Card Top: Date & Status Badge */}
+                          <div key={row.id} className="p-4 space-y-2.5 bg-[var(--canvas)]">
                             <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 font-semibold text-foreground text-xs">
-                                <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                              <div className="flex items-center gap-1.5 font-semibold text-[var(--ink)] text-[12.5px]">
+                                <Calendar className="size-3.5 text-[var(--wa)] shrink-0" />
                                 <span>{formatDate(row.date)}</span>
                               </div>
                               <Badge
                                 variant="outline"
-                                className={statusConfig[row.status]?.className || 'text-[10px] py-0 px-1.5'}
+                                className={statusConfig[row.status]?.className || 'text-[10.5px]'}
                               >
                                 {statusConfig[row.status]?.label || row.status}
                               </Badge>
                             </div>
 
-                            {/* Card Middle: Clock In & Clock Out Times */}
-                            <div className="grid grid-cols-2 gap-2 bg-muted/30 p-2.5 rounded-xl text-xs">
-                              <div className="space-y-0.5">
-                                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                                  <LogIn className="w-3 h-3 text-emerald-600 shrink-0" /> Masuk
+                            <div className="grid grid-cols-2 divide-x divide-[var(--line)] rounded-[5px] border border-[var(--line)] bg-[var(--subtle)] text-xs">
+                              <div className="p-2.5 space-y-0.5">
+                                <span className="text-[10px] font-mono uppercase text-[var(--ink-3)] flex items-center gap-1">
+                                  <LogIn className="size-3 text-[var(--wa)] shrink-0" /> Masuk
                                 </span>
-                                <span className="font-mono font-bold text-foreground text-sm block">
+                                <span className="font-mono font-bold text-[var(--ink)] text-sm block tabular-nums">
                                   {formatTime(row.clock_in)}
                                 </span>
                                 {row.late_minutes > 0 && (
-                                  <span className="text-[10px] text-rose-600 font-medium inline-block bg-rose-50 dark:bg-rose-950/40 px-1 rounded">
+                                  <span className="text-[10.5px] text-[var(--warn-ink)] font-medium block">
                                     +{row.late_minutes}m terlambat
                                   </span>
                                 )}
                               </div>
 
-                              <div className="space-y-0.5 border-l border-border/60 pl-2">
-                                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                                  <LogOut className="w-3 h-3 text-rose-600 shrink-0" /> Pulang
+                              <div className="p-2.5 space-y-0.5">
+                                <span className="text-[10px] font-mono uppercase text-[var(--ink-3)] flex items-center gap-1">
+                                  <LogOut className="size-3 text-[var(--danger)] shrink-0" /> Pulang
                                 </span>
-                                <span className="font-mono font-bold text-foreground text-sm block">
+                                <span className="font-mono font-bold text-[var(--ink)] text-sm block tabular-nums">
                                   {formatTime(row.clock_out)}
                                 </span>
                                 {isEarly && (
-                                  <span className="text-[10px] text-amber-700 font-medium inline-block bg-amber-50 dark:bg-amber-950/40 px-1 rounded">
+                                  <span className="text-[10.5px] text-[var(--warn-ink)] font-medium block">
                                     Pulang Cepat
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            {/* Card Bottom: Shift, Notes & Detail button */}
-                            <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
-                              <span className="text-[11px] text-muted-foreground truncate flex items-center gap-1.5 max-w-[200px]">
-                                <Briefcase className="w-3.5 h-3.5 text-primary/70 shrink-0" />
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="text-[11.5px] text-[var(--ink-3)] truncate flex items-center gap-1.5">
+                                <Briefcase className="size-3.5 shrink-0" />
                                 <span className="truncate">{row.work_schedule_name || 'Reguler'}</span>
                               </span>
 
@@ -1832,26 +1819,25 @@ export default function MyAttendancePortal() {
                                   setSelectedDetail(row);
                                   setDetailModalOpen(true);
                                 }}
-                                className="h-7 text-xs px-2.5 rounded-lg border-primary/30 text-primary hover:bg-primary/10 gap-1"
+                                className="h-7 text-[11.5px] px-2.5 rounded-[5px] gap-1"
                               >
-                                <Eye className="w-3.5 h-3.5" />
+                                <Eye className="size-3.5" />
                                 <span>Detail</span>
                               </Button>
                             </div>
 
-                            {/* Optional Notes Pill */}
                             {row.notes && (
-                              <div className="text-[11px] text-muted-foreground bg-muted/40 p-2 rounded-lg border border-border/40 space-y-1">
+                              <div className="text-[11.5px] text-[var(--ink-2)] bg-[var(--subtle)] px-2.5 py-2 rounded-[5px] border border-[var(--line)] space-y-1">
                                 <p className="line-clamp-2">{row.notes}</p>
                                 {isEarly && (
                                   <span
-                                    className={`inline-block text-[10px] px-1.5 py-0.2 rounded font-semibold ${
+                                    className={`inline-block text-[10px] px-1.5 py-0.5 rounded-[4px] font-semibold ${
                                       isAcc
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                                        : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400'
+                                        ? 'bg-[var(--wa-tint)] text-[var(--wa)]'
+                                        : 'bg-[var(--warn-tint)] text-[var(--warn-ink)]'
                                     }`}
                                   >
-                                    {isAcc ? '✓ Disetujui HR' : '⏳ Menunggu ACC HR'}
+                                    {isAcc ? 'Disetujui HR' : 'Menunggu ACC HR'}
                                   </span>
                                 )}
                               </div>
@@ -1862,22 +1848,22 @@ export default function MyAttendancePortal() {
                     </div>
                   )}
 
-                  {/* DESKTOP VIEW: High-Density Table (Visible on screens >= 768px) */}
+                  {/* DESKTOP VIEW: Warm-Paper Workbench Table */}
                   {!isLoadingHistory && attendanceHistory.length > 0 && (
                     <div className="hidden md:block overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs">
+                      <table className="w-full text-left border-collapse text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-muted/40 text-muted-foreground font-semibold border-b">
-                            <th className="py-3 px-4">Tanggal</th>
-                            <th className="py-3 px-4">Shift / Jadwal</th>
-                            <th className="py-3 px-4">Jam Masuk</th>
-                            <th className="py-3 px-4">Jam Pulang</th>
-                            <th className="py-3 px-4">Status</th>
-                            <th className="py-3 px-4">Catatan & Keterangan</th>
-                            <th className="py-3 px-4 text-center">Aksi</th>
+                          <tr className="bg-[var(--rail)]">
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Tanggal</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Shift / Jadwal</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Jam Masuk</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Jam Pulang</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Status</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Catatan</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] text-center">Aksi</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-border/40">
+                        <tbody className="[&_tr:last-child_td]:border-b-0">
                           {attendanceHistory.map((row: any) => {
                             const isEarly =
                               row.status === 'early_leave' ||
@@ -1885,53 +1871,47 @@ export default function MyAttendancePortal() {
                             const isAcc = row.notes && row.notes.includes('Disetujui HR');
 
                             return (
-                              <tr key={row.id} className="hover:bg-muted/30 transition-colors">
-                                <td className="py-3 px-4 font-medium text-foreground whitespace-nowrap">
+                              <tr key={row.id} className="even:bg-[var(--subtle)] hover:bg-[var(--hover)] transition-colors">
+                                <td className="h-[38px] py-1.5 px-3.5 font-medium text-[var(--ink)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                   {formatDate(row.date)}
                                 </td>
-                                <td className="py-3 px-4 text-muted-foreground">
+                                <td className="h-[38px] py-1.5 px-3.5 text-[var(--ink-2)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                   {row.work_schedule_name || '-'}
                                 </td>
-                                <td className="py-3 px-4 font-mono font-medium text-foreground">
+                                <td className="h-[38px] py-1.5 px-3.5 font-mono font-medium text-[var(--ink)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                   {formatTime(row.clock_in)}
                                   {row.late_minutes > 0 && (
-                                    <span className="block text-[10px] text-amber-600 font-sans font-normal">
-                                      +{row.late_minutes}m terlambat
+                                    <span className="ml-1.5 text-[10.5px] text-[var(--warn-ink)] font-sans font-normal">
+                                      (+{row.late_minutes}m)
                                     </span>
                                   )}
                                 </td>
-                                <td className="py-3 px-4 font-mono font-medium text-foreground">
+                                <td className="h-[38px] py-1.5 px-3.5 font-mono font-medium text-[var(--ink)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                   {formatTime(row.clock_out)}
                                 </td>
-                                <td className="py-3 px-4">
+                                <td className="h-[38px] py-1.5 px-3.5 whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                   <Badge
                                     variant="outline"
-                                    className={statusConfig[row.status]?.className || 'bg-muted text-muted-foreground'}
+                                    className={statusConfig[row.status]?.className || 'bg-[var(--rail)] text-[var(--ink-2)]'}
                                   >
                                     {statusConfig[row.status]?.label || row.status}
                                   </Badge>
                                 </td>
-                                <td className="py-3 px-4 text-muted-foreground max-w-xs truncate">
+                                <td className="h-[38px] py-1.5 px-3.5 text-[var(--ink-2)] max-w-[220px] truncate border-b border-[var(--line)] border-r border-r-[var(--hover)]" title={row.notes || ''}>
                                   {row.notes ? (
-                                    <div className="space-y-0.5">
-                                      <span className="block truncate text-foreground">{row.notes}</span>
+                                    <span className="truncate">
+                                      {row.notes}
                                       {isEarly && (
-                                        <span
-                                          className={`inline-block text-[10px] px-1.5 py-0.2 rounded font-semibold ${
-                                            isAcc
-                                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
-                                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400'
-                                          }`}
-                                        >
-                                          {isAcc ? '✓ Disetujui HR' : '⏳ Menunggu ACC HR'}
+                                        <span className={`ml-1.5 text-[10px] font-semibold ${isAcc ? 'text-[var(--wa)]' : 'text-[var(--warn-ink)]'}`}>
+                                          ({isAcc ? 'ACC' : 'Menunggu'})
                                         </span>
                                       )}
-                                    </div>
+                                    </span>
                                   ) : (
                                     '-'
                                   )}
                                 </td>
-                                <td className="py-3 px-4 text-center">
+                                <td className="h-[38px] py-1.5 px-3.5 text-center border-b border-[var(--line)]">
                                   <Button
                                     variant="outline"
                                     size="sm"
@@ -1939,9 +1919,9 @@ export default function MyAttendancePortal() {
                                       setSelectedDetail(row);
                                       setDetailModalOpen(true);
                                     }}
-                                    className="h-7 text-xs px-2.5 rounded-lg"
+                                    className="h-7 text-[11.5px] px-2.5 rounded-[5px]"
                                   >
-                                    <Eye className="w-3.5 h-3.5 mr-1 text-muted-foreground" /> Detail
+                                    <Eye className="size-3.5 mr-1 text-[var(--ink-3)]" /> Detail
                                   </Button>
                                 </td>
                               </tr>
@@ -1952,24 +1932,24 @@ export default function MyAttendancePortal() {
                     </div>
                   )}
 
-                  {/* Clean Responsive Pagination Bar */}
-                  <div className="p-3 sm:px-4 border-t bg-muted/20 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-muted-foreground">
-                    <span className="text-[11px] sm:text-xs">
-                      Menampilkan <strong className="text-foreground">{attendanceHistory.length}</strong> dari{' '}
-                      <strong className="text-foreground">{attendanceTotal}</strong> data
+                  {/* Pagination Footer Strip */}
+                  <div className="px-4 sm:px-5 py-2.5 border-t border-[var(--line)] bg-[var(--subtle)] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-[var(--ink-3)]">
+                    <span className="tabular-nums">
+                      Menampilkan <strong className="text-[var(--ink)]">{attendanceHistory.length}</strong> dari{' '}
+                      <strong className="text-[var(--ink)]">{attendanceTotal}</strong> data
                     </span>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <Button
                         variant="outline"
                         size="sm"
                         disabled={attendancePage <= 1}
                         onClick={() => setAttendancePage((p) => Math.max(1, p - 1))}
-                        className="h-7.5 text-xs px-2.5 rounded-lg"
+                        className="h-7 text-[11.5px] px-2.5 rounded-[5px]"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5 mr-0.5" /> Sebelumnya
+                        <ChevronLeft className="size-3.5 mr-0.5" /> Sebelumnya
                       </Button>
-                      <span className="px-2.5 py-1 rounded-md bg-card border font-mono font-semibold text-foreground text-xs">
+                      <span className="px-2.5 py-1 rounded-[5px] bg-[var(--canvas)] border border-[var(--line)] font-mono font-semibold text-[var(--ink)] text-[11.5px]">
                         Hal {attendancePage}
                       </span>
                       <Button
@@ -1977,9 +1957,9 @@ export default function MyAttendancePortal() {
                         size="sm"
                         disabled={attendanceHistory.length < attendancePerPage}
                         onClick={() => setAttendancePage((p) => p + 1)}
-                        className="h-7.5 text-xs px-2.5 rounded-lg"
+                        className="h-7 text-[11.5px] px-2.5 rounded-[5px]"
                       >
-                        Berikutnya <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                        Berikutnya <ChevronRight className="size-3.5 ml-0.5" />
                       </Button>
                     </div>
                   </div>
@@ -1988,64 +1968,103 @@ export default function MyAttendancePortal() {
 
               {activeTab === 'leaves' && (
                 <div>
+                  {/* Summary Bar + Quick Create Leave */}
+                  <div className="border-b border-[var(--line)] bg-[var(--subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-5 py-3">
+                    <div className="grid grid-cols-4 gap-3 sm:gap-5 text-xs">
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-[var(--ink-3)]">Total</div>
+                        <div className="text-[14px] font-bold font-mono text-[var(--ink)] tabular-nums">{leaveHistory.length}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-[var(--ink-3)]">Menunggu</div>
+                        <div className="text-[14px] font-bold font-mono text-[var(--warn-ink)] tabular-nums">
+                          {leaveHistory.filter((l: any) => l.status === 'pending').length}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-[var(--ink-3)]">Disetujui</div>
+                        <div className="text-[14px] font-bold font-mono text-[var(--wa)] tabular-nums">
+                          {leaveHistory.filter((l: any) => l.status === 'approved').length}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono uppercase text-[var(--ink-3)]">Ditolak</div>
+                        <div className="text-[14px] font-bold font-mono text-[var(--danger)] tabular-nums">
+                          {leaveHistory.filter((l: any) => l.status === 'rejected').length}
+                        </div>
+                      </div>
+                    </div>
+
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setHistoryModalOpen(false);
+                        fetchColleagues();
+                        setLeaveModalOpen(true);
+                      }}
+                      className="h-8 px-3 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-[12px] font-semibold gap-1.5 shrink-0 w-full sm:w-auto"
+                    >
+                      <CalendarPlus className="size-3.5" />
+                      Ajukan Cuti Baru
+                    </Button>
+                  </div>
+
                   {/* Loading State */}
                   {isLoadingLeaves && (
-                    <div className="py-14 text-center text-muted-foreground space-y-2">
-                      <RefreshCw className="w-6 h-6 animate-spin mx-auto text-primary" />
-                      <p className="text-xs">Memuat data riwayat cuti...</p>
+                    <div className="py-14 text-center text-[var(--ink-3)] space-y-2">
+                      <RefreshCw className="size-5 animate-spin mx-auto text-[var(--wa)]" />
+                      <p className="text-xs font-mono">Memuat data riwayat cuti...</p>
                     </div>
                   )}
 
                   {/* Empty State */}
                   {!isLoadingLeaves && leaveHistory.length === 0 && (
-                    <div className="py-14 text-center text-muted-foreground space-y-2">
-                      <CalendarPlus className="w-9 h-9 mx-auto text-muted-foreground/40" />
-                      <p className="text-xs font-medium">Belum ada pengajuan cuti yang tercatat.</p>
+                    <div className="py-14 text-center text-[var(--ink-3)] space-y-1.5">
+                      <CalendarPlus className="size-8 mx-auto opacity-35" />
+                      <p className="text-[12.5px] font-semibold text-[var(--ink)]">Belum ada pengajuan cuti yang tercatat.</p>
+                      <p className="text-[11.5px]">Klik "Ajukan Cuti Baru" untuk membuat permohonan cuti atau izin.</p>
                     </div>
                   )}
 
-                  {/* MOBILE VIEW: Modern Cards for Leaves */}
+                  {/* MOBILE VIEW: Flat Hairline-Divided Leave List */}
                   {!isLoadingLeaves && leaveHistory.length > 0 && (
-                    <div className="block md:hidden p-3 space-y-2.5 bg-muted/20">
+                    <div className="block md:hidden divide-y divide-[var(--line)]">
                       {leaveHistory.map((leave: any) => (
-                        <div
-                          key={leave.id}
-                          className="p-3.5 rounded-xl border bg-card shadow-2xs space-y-2 transition-all"
-                        >
+                        <div key={leave.id} className="p-4 space-y-2 bg-[var(--canvas)]">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold text-foreground text-xs">
+                            <span className="font-semibold text-[var(--ink)] text-[12.5px]">
                               {leave.leave_type_name || `Jenis Cuti #${leave.leave_type_id}`}
                             </span>
                             <Badge
                               variant="outline"
                               className={
                                 leave.status === 'approved'
-                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 text-[10px] py-0'
+                                  ? 'bg-[var(--wa-tint)] text-[var(--wa)] border-[var(--wa)]/25 text-[10.5px]'
                                   : leave.status === 'rejected'
-                                  ? 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 text-[10px] py-0'
-                                  : 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 text-[10px] py-0'
+                                  ? 'bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]/25 text-[10.5px]'
+                                  : 'bg-[var(--warn-tint)] text-[var(--warn-ink)] border-[var(--warn-ink)]/25 text-[10.5px]'
                               }
                             >
                               {leave.status === 'approved'
                                 ? 'Disetujui'
                                 : leave.status === 'rejected'
                                 ? 'Ditolak'
-                                : 'Menunggu Approval'}
+                                : 'Menunggu ACC'}
                             </Badge>
                           </div>
 
-                          <div className="flex items-center justify-between text-xs bg-muted/30 p-2 rounded-lg">
-                            <span className="text-muted-foreground text-[11px]">
-                              {formatDate(leave.start_date)} s/d {formatDate(leave.end_date)}
+                          <div className="flex items-center justify-between text-[11.5px] text-[var(--ink-2)]">
+                            <span className="font-mono">
+                              {formatDate(leave.start_date)} – {formatDate(leave.end_date)}
                             </span>
-                            <span className="font-bold text-foreground text-xs bg-card px-2 py-0.5 rounded border border-border/60">
+                            <span className="font-mono font-semibold text-[var(--ink)] px-1.5 py-0.5 rounded-[4px] bg-[var(--rail)] border border-[var(--line)]">
                               {leave.total_days} Hari
                             </span>
                           </div>
 
                           {leave.reason && (
-                            <p className="text-[11px] text-muted-foreground bg-muted/20 p-2 rounded border border-border/40">
-                              Alasan: {leave.reason}
+                            <p className="text-[11.5px] text-[var(--ink-3)] line-clamp-2">
+                              {leave.reason}
                             </p>
                           )}
                         </div>
@@ -2053,54 +2072,54 @@ export default function MyAttendancePortal() {
                     </div>
                   )}
 
-                  {/* DESKTOP VIEW: Leaves Table */}
+                  {/* DESKTOP VIEW: Warm-Paper Workbench Table */}
                   {!isLoadingLeaves && leaveHistory.length > 0 && (
                     <div className="hidden md:block overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs">
+                      <table className="w-full text-left border-collapse text-[12px] tabular-nums">
                         <thead>
-                          <tr className="bg-muted/40 text-muted-foreground font-semibold border-b">
-                            <th className="py-3 px-4">Jenis Cuti / Izin</th>
-                            <th className="py-3 px-4">Mulai</th>
-                            <th className="py-3 px-4">Selesai</th>
-                            <th className="py-3 px-4 text-center">Total Hari</th>
-                            <th className="py-3 px-4">Alasan</th>
-                            <th className="py-3 px-4">Status Approval</th>
+                          <tr className="bg-[var(--rail)]">
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Jenis Cuti / Izin</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Mulai</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Selesai</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)] text-center">Durasi</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Alasan</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)]">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-border/40">
+                        <tbody className="[&_tr:last-child_td]:border-b-0">
                           {leaveHistory.map((leave: any) => (
-                            <tr key={leave.id} className="hover:bg-muted/30 transition-colors">
-                              <td className="py-3 px-4 font-semibold text-foreground">
+                            <tr key={leave.id} className="even:bg-[var(--subtle)] hover:bg-[var(--hover)] transition-colors">
+                              <td className="h-[38px] py-1.5 px-3.5 font-semibold text-[var(--ink)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                 {leave.leave_type_name || `Jenis Cuti #${leave.leave_type_id}`}
                               </td>
-                              <td className="py-3 px-4 text-foreground whitespace-nowrap">
+                              <td className="h-[38px] py-1.5 px-3.5 font-mono text-[var(--ink-2)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                 {formatDate(leave.start_date)}
                               </td>
-                              <td className="py-3 px-4 text-foreground whitespace-nowrap">
+                              <td className="h-[38px] py-1.5 px-3.5 font-mono text-[var(--ink-2)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                 {formatDate(leave.end_date)}
                               </td>
-                              <td className="py-3 px-4 text-center font-bold text-foreground">
+                              <td className="h-[38px] py-1.5 px-3.5 text-center font-mono font-semibold text-[var(--ink)] whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
                                 {leave.total_days} Hari
                               </td>
-                              <td className="py-3 px-4 text-muted-foreground max-w-sm truncate">
+                              <td className="h-[38px] py-1.5 px-3.5 text-[var(--ink-2)] max-w-xs truncate border-b border-[var(--line)] border-r border-r-[var(--hover)]" title={leave.reason || ''}>
                                 {leave.reason || '-'}
                               </td>
-                              <td className="py-3 px-4 whitespace-nowrap">
+                              <td className="h-[38px] py-1.5 px-3.5 whitespace-nowrap border-b border-[var(--line)]">
                                 <Badge
                                   variant="outline"
                                   className={
                                     leave.status === 'approved'
-                                      ? 'bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
+                                      ? 'bg-[var(--wa-tint)] text-[var(--wa)] border-[var(--wa)]/25'
                                       : leave.status === 'rejected'
-                                      ? 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-400'
-                                      : 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400'
+                                      ? 'bg-[var(--danger)]/10 text-[var(--danger)] border-[var(--danger)]/25'
+                                      : 'bg-[var(--warn-tint)] text-[var(--warn-ink)] border-[var(--warn-ink)]/25'
                                   }
                                 >
                                   {leave.status === 'approved'
                                     ? 'Disetujui'
                                     : leave.status === 'rejected'
                                     ? 'Ditolak'
-                                    : 'Menunggu Approval'}
+                                    : 'Menunggu ACC'}
                                 </Badge>
                               </td>
                             </tr>
@@ -2113,106 +2132,104 @@ export default function MyAttendancePortal() {
               )}
 
               {activeTab === 'profile' && (
-                <div className="p-4 sm:p-6 space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {/* Data Pribadi */}
-                    <div className="p-4 rounded-xl border bg-card space-y-3">
-                      <div className="flex items-center gap-2 text-primary font-semibold text-sm pb-2 border-b">
-                        <User className="w-4 h-4" /> Data Pribadi
-                      </div>
-                      <dl className="space-y-2.5 text-xs">
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Nama Lengkap</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.first_name} {employee?.last_name || ''}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">NIK / NIP</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.nik || employee?.employee_id || user?.nip || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Jenis Kelamin</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.gender === 'M' ? 'Laki-laki' : (employee?.gender === 'F' ? 'Perempuan' : '-')}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Tempat, Tanggal Lahir</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.place_of_birth || '-'}, {employee?.date_of_birth ? employee.date_of_birth.substring(0, 10) : '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Agama</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.religion || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Status Perkawinan</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.marital_status || '-'}</dd>
-                        </div>
-                      </dl>
+                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--line)]">
+                  {/* Data Pribadi */}
+                  <div className="p-5 space-y-3.5">
+                    <div className="flex items-center gap-2 text-[var(--wa)] font-semibold text-[12px] uppercase tracking-wider font-mono pb-2 border-b border-[var(--line)]">
+                      <User className="size-3.5" /> Data Pribadi
                     </div>
+                    <dl className="space-y-2.5 text-xs">
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Nama Lengkap</dt>
+                        <dd className="font-semibold text-[var(--ink)] mt-0.5">{employee?.first_name} {employee?.last_name || ''}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">NIK / NIP</dt>
+                        <dd className="font-semibold font-mono text-[var(--ink)] mt-0.5">{employee?.nik || employee?.employee_id || user?.nip || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Jenis Kelamin</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.gender === 'M' ? 'Laki-laki' : (employee?.gender === 'F' ? 'Perempuan' : '-')}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Tempat, Tanggal Lahir</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.place_of_birth || '-'}, {employee?.date_of_birth ? employee.date_of_birth.substring(0, 10) : '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Agama</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.religion || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Status Perkawinan</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.marital_status || '-'}</dd>
+                      </div>
+                    </dl>
+                  </div>
 
-                    {/* Data Pekerjaan */}
-                    <div className="p-4 rounded-xl border bg-card space-y-3">
-                      <div className="flex items-center gap-2 text-primary font-semibold text-sm pb-2 border-b">
-                        <Briefcase className="w-4 h-4" /> Data Pekerjaan
-                      </div>
-                      <dl className="space-y-2.5 text-xs">
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Jabatan</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.position || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Unit Organisasi</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.organization_unit?.name || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Kategori Pekerjaan</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.job_category?.name || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Status Kepegawaian</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.employment_status?.name || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Shift / Jadwal Aktif</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{todaySchedule?.work_schedule_name || 'Reguler'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Tanggal Masuk</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.join_date ? employee.join_date.substring(0, 10) : '-'}</dd>
-                        </div>
-                      </dl>
+                  {/* Data Pekerjaan */}
+                  <div className="p-5 space-y-3.5">
+                    <div className="flex items-center gap-2 text-[var(--wa)] font-semibold text-[12px] uppercase tracking-wider font-mono pb-2 border-b border-[var(--line)]">
+                      <Briefcase className="size-3.5" /> Data Pekerjaan
                     </div>
+                    <dl className="space-y-2.5 text-xs">
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Jabatan</dt>
+                        <dd className="font-semibold text-[var(--ink)] mt-0.5">{employee?.position || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Unit Organisasi</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.organization_unit?.name || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Kategori Pekerjaan</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.job_category?.name || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Status Kepegawaian</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.employment_status?.name || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Shift / Jadwal Aktif</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{todaySchedule?.work_schedule_name || 'Reguler'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Tanggal Masuk</dt>
+                        <dd className="font-medium font-mono text-[var(--ink)] mt-0.5">{employee?.join_date ? employee.join_date.substring(0, 10) : '-'}</dd>
+                      </div>
+                    </dl>
+                  </div>
 
-                    {/* Kontak & Dokumen */}
-                    <div className="p-4 rounded-xl border bg-card space-y-3">
-                      <div className="flex items-center gap-2 text-primary font-semibold text-sm pb-2 border-b">
-                        <FileText className="w-4 h-4" /> Kontak & Dokumen
-                      </div>
-                      <dl className="space-y-2.5 text-xs">
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Email</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.email || (user as any)?.email || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Nomor Telepon</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.phone || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">Alamat</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.address || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">NPWP</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.npwp_number || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">BPJS Kesehatan</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.bpjs_kesehatan_number || '-'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-muted-foreground font-medium">BPJS Ketenagakerjaan</dt>
-                          <dd className="font-semibold text-foreground mt-0.5">{employee?.bpjs_ketenagakerjaan_number || '-'}</dd>
-                        </div>
-                      </dl>
+                  {/* Kontak & Dokumen */}
+                  <div className="p-5 space-y-3.5">
+                    <div className="flex items-center gap-2 text-[var(--wa)] font-semibold text-[12px] uppercase tracking-wider font-mono pb-2 border-b border-[var(--line)]">
+                      <FileText className="size-3.5" /> Kontak &amp; Dokumen
                     </div>
+                    <dl className="space-y-2.5 text-xs">
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Email</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.email || (user as any)?.email || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Nomor Telepon</dt>
+                        <dd className="font-medium font-mono text-[var(--ink)] mt-0.5">{employee?.phone || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">Alamat</dt>
+                        <dd className="font-medium text-[var(--ink)] mt-0.5">{employee?.address || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">NPWP</dt>
+                        <dd className="font-medium font-mono text-[var(--ink)] mt-0.5">{employee?.npwp_number || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">BPJS Kesehatan</dt>
+                        <dd className="font-medium font-mono text-[var(--ink)] mt-0.5">{employee?.bpjs_kesehatan_number || '-'}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-[11px] text-[var(--ink-3)]">BPJS Ketenagakerjaan</dt>
+                        <dd className="font-medium font-mono text-[var(--ink)] mt-0.5">{employee?.bpjs_ketenagakerjaan_number || '-'}</dd>
+                      </div>
+                    </dl>
                   </div>
                 </div>
               )}

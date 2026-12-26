@@ -77,23 +77,23 @@ export default function EmploymentStatusIndex() {
     };
 
     const columns = [
-        { key: 'id', label: 'ID' },
+        { key: 'id', label: 'ID', className: 'w-[80px] font-mono' },
         { key: 'name', label: 'Nama Status' },
         {
             key: 'is_active',
             label: 'Status',
-            className: 'w-[200px]',
+            className: 'w-[110px]',
             render: (item: EmploymentStatus) => (
                 item.is_active ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Aktif</Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Nonaktif</Badge>
+                    <Badge variant="secondary">Nonaktif</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (item: EmploymentStatus) => (
                 <div className="flex items-center justify-end gap-2">

@@ -117,20 +117,23 @@ export default function IncomingLetterIndex() {
             label: 'No Surat',
             key: 'incoming_number',
             render: (item: IncomingLetter) => (
-                <div>
-                    <div className="font-medium text-blue-600">{item.incoming_number}</div>
-                    <div className="text-xs text-muted-foreground">Asli: {item.original_number}</div>
-                </div>
+                <span className="font-mono font-medium text-[var(--wa)] whitespace-nowrap">{item.incoming_number}</span>
+            )
+        },
+        {
+            label: 'No. Asli',
+            key: 'original_number',
+            className: 'whitespace-nowrap',
+            render: (item: IncomingLetter) => (
+                <span className="font-mono text-[var(--ink-2)]">{item.original_number || '-'}</span>
             )
         },
         {
             label: 'Tgl Diterima',
             key: 'received_date',
+            className: 'whitespace-nowrap',
             render: (item: IncomingLetter) => (
-                <div>
-                    <div>{new Date(item.received_date).toLocaleDateString('id-ID')}</div>
-                    <div className="text-xs text-muted-foreground">Tgl Surat: {new Date(item.original_date).toLocaleDateString('id-ID')}</div>
-                </div>
+                <span className="font-mono text-[var(--ink-2)]">{new Date(item.received_date).toLocaleDateString('id-ID')}</span>
             )
         },
         { label: 'Pengirim', key: 'sender' },

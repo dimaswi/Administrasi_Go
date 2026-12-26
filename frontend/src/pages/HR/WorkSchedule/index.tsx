@@ -123,16 +123,16 @@ export default function WorkScheduleIndex() {
         {
             key: 'type',
             label: 'Kategori',
-            className: 'w-[200px]',
+            className: 'w-[140px]',
             render: (sch: WorkSchedule) => (
-                <div className="flex gap-1">
+                <div className="inline-flex items-center gap-1">
                     {sch.is_flexible ? (
-                         <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Fleksibel</Badge>
+                         <Badge variant="default">Fleksibel</Badge>
                     ) : (
-                         <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Tetap</Badge>
+                         <Badge variant="secondary">Tetap</Badge>
                     )}
                     {sch.is_special && (
-                         <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">Special</Badge>
+                         <Badge variant="outline">Special</Badge>
                     )}
                 </div>
             ),
@@ -140,18 +140,18 @@ export default function WorkScheduleIndex() {
         {
             key: 'status',
             label: 'Status',
-            className: 'w-[150px]',
+            className: 'w-[100px]',
             render: (sch: WorkSchedule) => (
                 sch.is_active ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Aktif</Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Nonaktif</Badge>
+                    <Badge variant="secondary">Nonaktif</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (sch: WorkSchedule) => (
                 <div className="flex items-center justify-end gap-2">

@@ -90,19 +90,18 @@ export default function RoleIndex() {
         {
             key: 'name',
             label: 'Nama Role',
-            className: 'w-[200px]',
-            render: (row: Role) => <div className="font-medium">{row.name}</div>,
+            className: 'w-[220px]',
+            render: (row: Role) => <span className="font-mono font-semibold text-[var(--ink)]">{row.name}</span>,
         },
         {
             key: 'description',
             label: 'Deskripsi',
-            className: 'w-[200px]',
-            render: (row: Role) => row.description || '-',
+            render: (row: Role) => <span className="text-[var(--ink-2)]">{row.description || '-'}</span>,
         },
         {
             key: 'actions',
-            label: '',
-            className: 'w-[100px] text-right',
+            label: 'Aksi',
+            className: 'w-[120px] text-right',
             render: (row: Role) => (
                 <div className="flex items-center justify-end gap-2">
                     {hasPermission('role.manage_permissions') && (

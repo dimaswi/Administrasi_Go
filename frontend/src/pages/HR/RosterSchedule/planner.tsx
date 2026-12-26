@@ -381,14 +381,12 @@ export default function RosterPlanner() {
     // Generate warna unik untuk shift
     const getShiftColor = (shiftId: number) => {
         const colors = [
-            'bg-blue-500 border-blue-600 text-white',
-            'bg-emerald-500 border-emerald-600 text-white',
-            'bg-amber-500 border-amber-600 text-white',
-            'bg-purple-500 border-purple-600 text-white',
-            'bg-pink-500 border-pink-600 text-white',
-            'bg-cyan-500 border-cyan-600 text-white',
-            'bg-rose-500 border-rose-600 text-white',
-            'bg-indigo-500 border-indigo-600 text-white',
+            'bg-[var(--wa-tint)] border-[var(--wa)]/30 border-l-[3px] border-l-[var(--wa)] text-[var(--wa)]',
+            'bg-[var(--staff-tint)] border-[var(--staff-ink)]/25 border-l-[3px] border-l-[var(--staff-ink)] text-[var(--staff-ink)]',
+            'bg-[var(--warn-tint)] border-[var(--warn-ink)]/25 border-l-[3px] border-l-[var(--warn-ink)] text-[var(--warn-ink)]',
+            'bg-[var(--danger-tint)] border-[var(--danger)]/25 border-l-[3px] border-l-[var(--danger)] text-[var(--danger)]',
+            'bg-[var(--rail)] border-[var(--line-strong)] border-l-[3px] border-l-[var(--ink-2)] text-[var(--ink)]',
+            'bg-[#eef2f6] dark:bg-slate-800/60 border-slate-300 dark:border-slate-700 border-l-[3px] border-l-slate-600 text-slate-800 dark:text-slate-200',
         ];
         return colors[shiftId % colors.length];
     };
@@ -588,37 +586,36 @@ export default function RosterPlanner() {
 
     return (
         <HrLayout>
-            <div className="flex flex-col h-[calc(100vh-8rem)] w-full rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none overflow-hidden">
+            <div className="flex flex-col h-[calc(100vh-7.5rem)] w-full rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] shadow-none overflow-hidden">
                 {/* Header */}
-                <div className="px-4 py-3.5 border-b border-neutral-200 dark:border-neutral-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <div className="size-8 shrink-0 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center">
+                <div className="px-4 py-3 border-b border-[var(--line)] flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0 bg-[var(--canvas)]">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="size-8 shrink-0 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center">
                             <Calendar className="h-4 w-4" />
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h1 className="text-sm font-semibold tracking-tight uppercase text-neutral-900 dark:text-neutral-100">
+                                <h1 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                                     Timeline Roster
                                 </h1>
                                 {managedUnit && (isKepalaUnit || isKepalaBagian) && (
-                                    <Badge variant="outline" className="rounded-none bg-neutral-100 dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 text-[11px] font-semibold px-2 py-0.5 flex items-center gap-1">
+                                    <Badge variant="secondary" className="flex items-center gap-1">
                                         <Building2 className="h-3 w-3" />
                                         {managedUnit.name}
-                                        <span className="text-[10px] text-muted-foreground font-normal">
+                                        <span className="text-[10px] text-[var(--ink-3)] font-normal">
                                             ({isKepalaBagian ? 'Kepala Bagian' : 'Kepala Unit'})
                                         </span>
                                     </Badge>
                                 )}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-0.5">Mode Harian (Gantt Chart Jadwal Kerja)</p>
+                            <p className="text-[11.5px] text-[var(--ink-3)] mt-0.5">Mode Harian (Gantt Chart Jadwal Kerja)</p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
                         <Button
-                            variant="default"
                             size="sm"
-                            className="h-8 rounded-none bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 text-xs font-medium flex items-center gap-1.5"
+                            className="h-8 rounded-[5px] bg-[var(--wa)] text-white border border-[var(--wa)] hover:bg-[var(--wa-hover)] text-[12px] font-semibold flex items-center gap-1.5"
                             onClick={() => {
                                 setAutoGenForm(prev => ({
                                     ...prev,
@@ -631,46 +628,44 @@ export default function RosterPlanner() {
                             <Sparkles className="h-3.5 w-3.5" />
                             Buat Jadwal Otomatis
                         </Button>
-                        <div className="flex items-center">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-8 w-8 p-0 rounded-none border-neutral-200 dark:border-neutral-800"
+                        <div className="inline-flex items-center rounded-[5px] border border-[var(--line-strong)] overflow-hidden bg-[var(--canvas)]">
+                            <button
+                                type="button"
+                                className="h-8 w-8 flex items-center justify-center text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)] border-r border-[var(--line)] cursor-pointer"
                                 onClick={prevMonth}
                             >
                                 &lt;
-                            </Button>
-                            <span className="font-semibold text-xs uppercase tracking-wide w-[130px] text-center border-y border-neutral-200 dark:border-neutral-800 h-8 flex items-center justify-center bg-neutral-50/70 dark:bg-neutral-900/40">
+                            </button>
+                            <span className="font-mono font-semibold text-[11.5px] uppercase tracking-wide w-[136px] text-center h-8 flex items-center justify-center bg-[var(--subtle)] text-[var(--ink)]">
                                 {currentDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
                             </span>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-8 w-8 p-0 rounded-none border-neutral-200 dark:border-neutral-800"
+                            <button
+                                type="button"
+                                className="h-8 w-8 flex items-center justify-center text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)] border-l border-[var(--line)] cursor-pointer"
                                 onClick={nextMonth}
                             >
                                 &gt;
-                            </Button>
+                            </button>
                         </div>
                     </div>
                 </div>
 
                 {/* Shaded Filter Strip */}
-                <div className="bg-neutral-50/70 dark:bg-neutral-900/40 border-b border-neutral-200 dark:border-neutral-800 px-4 py-2.5 flex items-center gap-3 flex-wrap shrink-0">
+                <div className="bg-[var(--subtle)] border-b border-[var(--line)] px-4 py-2.5 flex items-center gap-3 flex-wrap shrink-0">
                     {/* Unit Selector: Searchable Combobox for Admin, Locked/Restricted for Non-Admin */}
                     {isAdmin ? (
                         <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                                <Building2 className="h-3.5 w-3.5" /> Unit:
+                            <span className="text-[11.5px] font-medium text-[var(--ink-2)] flex items-center gap-1">
+                                <Building2 className="h-3.5 w-3.5 text-[var(--ink-3)]" /> Unit:
                             </span>
                             <Popover open={isUnitOpen} onOpenChange={setIsUnitOpen}>
-                                <PopoverTrigger role="combobox" className="w-[230px] inline-flex items-center justify-between rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 h-8 px-3 text-xs font-normal hover:bg-neutral-50 dark:hover:bg-neutral-900">
+                                <PopoverTrigger role="combobox" className="w-[230px] inline-flex items-center justify-between rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] h-8 px-2.5 text-[12px] text-[var(--ink)] hover:bg-[var(--subtle)]">
                                     <span className="truncate">
                                         {orgUnits.find(u => u.id === selectedUnitId)?.name || "Pilih Unit Organisasi..."}
                                     </span>
                                     <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[280px] p-0 rounded-none border-neutral-200 dark:border-neutral-800" align="start">
+                                <PopoverContent className="w-[280px] p-0 rounded-[6px] border-[var(--line-strong)] bg-[var(--canvas)] shadow-md" align="start">
                                     <Command>
                                         <CommandInput placeholder="Cari unit organisasi..." className="h-9 text-xs" />
                                         <CommandList>
@@ -785,12 +780,12 @@ export default function RosterPlanner() {
                 <div className="flex flex-1 min-h-0 min-w-0">
                     {/* Sidebar Palette */}
                     <div className="w-56 bg-white dark:bg-neutral-950 border-r border-neutral-200 dark:border-neutral-800 flex flex-col shrink-0 overflow-y-auto custom-scrollbar">
-                        <div className="sticky top-0 bg-neutral-100/70 dark:bg-neutral-900/80 z-10 px-3 py-2.5 border-b border-neutral-200 dark:border-neutral-800">
-                            <h3 className="font-semibold text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-200">Palette Shift</h3>
-                            <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">Tarik (drag) ke baris tanggal di sebelah kanan.</p>
+                        <div className="sticky top-0 bg-[var(--rail)] z-10 px-3 py-2.5 border-b border-[var(--line)]">
+                            <h3 className="font-semibold text-[11px] uppercase tracking-[0.04em] text-[var(--ink-2)]">Palette Shift</h3>
+                            <p className="text-[11px] text-[var(--ink-3)] leading-tight mt-0.5">Tarik (drag) ke baris tanggal di sebelah kanan.</p>
                         </div>
 
-                        <div className="p-3 flex flex-col gap-2">
+                        <div className="p-2.5 flex flex-col gap-1.5 bg-[var(--subtle)]">
                             {shifts.map(shift => {
                                 const colorClass = getShiftColor(shift.id);
                                 return (
@@ -798,10 +793,10 @@ export default function RosterPlanner() {
                                         key={shift.id}
                                         draggable
                                         onDragStart={(e) => handleDragStart(e, shift.id)}
-                                        className={`p-2.5 rounded-none border cursor-grab active:cursor-grabbing hover:opacity-90 transition-opacity ${colorClass}`}
+                                        className={`px-2.5 py-2 rounded-[5px] border cursor-grab active:cursor-grabbing hover:opacity-90 transition-opacity ${colorClass}`}
                                     >
-                                        <div className="font-bold text-xs tracking-tight">{shift.name}</div>
-                                        <div className="text-[11px] opacity-90 font-mono mt-0.5">
+                                        <div className="font-semibold text-[12px] tracking-tight">{shift.name}</div>
+                                        <div className="text-[11px] opacity-80 font-mono mt-0.5">
                                             {formatTime(shift.clock_in_time)} - {formatTime(shift.clock_out_time)}
                                         </div>
                                     </div>
@@ -913,7 +908,7 @@ export default function RosterPlanner() {
                                                             return (
                                                                 <div
                                                                     key={idx}
-                                                                    className={`absolute top-1 bottom-1 rounded-none border px-2 py-1 flex items-center overflow-hidden group/block ${getShiftColor(block.shift.id)} ${block.isContinuation ? 'opacity-80 border-dashed border-l-0' : ''}`}
+                                                                    className={`absolute top-1 bottom-1 rounded-[4px] border px-2 py-1 flex items-center overflow-hidden group/block ${getShiftColor(block.shift.id)} ${block.isContinuation ? 'opacity-80 border-dashed border-l-0' : ''}`}
                                                                     style={{ left: `${startPercent}%`, width: `${widthPercent}%` }}
                                                                     title={`${block.shift.name} (${formatTime(block.shift.clock_in_time)} - ${formatTime(block.shift.clock_out_time)})`}
                                                                 >
@@ -953,13 +948,13 @@ export default function RosterPlanner() {
 
             {/* Modal Auto Generate */}
             <Dialog open={isAutoGenOpen} onOpenChange={setIsAutoGenOpen}>
-                <DialogContent className="sm:max-w-[780px] rounded-none border-neutral-200 dark:border-neutral-800">
+                <DialogContent className="sm:max-w-[780px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-tight">
-                            <Sparkles className="h-4 w-4 text-neutral-900 dark:text-neutral-100" />
+                        <DialogTitle>
+                            <Sparkles className="h-4 w-4" />
                             Buat Jadwal Otomatis {orgUnits.find(u => u.id === selectedUnitId) ? `(${orgUnits.find(u => u.id === selectedUnitId)?.name})` : ''}
                         </DialogTitle>
-                        <DialogDescription className="sr-only">
+                        <DialogDescription>
                             Pengaturan pembuatan jadwal shift otomatis untuk unit atau pegawai tertentu.
                         </DialogDescription>
                     </DialogHeader>
@@ -1241,20 +1236,20 @@ export default function RosterPlanner() {
 
             {/* Modal Confirmation */}
             <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-                <DialogContent className="rounded-none border-neutral-200 dark:border-neutral-800">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-sm font-semibold uppercase tracking-tight">Konflik Jadwal Ditemukan</DialogTitle>
-                        <DialogDescription className="text-xs">
+                        <DialogTitle className="text-[var(--warn-ink)]">Konflik Jadwal Ditemukan</DialogTitle>
+                        <DialogDescription>
                             Terdapat {conflictCount} hari yang sudah memiliki jadwal (shift) pada rentang waktu yang Anda pilih.
                             Apa yang ingin Anda lakukan?
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="flex flex-col gap-2 mt-4">
-                        <Button variant="destructive" className="rounded-none" onClick={() => handleAutoGenerate(true)} disabled={loading}>
+                    <div className="flex flex-col gap-2">
+                        <Button variant="destructive" onClick={() => handleAutoGenerate(true)} disabled={loading}>
                             {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Timpa Semua Jadwal (Overwrite)
                         </Button>
-                        <Button variant="outline" className="rounded-none border-neutral-200 dark:border-neutral-800" onClick={() => handleAutoGenerate(false)} disabled={loading}>
+                        <Button variant="outline" onClick={() => handleAutoGenerate(false)} disabled={loading}>
                             {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                             Hanya Isi Hari Kosong (Skip)
                         </Button>

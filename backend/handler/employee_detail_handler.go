@@ -5,6 +5,7 @@ import (
 	"backend/repository"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -123,9 +124,17 @@ func (h *EmployeeDetailHandler) CreateEducation(c *gin.Context) {
 		return
 	}
 	edu.EmployeeID = employeeID
+	if edu.Gpa != nil {
+		cleaned := strings.ReplaceAll(strings.TrimSpace(*edu.Gpa), ",", ".")
+		if cleaned == "" {
+			edu.Gpa = nil
+		} else {
+			edu.Gpa = &cleaned
+		}
+	}
 
 	if err := h.repo.CreateEducation(&edu); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create education record"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menyimpan riwayat pendidikan: " + err.Error()})
 		return
 	}
 	c.JSON(http.StatusCreated, edu)
@@ -146,9 +155,17 @@ func (h *EmployeeDetailHandler) UpdateEducation(c *gin.Context) {
 	}
 	edu.ID = detailID
 	edu.EmployeeID = employeeID
+	if edu.Gpa != nil {
+		cleaned := strings.ReplaceAll(strings.TrimSpace(*edu.Gpa), ",", ".")
+		if cleaned == "" {
+			edu.Gpa = nil
+		} else {
+			edu.Gpa = &cleaned
+		}
+	}
 
 	if err := h.repo.UpdateEducation(&edu); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update education record"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui riwayat pendidikan: " + err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, edu)

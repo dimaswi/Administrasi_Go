@@ -641,12 +641,12 @@ export default function PerformanceReviewShow() {
 
             {/* Self Review Dialog */}
             <Dialog open={isSelfReviewOpen} onOpenChange={setIsSelfReviewOpen}>
-                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 shadow-none">
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+                        <DialogTitle>
                             <UserCheck className="size-4" /> Formulir Penilaian Mandiri (Self Review)
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500 font-mono">
+                        <DialogDescription>
                             Isi capaian riil lapangan dan evaluasi diri terhadap indikator KPI yang telah ditetapkan.
                         </DialogDescription>
                     </DialogHeader>
@@ -757,13 +757,12 @@ export default function PerformanceReviewShow() {
                             />
                         </div>
 
-                        <DialogFooter className="gap-2 sm:gap-0 pt-2">
+                        <DialogFooter>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setIsSelfReviewOpen(false)}
-                                className="rounded-none border-neutral-300 dark:border-neutral-700 text-xs shadow-none"
                             >
                                 Batal
                             </Button>
@@ -771,7 +770,7 @@ export default function PerformanceReviewShow() {
                                 type="submit"
                                 size="sm"
                                 disabled={submitting}
-                                className="rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs font-semibold shadow-none"
+                                className="bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] font-semibold"
                             >
                                 {submitting ? 'Menyimpan...' : 'Simpan Self Review'}
                             </Button>
@@ -782,12 +781,12 @@ export default function PerformanceReviewShow() {
 
             {/* Manager Review Dialog */}
             <Dialog open={isManagerReviewOpen} onOpenChange={setIsManagerReviewOpen}>
-                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 shadow-none">
+                <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+                        <DialogTitle>
                             <FileCheck className="size-4" /> Formulir Evaluasi Penilai / Manager
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500 font-mono">
+                        <DialogDescription>
                             Verifikasi capaian staf, berikan penilaian terukur per indikator, dan tetapkan rencana pengembangan.
                         </DialogDescription>
                     </DialogHeader>

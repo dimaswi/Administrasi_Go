@@ -114,28 +114,28 @@ export default function IncomingLetterEdit() {
 
     return (
         <AdminLayout>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-120px)]">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-110px)]">
                 {/* Unified Header */}
-                <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between shrink-0">
+                <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                         <Button
                             variant="outline"
                             size="sm"
-                            className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+                            className="h-8 w-8 p-0 rounded-[5px] shrink-0"
                             type="button"
                             onClick={() => navigate('/admin/incoming-letters')}
                         >
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                            <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                 <Mail className="size-4" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-sm font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                     Edit Surat Masuk: {letter.incoming_number}
                                 </h1>
-                                <p className="text-[11px] text-neutral-500 font-mono truncate">
+                                <p className="text-[11.5px] text-[var(--ink-3)] truncate">
                                     Perbarui data agenda, pengirim, perihal, atau lampiran surat masuk
                                 </p>
                             </div>
@@ -146,10 +146,10 @@ export default function IncomingLetterEdit() {
                 {/* Unified 2-Column Body */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 items-stretch overflow-hidden">
                     {/* Left Column: Form Fields */}
-                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full min-h-0 bg-white dark:bg-neutral-950 overflow-hidden">
-                        <form id="incoming-letter-edit-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 space-y-6">
+                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[var(--line)] flex flex-col h-full min-h-0 bg-[var(--canvas)] overflow-hidden">
+                        <form id="incoming-letter-edit-form" onSubmit={handleSubmit} className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-5 space-y-5">
                             {error && (
-                                <div className="bg-destructive/15 text-destructive px-4 py-3 rounded-none border border-destructive/20 text-sm">
+                                <div className="bg-[var(--danger-tint)] text-[var(--danger)] px-3.5 py-2.5 rounded-[5px] border border-[var(--danger)]/20 text-[12px]">
                                     {error}
                                 </div>
                             )}

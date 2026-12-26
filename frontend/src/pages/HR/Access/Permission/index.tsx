@@ -5,6 +5,7 @@ import { IndexPage } from '@/components/ui/index-page';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Plus, MoreHorizontal, Edit, Trash2, Key } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -94,30 +95,29 @@ export default function PermissionIndex() {
         {
             key: 'name',
             label: 'Nama Permission',
-            className: 'w-[200px]',
-            render: (row: Permission) => <div className="font-medium">{row.name}</div>,
+            className: 'w-[240px]',
+            render: (row: Permission) => <span className="font-mono font-semibold text-[var(--ink)]">{row.name}</span>,
         },
         {
             key: 'module',
             label: 'Modul',
-            className: 'w-[200px]',
-            render: (row: Permission) => row.module || '-',
+            className: 'w-[160px]',
+            render: (row: Permission) => <Badge variant="secondary">{row.module || '-'}</Badge>,
         },
         {
             key: 'action',
             label: 'Aksi',
-            className: 'w-[200px]',
-            render: (row: Permission) => row.action || '-',
+            className: 'w-[130px]',
+            render: (row: Permission) => <span className="font-mono text-[var(--ink-2)]">{row.action || '-'}</span>,
         },
         {
             key: 'description',
             label: 'Deskripsi',
-            className: 'w-[200px]',
-            render: (row: Permission) => row.description || '-',
+            render: (row: Permission) => <span className="text-[var(--ink-2)]">{row.description || '-'}</span>,
         },
         {
             key: 'actions',
-            label: '',
+            label: 'Aksi',
             className: 'w-[100px] text-right',
             render: (row: Permission) => (
                 <div className="flex items-center justify-end gap-2">

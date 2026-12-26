@@ -218,6 +218,30 @@
   table, .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Enforce uniform 38px workbench row density across all data tables */
+  [data-slot="table-body"] [data-slot="table-row"] {
+    height: 38px;
+  }
+
+  [data-slot="table-body"] [data-slot="table-cell"] {
+    height: 38px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    line-height: 1.35;
+    vertical-align: middle;
+  }
+
+  [data-slot="table-body"] [data-slot="table-cell"] button[data-slot="button"] {
+    height: 26px;
+    min-height: 26px;
+    border-radius: 5px;
+  }
+
+  [data-slot="table-body"] [data-slot="table-cell"] button[data-slot="button"][class*="w-8"],
+  [data-slot="table-body"] [data-slot="table-cell"] button[data-slot="button"][class*="size-8"] {
+    width: 26px;
+  }
 }
 
 /* Workbench surface utilities */

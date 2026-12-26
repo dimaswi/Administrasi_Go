@@ -565,31 +565,31 @@ export default function PerformanceReviewCreate() {
 
             {/* Template Picker Dialog */}
             <Dialog open={isPickerOpen} onOpenChange={setIsPickerOpen}>
-                <DialogContent className="max-w-3xl rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 shadow-none">
+                <DialogContent className="max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
+                        <DialogTitle>
                             <Layers className="size-4" /> Pilih Template Indikator KPI
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500 font-mono">
+                        <DialogDescription>
                             Pilih satu atau beberapa indikator KPI baku yang sudah disiapkan di master template.
                         </DialogDescription>
                     </DialogHeader>
 
                     {/* Filter and Search Bar */}
-                    <div className="flex flex-col sm:flex-row gap-3 py-2">
+                    <div className="flex flex-col sm:flex-row gap-2.5">
                         <div className="relative flex-1">
-                            <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                            <Search className="size-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--ink-3)]" />
                             <Input
                                 placeholder="Cari nama indikator atau kode..."
                                 value={pickerSearch}
                                 onChange={(e) => setPickerSearch(e.target.value)}
-                                className="h-8 pl-8 rounded-none text-xs border-neutral-200 dark:border-neutral-800 shadow-none"
+                                className="h-9 pl-8 text-xs"
                             />
                         </div>
                         <select
                             value={pickerCategory}
                             onChange={(e) => setPickerCategory(e.target.value)}
-                            className="h-8 px-2 text-xs border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 rounded-none focus:outline-none"
+                            className="h-9 px-3 text-xs border border-[var(--line-strong)] bg-[var(--canvas)] rounded-[5px] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                         >
                             <option value="all">Semua Kategori</option>
                             {categories.map(c => (

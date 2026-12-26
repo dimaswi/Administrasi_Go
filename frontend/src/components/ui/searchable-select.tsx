@@ -67,7 +67,7 @@ export function SearchableSelect({
         </Button>
       } />
       <PopoverContent 
-        className="p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none" 
+        className="p-0 rounded-[6px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_8px_20px_rgba(24,23,21,0.1)]" 
         align="start"
         style={{ width: triggerWidth ? `${triggerWidth}px` : 'auto' }}
       >

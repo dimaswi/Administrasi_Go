@@ -143,53 +143,52 @@ export default function OrganizationIndex() {
         {
             key: 'code',
             label: 'Kode',
-            className: 'w-[200px]',
+            className: 'w-[120px]',
             render: (unit: OrganizationUnit) => (
-                <span className="font-mono text-sm">{unit.code}</span>
+                <span className="font-mono text-[12px] text-[var(--ink-2)]">{unit.code}</span>
             ),
         },
         {
             key: 'name',
             label: 'Nama Unit',
-            className: 'w-[200px]',
             render: (unit: OrganizationUnit) => (
-                <div>
-                    <div className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">{unit.name}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground pl-6">Level {unit.level}{unit.parent ? ` • ${unit.parent.name}` : ''}</div>
-                </div>
+                <span className="font-semibold text-[var(--ink)] inline-flex items-center gap-1.5">
+                    <Building2 className="h-3.5 w-3.5 text-[var(--ink-3)] shrink-0" />
+                    {unit.name}
+                </span>
+            ),
+        },
+        {
+            key: 'parent',
+            label: 'Induk Unit',
+            render: (unit: OrganizationUnit) => (
+                <span className="text-[var(--ink-2)]">{unit.parent?.name || '-'}</span>
             ),
         },
         {
             key: 'level',
             label: 'Level',
-            className: 'w-[200px]',
+            className: 'w-[100px]',
             render: (unit: OrganizationUnit) => (
-                <Badge variant="outline">Level {unit.level}</Badge>
+                <Badge variant="secondary">Level {unit.level}</Badge>
             ),
         },
         {
             key: 'is_active',
             label: 'Status',
-            className: 'w-[200px]',
+            className: 'w-[100px]',
             render: (unit: OrganizationUnit) => (
                 unit.is_active ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                        Aktif
-                    </Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
-                        Nonaktif
-                    </Badge>
+                    <Badge variant="secondary">Nonaktif</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
-            className: 'w-[100px] text-right',
+            label: 'Aksi',
+            className: 'w-[110px] text-right',
             render: (unit: OrganizationUnit) => (
                 <div className="flex items-center justify-end gap-2">
                     {hasPermission('organization.view') && (

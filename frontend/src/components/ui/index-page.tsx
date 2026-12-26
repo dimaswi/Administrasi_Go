@@ -205,51 +205,64 @@ export function IndexPage<T extends { id: number | string }>({
         });
     }, [data, sortKey, sortDir]);
 
-    const hasActiveFilters = Object.entries(filterValues).some(
+    const activeFilterEntries = Object.entries(filterValues).filter(
         ([key, v]) => key !== 'search' && v && v !== "" && v !== "all"
     );
 
-    const activeFilterCount = Object.entries(filterValues).filter(
-        ([key, v]) => key !== 'search' && v && v !== "" && v !== "all"
-    ).length;
+    const hasActiveFilters = activeFilterEntries.length > 0;
+    const activeFilterCount = activeFilterEntries.length;
 
-    const fromCount = pagination?.from ?? (pagination ? ((pagination.current_page - 1) * pagination.per_page + 1) : 0);
-    const toCount = pagination?.to ?? (pagination ? Math.min(pagination.current_page * pagination.per_page, pagination.total) : (data?.length || 0));
+    const getFilterDisplayLabel = (key: string, val: string) => {
+        const field = filterFields?.find((f) => f.key === key);
+        const fieldLabel = field?.label || field?.placeholder || key;
+        if (field?.type === "select" && field.options) {
+            const matched = field.options.find((o) => o.value === val);
+            return `${fieldLabel}: ${matched ? matched.label : val}`;
+        }
+        return `${fieldLabel}: ${val}`;
+    };
+
+    const fromCount = pagination && pagination.total > 0
+        ? (pagination.from && pagination.from > 0 ? pagination.from : (pagination.current_page - 1) * pagination.per_page + 1)
+        : 0;
+    const toCount = pagination && pagination.total > 0
+        ? (pagination.to && pagination.to > 0 ? pagination.to : Math.min(pagination.current_page * pagination.per_page, pagination.total))
+        : (data?.length || 0);
     const totalCount = pagination?.total ?? (data?.length || 0);
 
     return (
-        <div className="w-full max-w-full space-y-4">
-            {/* ─── Unified Card Container: Kawan-Dolan Sharp Frame ─── */}
-            <div className="w-full rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none overflow-hidden">
+        <div className="w-full max-w-full space-y-3">
+            {/* ─── Unified Workbench Table Frame ─── */}
+            <div className="w-full rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] shadow-none overflow-hidden">
                 
                 {/* 1. Header Bar */}
-                <div className="px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+                <div className="px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--canvas)]">
                     <div className="flex items-center gap-2.5">
-                        <div className="size-8 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                             {EmptyIcon ? <EmptyIcon className="size-4" /> : <Search className="size-4" />}
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase">
+                                <h1 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                                     {title}
                                 </h1>
-                                <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400">
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-mono border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)]">
                                     {totalCount} Data
                                 </span>
                             </div>
                             {description && (
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                                <p className="text-[11.5px] text-[var(--ink-3)] mt-0.5">
                                     {description}
                                 </p>
                             )}
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                         {/* Search Input in Header Bar */}
                         {onSearchChange && (
-                            <div className="relative w-44 sm:w-56 md:w-64">
-                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400 pointer-events-none" />
+                            <div className="relative flex-1 min-w-[160px] sm:flex-initial sm:w-56 md:w-64">
+                                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-[var(--ink-3)] pointer-events-none" />
                                 <Input
                                     placeholder={searchPlaceholder}
                                     value={searchValue || ""}
@@ -263,7 +276,7 @@ export function IndexPage<T extends { id: number | string }>({
                                             onFilterSubmitRef.current?.();
                                         }
                                     }}
-                                    className="h-8 pl-8 pr-7 text-xs rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 placeholder:text-neutral-400 shadow-none focus-visible:ring-1 focus-visible:ring-neutral-400"
+                                    className="h-8 pl-8 pr-7 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)] placeholder:text-[var(--ink-3)] shadow-none focus-visible:border-[var(--ink)]"
                                 />
                                 {searchValue && (
                                     <button
@@ -279,7 +292,7 @@ export function IndexPage<T extends { id: number | string }>({
                                                 setTimeout(() => onFilterSubmitRef.current?.(), 0);
                                             }
                                         }}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer"
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--ink-3)] hover:text-[var(--ink)] cursor-pointer"
                                         title="Hapus pencarian"
                                     >
                                         <X className="size-3.5" />
@@ -297,14 +310,14 @@ export function IndexPage<T extends { id: number | string }>({
                                 <CollapsibleTrigger
                                     className={cn(
                                         buttonVariants({ variant: "outline", size: "sm" }),
-                                        "h-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-medium gap-1.5 px-3 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800 shadow-none",
-                                        filterOpen && "bg-neutral-100 dark:bg-neutral-800"
+                                        "h-8 rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[12px] font-medium gap-1.5 px-3 text-[var(--ink)] hover:bg-[var(--subtle)] shadow-none",
+                                        filterOpen && "bg-[var(--active)]"
                                     )}
                                 >
                                     <Filter className="size-3.5" />
                                     <span>Filter</span>
                                     {activeFilterCount > 0 && (
-                                        <span className="flex h-4 min-w-4 px-1 items-center justify-center rounded-none bg-neutral-900 text-[10px] text-white font-mono font-bold dark:bg-white dark:text-neutral-900">
+                                        <span className="flex h-4 min-w-4 px-1 items-center justify-center rounded-[4px] bg-[var(--wa)] text-[10px] text-white font-mono font-semibold">
                                             {activeFilterCount}
                                         </span>
                                     )}
@@ -318,10 +331,10 @@ export function IndexPage<T extends { id: number | string }>({
                             const Icon = action.icon || Plus;
                             const isPrimary = !action.variant || action.variant === "default";
                             const btnClass = cn(
-                                "h-8 px-3 rounded-none text-xs font-semibold gap-1.5 shadow-none transition-colors inline-flex items-center justify-center",
+                                "h-8 px-3 rounded-[5px] text-[12px] font-semibold gap-1.5 shadow-none transition-colors inline-flex items-center justify-center",
                                 isPrimary
-                                    ? "bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
-                                    : "border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                                    ? "bg-[var(--wa)] text-white border border-[var(--wa)] hover:bg-[var(--wa-hover)]"
+                                    : "border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)] hover:bg-[var(--subtle)]"
                             );
 
                             if (action.href) {
@@ -348,16 +361,24 @@ export function IndexPage<T extends { id: number | string }>({
                     </div>
                 </div>
 
-                {/* 2. Shaded Filter Strip */}
+                {/* 2. Compact Inline Filter Bar */}
                 {filterFields && filterFields.length > 0 && (
                     <Collapsible open={filterOpen} onOpenChange={setFilterOpen}>
                         <CollapsibleContent>
-                            <div className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 p-3.5 px-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            <div className="border-b border-[var(--line)] bg-[var(--rail)] px-4 py-3">
+                                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end gap-2.5">
                                     {filterFields.map((field) => (
-                                        <div key={field.key} className="space-y-1">
+                                        <div
+                                            key={field.key}
+                                            className={cn(
+                                                "space-y-1 w-full",
+                                                field.type === "date"
+                                                    ? "sm:w-40"
+                                                    : "sm:w-48 md:w-52"
+                                            )}
+                                        >
                                             {field.label && (
-                                                <label className="text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
+                                                <label className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--ink-3)] font-mono block">
                                                     {field.label}
                                                 </label>
                                             )}
@@ -367,7 +388,7 @@ export function IndexPage<T extends { id: number | string }>({
                                                     value={filterValues[field.key] || "all"}
                                                     onChange={(val) => onFilterChange?.(field.key, val === "all" || !val ? "" : val)}
                                                     placeholder={field.placeholder || "Pilih..."}
-                                                    className={field.className}
+                                                    className={cn("h-8 bg-[var(--canvas)]", field.className)}
                                                 />
                                             )}
                                             {field.type === "text" && (
@@ -376,39 +397,44 @@ export function IndexPage<T extends { id: number | string }>({
                                                     onChange={(e) => onFilterChange?.(field.key, e.target.value)}
                                                     onKeyDown={(e) => e.key === "Enter" && onFilterSubmit?.()}
                                                     placeholder={field.placeholder}
-                                                    className={cn("h-8 rounded-none text-xs bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800", field.className)}
+                                                    className={cn("h-8 rounded-[5px] bg-[var(--canvas)] text-[12px]", field.className)}
                                                 />
                                             )}
                                             {field.type === "date" && (
-                                                <div className="relative">
-                                                    <Input
-                                                        type="date"
-                                                        value={filterValues[field.key] || ""}
-                                                        onChange={(e) => onFilterChange?.(field.key, e.target.value)}
-                                                        className={cn("h-8 w-full rounded-none text-xs bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 flex items-center justify-between", field.className)}
-                                                    />
-                                                </div>
+                                                <Input
+                                                    type="date"
+                                                    value={filterValues[field.key] || ""}
+                                                    onChange={(e) => onFilterChange?.(field.key, e.target.value)}
+                                                    className={cn("h-8 w-full rounded-[5px] bg-[var(--canvas)] text-[12px]", field.className)}
+                                                />
                                             )}
                                         </div>
                                     ))}
-                                    <div className="col-span-full flex items-center gap-2 justify-end pt-1">
+                                    <div className="flex items-center gap-2 sm:ml-auto pt-1 sm:pt-0 shrink-0 justify-end">
                                         {hasActiveFilters && (
-                                            <Button 
-                                                variant="outline" 
-                                                size="sm" 
-                                                onClick={onFilterReset} 
-                                                className="h-8 rounded-none text-xs gap-1 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900"
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => {
+                                                    onFilterReset?.();
+                                                }}
+                                                className="h-8 rounded-[5px] text-[12px] gap-1 bg-[var(--canvas)]"
                                             >
                                                 <RotateCcw className="size-3.5" />
                                                 Reset
                                             </Button>
                                         )}
-                                        <Button 
-                                            onClick={onFilterSubmit} 
-                                            size="sm" 
-                                            className="h-8 rounded-none text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
+                                        <Button
+                                            type="button"
+                                            onClick={() => {
+                                                onFilterSubmit?.();
+                                                setFilterOpen(false);
+                                            }}
+                                            size="sm"
+                                            className="h-8 px-3.5 rounded-[5px] text-[12px] font-semibold bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] border border-[var(--wa)] shadow-none"
                                         >
-                                            Terapkan Filter
+                                            Terapkan
                                         </Button>
                                     </div>
                                 </div>
@@ -417,18 +443,55 @@ export function IndexPage<T extends { id: number | string }>({
                     </Collapsible>
                 )}
 
+                {/* 2b. Active Filter Chips (shown when filter rail is closed) */}
+                {filterFields && filterFields.length > 0 && hasActiveFilters && !filterOpen && (
+                    <div className="border-b border-[var(--line)] bg-[var(--subtle)] px-4 py-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10.5px] font-mono uppercase tracking-wider text-[var(--ink-3)] mr-1">
+                            Filter aktif:
+                        </span>
+                        {activeFilterEntries.map(([key, val]) => (
+                            <span
+                                key={key}
+                                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border border-[var(--wa)]/25 bg-[var(--wa-tint)] text-[var(--wa)] text-[11px] font-medium"
+                            >
+                                <span>{getFilterDisplayLabel(key, val)}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        onFilterChange?.(key, "");
+                                        setTimeout(() => onFilterSubmitRef.current?.(), 0);
+                                    }}
+                                    className="hover:opacity-75 cursor-pointer"
+                                    title="Hapus filter"
+                                >
+                                    <X className="size-3" />
+                                </button>
+                            </span>
+                        ))}
+                        {onFilterReset && (
+                            <button
+                                type="button"
+                                onClick={onFilterReset}
+                                className="text-[11px] font-medium text-[var(--ink-3)] hover:text-[var(--ink)] ml-1 underline-offset-2 hover:underline cursor-pointer"
+                            >
+                                Reset semua
+                            </button>
+                        )}
+                    </div>
+                )}
+
                 {/* 3. Table or Custom Content */}
                 {tableContent ?? (
                     <div className="relative w-full overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         <Table className="w-full">
                             <TableHeader>
-                                <TableRow className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/80 hover:bg-neutral-100/70">
+                                <TableRow className="bg-[var(--rail)] hover:bg-[var(--rail)]">
                                     {columns.map((column) => (
                                         <TableHead
                                             key={column.key}
                                             className={cn(
-                                                "h-8 px-3 text-[11px] font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 select-none",
-                                                column.sortable !== false && column.label && "cursor-pointer hover:text-neutral-900 dark:hover:text-white transition-colors",
+                                                "h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] select-none",
+                                                column.sortable !== false && column.label && "cursor-pointer hover:text-[var(--ink)] transition-colors",
                                                 column.className
                                             )}
                                             onClick={() => column.sortable !== false && column.label ? handleSort(column.key) : undefined}
@@ -439,8 +502,8 @@ export function IndexPage<T extends { id: number | string }>({
                                                     {column.sortable !== false && (
                                                         sortKey === column.key ? (
                                                             sortDir === "asc"
-                                                                ? <ArrowUp className="size-3 text-neutral-900 dark:text-neutral-100" />
-                                                                : <ArrowDown className="size-3 text-neutral-900 dark:text-neutral-100" />
+                                                                ? <ArrowUp className="size-3 text-[var(--wa)]" />
+                                                                : <ArrowDown className="size-3 text-[var(--wa)]" />
                                                         ) : (
                                                             <ArrowUpDown className="size-3 opacity-30 hover:opacity-70 transition-opacity" />
                                                         )
@@ -455,25 +518,25 @@ export function IndexPage<T extends { id: number | string }>({
                                 {isLoading ? (
                                     <TableRow className="border-0">
                                         <TableCell colSpan={columns.length} className="h-32 text-center">
-                                            <div className="flex flex-col items-center justify-center gap-2 text-neutral-500">
-                                                <div className="size-4 animate-spin rounded-full border-2 border-neutral-900 dark:border-white border-t-transparent" />
-                                                <span className="text-xs font-mono">Memuat data...</span>
+                                            <div className="flex flex-col items-center justify-center gap-2 text-[var(--ink-3)]">
+                                                <div className="size-4 animate-spin rounded-full border-2 border-[var(--wa)] border-t-transparent" />
+                                                <span className="text-[11.5px] font-mono">Memuat data...</span>
                                             </div>
                                         </TableCell>
                                     </TableRow>
                                 ) : sortedData.length === 0 ? (
                                     <TableRow className="border-0">
                                         <TableCell colSpan={columns.length} className="h-36 text-center">
-                                            <div className="flex flex-col items-center justify-center gap-1.5 text-neutral-500">
+                                            <div className="flex flex-col items-center justify-center gap-1.5 text-[var(--ink-3)]">
                                                 {EmptyIcon ? (
-                                                    <EmptyIcon className="size-8 opacity-30 mb-0.5" />
+                                                    <EmptyIcon className="size-7 opacity-35 mb-0.5" />
                                                 ) : (
-                                                    <div className="size-9 rounded-none bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center mb-0.5">
-                                                        <Search className="size-4 opacity-40" />
+                                                    <div className="size-9 rounded-[6px] bg-[var(--rail)] flex items-center justify-center mb-0.5">
+                                                        <Search className="size-4 opacity-45" />
                                                     </div>
                                                 )}
-                                                <span className="text-xs font-bold uppercase tracking-wider text-neutral-800 dark:text-neutral-200">{emptyMessage}</span>
-                                                <p className="text-[11px] text-neutral-500 font-mono max-w-sm">
+                                                <span className="text-[12.5px] font-semibold text-[var(--ink)]">{emptyMessage}</span>
+                                                <p className="text-[11.5px] text-[var(--ink-3)] max-w-sm">
                                                     Tidak ada data yang cocok dengan kriteria pencarian atau filter yang dipilih.
                                                 </p>
                                             </div>
@@ -483,10 +546,10 @@ export function IndexPage<T extends { id: number | string }>({
                                     sortedData.map((item) => (
                                         <TableRow
                                             key={item.id}
-                                            className="border-b border-neutral-100 dark:border-neutral-900 hover:bg-neutral-50/70 dark:hover:bg-neutral-900/50 transition-colors h-9"
+                                            className="even:bg-[var(--subtle)] hover:bg-[var(--hover)] transition-colors"
                                         >
                                             {columns.map((column) => (
-                                                <TableCell key={column.key} className={cn("px-3 py-1.5 text-xs text-neutral-800 dark:text-neutral-200", column.className)}>
+                                                <TableCell key={column.key} className={cn("px-3.5 py-1.5 text-[12px] text-[var(--ink)]", column.className)}>
                                                     {column.render
                                                         ? column.render(item)
                                                         : (item as any)[column.key]}
@@ -502,25 +565,25 @@ export function IndexPage<T extends { id: number | string }>({
 
                 {/* 4. Footer Pagination Bar */}
                 {pagination && pagination.total > 0 && (
-                    <div className="p-3.5 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
+                    <div className="px-4 py-2.5 border-t border-[var(--line)] bg-[var(--canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px] text-[var(--ink-3)]">
                         {/* Left: Summary */}
-                        <div>
-                            Menampilkan <span className="font-semibold text-neutral-900 dark:text-neutral-100">{fromCount}</span> - <span className="font-semibold text-neutral-900 dark:text-neutral-100">{toCount}</span> dari <span className="font-semibold text-neutral-900 dark:text-neutral-100">{totalCount}</span> data
+                        <div className="tabular-nums">
+                            Menampilkan <span className="font-semibold text-[var(--ink)]">{fromCount}</span> – <span className="font-semibold text-[var(--ink)]">{toCount}</span> dari <span className="font-semibold text-[var(--ink)]">{totalCount}</span> data
                         </div>
 
                         {/* Right: Controls */}
                         <div className="flex items-center gap-3 self-end sm:self-center">
                             <div className="flex items-center gap-1.5">
-                                <span className="text-xs">Baris:</span>
+                                <span className="text-[11.5px]">Baris:</span>
                                 {onPerPageChange ? (
                                     <Select
                                         value={pagination.per_page.toString()}
                                         onValueChange={(val) => val && onPerPageChange(parseInt(val))}
                                     >
-                                        <SelectTrigger className="h-8 w-18 text-xs font-mono rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none">
+                                        <SelectTrigger className="h-7 w-18 text-[11.5px] font-mono rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-none">
                                             <SelectValue placeholder="10" />
                                         </SelectTrigger>
-                                        <SelectContent className="rounded-none border-neutral-200 dark:border-neutral-800 shadow-none">
+                                        <SelectContent className="rounded-[6px] border-[var(--line-strong)] bg-[var(--canvas)] shadow-md">
                                             <SelectItem value="10">10</SelectItem>
                                             <SelectItem value="25">25</SelectItem>
                                             <SelectItem value="50">50</SelectItem>
@@ -530,11 +593,11 @@ export function IndexPage<T extends { id: number | string }>({
                                         </SelectContent>
                                     </Select>
                                 ) : (
-                                    <span className="font-semibold text-neutral-900 dark:text-neutral-100 font-mono text-xs">{pagination.per_page}</span>
+                                    <span className="font-semibold text-[var(--ink)] font-mono text-[11.5px]">{pagination.per_page}</span>
                                 )}
                             </div>
 
-                            <div className="whitespace-nowrap font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                            <div className="whitespace-nowrap font-mono text-[11.5px] text-[var(--ink-2)] tabular-nums">
                                 Hal {pagination.total === 0 ? 0 : pagination.current_page} / {pagination.total === 0 ? 0 : pagination.last_page}
                             </div>
 
@@ -542,7 +605,7 @@ export function IndexPage<T extends { id: number | string }>({
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="size-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:pointer-events-none p-0 shadow-none"
+                                    className="size-7 rounded-[5px] p-0"
                                     title="Halaman pertama"
                                     onClick={() => onPageChange?.(1)}
                                     disabled={pagination.current_page <= 1}
@@ -552,7 +615,7 @@ export function IndexPage<T extends { id: number | string }>({
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="size-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:pointer-events-none p-0 shadow-none"
+                                    className="size-7 rounded-[5px] p-0"
                                     title="Halaman sebelumnya"
                                     onClick={() => onPageChange?.(pagination.current_page - 1)}
                                     disabled={pagination.current_page <= 1}
@@ -562,7 +625,7 @@ export function IndexPage<T extends { id: number | string }>({
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="size-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:pointer-events-none p-0 shadow-none"
+                                    className="size-7 rounded-[5px] p-0"
                                     title="Halaman berikutnya"
                                     onClick={() => onPageChange?.(pagination.current_page + 1)}
                                     disabled={pagination.current_page >= pagination.last_page || pagination.total === 0}
@@ -572,7 +635,7 @@ export function IndexPage<T extends { id: number | string }>({
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="size-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:pointer-events-none p-0 shadow-none"
+                                    className="size-7 rounded-[5px] p-0"
                                     title="Halaman terakhir"
                                     onClick={() => onPageChange?.(pagination.last_page)}
                                     disabled={pagination.current_page >= pagination.last_page || pagination.total === 0}

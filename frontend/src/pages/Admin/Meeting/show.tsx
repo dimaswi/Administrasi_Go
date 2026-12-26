@@ -559,18 +559,18 @@ export default function MeetingShow() {
 
             {/* Complete Dialog */}
             <Dialog open={completeDialog.open} onOpenChange={(open) => setCompleteDialog({ ...completeDialog, open })}>
-                <DialogContent className="rounded-none border border-neutral-200 dark:border-neutral-800 p-6 shadow-none">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold">Selesaikan Rapat</DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500">
+                        <DialogTitle>Selesaikan Rapat</DialogTitle>
+                        <DialogDescription>
                             Apakah Anda yakin ingin menandai rapat ini sebagai selesai? Peserta tidak dapat melakukan presensi lagi setelah selesai.
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className="gap-2 sm:gap-0 mt-3">
-                        <Button variant="outline" size="sm" onClick={() => setCompleteDialog({ open: false, loading: false })} disabled={completeDialog.loading} className="rounded-none text-xs">
+                    <DialogFooter>
+                        <Button variant="outline" size="sm" onClick={() => setCompleteDialog({ open: false, loading: false })} disabled={completeDialog.loading}>
                             Batal
                         </Button>
-                        <Button size="sm" onClick={handleCompleteMeeting} disabled={completeDialog.loading} className="rounded-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                        <Button size="sm" onClick={handleCompleteMeeting} disabled={completeDialog.loading} className="bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white font-semibold">
                             {completeDialog.loading ? 'Menyelesaikan...' : 'Ya, Selesaikan'}
                         </Button>
                     </DialogFooter>
@@ -579,18 +579,18 @@ export default function MeetingShow() {
 
             {/* Cancel Dialog */}
             <Dialog open={cancelDialog.open} onOpenChange={(open) => setCancelDialog({ ...cancelDialog, open })}>
-                <DialogContent className="rounded-none border border-neutral-200 dark:border-neutral-800 p-6 shadow-none">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold">Batalkan Rapat</DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500">
+                        <DialogTitle className="text-[var(--danger)]">Batalkan Rapat</DialogTitle>
+                        <DialogDescription>
                             Apakah Anda yakin ingin membatalkan jadwal rapat ini? Status rapat akan diubah menjadi Dibatalkan.
                         </DialogDescription>
                     </DialogHeader>
-                    <DialogFooter className="gap-2 sm:gap-0 mt-3">
-                        <Button variant="outline" size="sm" onClick={() => setCancelDialog({ open: false, loading: false })} disabled={cancelDialog.loading} className="rounded-none text-xs">
+                    <DialogFooter>
+                        <Button variant="outline" size="sm" onClick={() => setCancelDialog({ open: false, loading: false })} disabled={cancelDialog.loading}>
                             Kembali
                         </Button>
-                        <Button variant="destructive" size="sm" onClick={handleCancelMeeting} disabled={cancelDialog.loading} className="rounded-none text-xs font-semibold">
+                        <Button variant="destructive" size="sm" onClick={handleCancelMeeting} disabled={cancelDialog.loading} className="font-semibold">
                             {cancelDialog.loading ? 'Membatalkan...' : 'Batalkan Rapat'}
                         </Button>
                     </DialogFooter>
@@ -599,29 +599,30 @@ export default function MeetingShow() {
 
             {/* Mark Attendance Dialog */}
             <Dialog open={markAttendanceDialog.open} onOpenChange={(open) => setMarkAttendanceDialog({ ...markAttendanceDialog, open })}>
-                <DialogContent className="rounded-none border border-neutral-200 dark:border-neutral-800 p-6 shadow-none">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold">Konfirmasi Kehadiran</DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500">
+                        <DialogTitle>Konfirmasi Kehadiran</DialogTitle>
+                        <DialogDescription>
                             Ubah status kehadiran untuk <strong>{markAttendanceDialog.participant?.user?.name}</strong>.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-3">
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-semibold text-[var(--ink-2)] block">Status Kehadiran</label>
                         <select
                             value={markAttendanceDialog.status}
                             onChange={(e) => setMarkAttendanceDialog({ ...markAttendanceDialog, status: e.target.value })}
-                            className="w-full h-9 px-3 text-xs border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 focus:outline-none"
+                            className="w-full h-9 px-3 text-[13px] border border-[var(--line-strong)] rounded-[5px] bg-[var(--canvas)] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
                         >
                             <option value="attended">Hadir</option>
                             <option value="excused">Izin</option>
                             <option value="absent">Tidak Hadir</option>
                         </select>
                     </div>
-                    <DialogFooter className="gap-2 sm:gap-0">
-                        <Button variant="outline" size="sm" onClick={() => setMarkAttendanceDialog({ open: false, participant: null, status: 'attended', loading: false })} className="rounded-none text-xs">
+                    <DialogFooter>
+                        <Button variant="outline" size="sm" onClick={() => setMarkAttendanceDialog({ open: false, participant: null, status: 'attended', loading: false })}>
                             Batal
                         </Button>
-                        <Button size="sm" onClick={handleConfirmMarkAttendance} disabled={markAttendanceDialog.loading} className="rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 text-xs font-semibold">
+                        <Button size="sm" onClick={handleConfirmMarkAttendance} disabled={markAttendanceDialog.loading} className="bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white font-semibold">
                             {markAttendanceDialog.loading ? 'Menyimpan...' : 'Simpan Status'}
                         </Button>
                     </DialogFooter>

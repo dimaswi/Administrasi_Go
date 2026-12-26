@@ -82,6 +82,9 @@ func ConnectDB(cfg DBConfig) *sqlx.DB {
 		IF NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'attendances_emp_date_ws_unique') THEN
 			CREATE UNIQUE INDEX attendances_emp_date_ws_unique ON attendances (employee_id, date, COALESCE(work_schedule_id, 0));
 		END IF;
+		IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'employee_educations' AND column_name = 'gpa') THEN
+			ALTER TABLE employee_educations ALTER COLUMN gpa TYPE NUMERIC(6,2);
+		END IF;
 	END $$;
 
 	CREATE TABLE IF NOT EXISTS trainings (

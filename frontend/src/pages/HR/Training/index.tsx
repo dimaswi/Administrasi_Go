@@ -93,14 +93,18 @@ export default function TrainingIndex() {
         { 
             key: 'name', 
             label: 'Program Pelatihan',
+            className: 'whitespace-nowrap',
             render: (item: Training) => (
-                <div>
-                    <div className="font-medium text-foreground">{item.name}</div>
-                    {item.provider && (
-                        <div className="text-xs text-muted-foreground">Provider: {item.provider}</div>
-                    )}
-                </div>
+                <span className="font-semibold text-[var(--ink)]">{item.name}</span>
             )
+        },
+        {
+            key: 'provider',
+            label: 'Penyelenggara',
+            className: 'whitespace-nowrap',
+            render: (item: Training) => (
+                <span className="text-[var(--ink-2)]">{item.provider || '-'}</span>
+            ),
         },
         {
             key: 'type_label',

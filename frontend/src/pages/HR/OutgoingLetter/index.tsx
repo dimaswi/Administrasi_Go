@@ -174,32 +174,30 @@ export default function OutgoingLetterIndex() {
 
     return (
         <AdminLayout>
-            <div className="flex flex-col gap-6">
-                <IndexPage
-                    headerExtra={
-                        <div className="bg-neutral-100/60 dark:bg-neutral-900/40 p-0.5 rounded-none flex items-center gap-1 border border-neutral-200 dark:border-neutral-800">
-                            {tabs.map((tab) => {
-                                const Icon = tab.icon;
-                                const isActive = activeTab === tab.id;
-                                return (
-                                    <button
-                                        key={tab.id}
-                                        onClick={() => handleTabChange(tab.id)}
-                                        className={`
-                                            inline-flex items-center justify-center whitespace-nowrap rounded-none px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all
-                                            ${isActive 
-                                                ? 'bg-white dark:bg-neutral-950 text-neutral-900 dark:text-white shadow-none border border-neutral-200 dark:border-neutral-800' 
-                                                : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                                            }
-                                        `}
-                                    >
-                                        <Icon className="h-3.5 w-3.5 mr-1.5" />
-                                        {tab.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    }
+            <IndexPage
+                headerExtra={
+                    <div className="bg-[var(--rail)] p-0.5 rounded-[5px] inline-flex items-center gap-0.5 border border-[var(--line)]">
+                        {tabs.map((tab) => {
+                            const Icon = tab.icon;
+                            const isActive = activeTab === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    type="button"
+                                    onClick={() => handleTabChange(tab.id)}
+                                    className={`inline-flex items-center justify-center whitespace-nowrap rounded-[4px] px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
+                                        isActive
+                                            ? 'bg-[var(--canvas)] text-[var(--ink)] font-semibold border border-[var(--line)]'
+                                            : 'text-[var(--ink-2)] hover:text-[var(--ink)] border border-transparent'
+                                    }`}
+                                >
+                                    <Icon className="h-3.5 w-3.5 mr-1.5" />
+                                    {tab.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                }
                     title={activeTab === 'my_letters' ? (isAdmin ? "Semua Surat Keluar" : "Surat Keluar") : "Tanda Tangan"}
                     description={activeTab === 'my_letters' ? (isAdmin ? "Daftar seluruh surat keluar di sistem." : "Daftar surat keluar yang Anda buat.") : "Daftar surat keluar yang menunggu tanda tangan Anda."}
                     actions={hasPermission('outgoing_letter.create') ? [
@@ -222,7 +220,6 @@ export default function OutgoingLetterIndex() {
                 isLoading={loading}
                 emptyMessage={activeTab === 'my_letters' ? "Belum ada surat keluar." : "Belum ada surat yang menunggu tanda tangan."}
             />
-            </div>
         </AdminLayout>
     );
 }

@@ -255,31 +255,31 @@ export function CheckinQRCode({
 
             {/* Projector Fullscreen Dialog - Spacious, Neat & Professional */}
             <Dialog open={fullscreenOpen} onOpenChange={setFullscreenOpen}>
-                <DialogContent className="sm:max-w-[620px] md:max-w-[680px] p-0 gap-0 overflow-hidden rounded-2xl border bg-card shadow-2xl">
+                <DialogContent className="sm:max-w-[620px] md:max-w-[680px] p-0 gap-0 overflow-hidden">
                     {/* Header */}
-                    <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-b px-6 py-5 pr-14">
-                        <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider mb-1.5">
+                    <div className="bg-[var(--rail)] border-b border-[var(--line)] px-5 py-4 pr-14">
+                        <div className="flex items-center gap-2 text-[11px] font-semibold font-mono text-[var(--wa)] uppercase tracking-wider mb-1">
                             <Sparkles className="h-3.5 w-3.5" />
                             Presensi Kehadiran Rapat
                         </div>
-                        <h2 className="text-xl font-bold tracking-tight text-foreground line-clamp-1">
+                        <h2 className="text-[17px] font-bold tracking-tight text-[var(--ink)] line-clamp-1">
                             {meetingTitle || 'Rapat Koordinasi'}
                         </h2>
 
-                        <div className="flex items-center gap-3 flex-wrap mt-3 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-3 flex-wrap mt-2.5 text-xs text-[var(--ink-3)]">
                             {meetingNumber && (
-                                <span className="font-mono bg-background/80 px-2 py-0.5 rounded border">
+                                <span className="font-mono bg-[var(--canvas)] px-2 py-0.5 rounded-[4px] border border-[var(--line)] text-[var(--ink-2)]">
                                     #{meetingNumber}
                                 </span>
                             )}
                             {roomName && (
-                                <span className="flex items-center gap-1 font-medium text-foreground">
-                                    <MapPin className="h-3.5 w-3.5 text-primary" />
+                                <span className="flex items-center gap-1 font-medium text-[var(--ink)]">
+                                    <MapPin className="h-3.5 w-3.5 text-[var(--wa)]" />
                                     {roomName}
                                 </span>
                             )}
                             {(startTime || endTime) && (
-                                <span className="flex items-center gap-1">
+                                <span className="flex items-center gap-1 font-mono">
                                     <Clock className="h-3.5 w-3.5" />
                                     {startTime || '--:--'} - {endTime || '--:--'}
                                 </span>

@@ -174,29 +174,29 @@ export default function EmployeeEdit() {
     return (
         <HrLayout>
             <div className="w-full max-w-full">
-                <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 overflow-hidden shadow-none">
+                <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] overflow-hidden shadow-none">
                     {/* Header */}
-                    <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+                    <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--canvas)]">
                         <div className="flex items-center gap-3 min-w-0">
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
                                 onClick={() => navigate('/hr/employees')}
-                                className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0"
+                                className="h-8 w-8 p-0 rounded-[5px] shrink-0"
                                 title="Kembali"
                             >
                                 <ArrowLeft className="size-4" />
                             </Button>
                             <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                                <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                     <UserCheck className="size-4" />
                                 </div>
                                 <div className="min-w-0">
-                                    <h1 className="text-sm sm:text-base font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                    <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                         Edit Karyawan: {employeeDisplayName}
                                     </h1>
-                                    <p className="text-[11px] sm:text-xs text-neutral-500 font-mono truncate">
+                                    <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate">
                                         NIP: {formData.employee_id || '-'} • Perbarui data profil, keluarga, dan pendidikan
                                     </p>
                                 </div>
@@ -205,35 +205,35 @@ export default function EmployeeEdit() {
                     </div>
 
                     {error && (
-                        <div className="m-4 bg-rose-50 text-rose-700 p-3 border border-rose-200 text-xs font-medium">
+                        <div className="m-4 bg-[var(--danger-tint)] text-[var(--danger)] p-3 rounded-[5px] border border-[var(--danger)]/20 text-xs font-medium">
                             {error}
                         </div>
                     )}
 
                     <Tabs defaultValue="personal" className="w-full">
-                        <div className="border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40 px-4 pt-2">
-                            <TabsList className="h-9 bg-transparent p-0 gap-1 rounded-none">
+                        <div className="border-b border-[var(--line)] bg-[var(--rail)] px-3 py-1.5">
+                            <TabsList className="h-8 bg-transparent p-0 gap-1">
                                 <TabsTrigger
                                     value="personal"
-                                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-950 data-[state=active]:shadow-none text-xs uppercase font-bold tracking-wider px-3.5 py-1.5"
+                                    className="h-8 rounded-[5px] border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[12px] font-medium text-[var(--ink-2)] px-3"
                                 >
                                     Data Kepegawaian
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="family"
-                                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-950 data-[state=active]:shadow-none text-xs uppercase font-bold tracking-wider px-3.5 py-1.5"
+                                    className="h-8 rounded-[5px] border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[12px] font-medium text-[var(--ink-2)] px-3"
                                 >
                                     Keluarga
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="education"
-                                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-950 data-[state=active]:shadow-none text-xs uppercase font-bold tracking-wider px-3.5 py-1.5"
+                                    className="h-8 rounded-[5px] border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[12px] font-medium text-[var(--ink-2)] px-3"
                                 >
                                     Pendidikan
                                 </TabsTrigger>
                                 <TabsTrigger
                                     value="work"
-                                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white data-[state=active]:bg-white dark:data-[state=active]:bg-neutral-950 data-[state=active]:shadow-none text-xs uppercase font-bold tracking-wider px-3.5 py-1.5"
+                                    className="h-8 rounded-[5px] border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[12px] font-medium text-[var(--ink-2)] px-3"
                                 >
                                     Riwayat Pekerjaan
                                 </TabsTrigger>
@@ -565,11 +565,11 @@ export default function EmployeeEdit() {
                                     </FormSection>
                                 </div>
 
-                                <div className="px-4 py-3 sm:px-6 bg-neutral-50/70 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between sm:justify-end gap-2.5">
-                                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-none border border-neutral-200 dark:border-neutral-800 text-xs px-3 shadow-none" onClick={() => navigate('/hr/employees')} disabled={loading}>
+                                <div className="px-4 py-3 sm:px-5 bg-[var(--subtle)] border-t border-[var(--line)] flex items-center justify-between sm:justify-end gap-2">
+                                    <Button type="button" variant="outline" size="sm" className="h-8 rounded-[5px] text-[12px] px-3" onClick={() => navigate('/hr/employees')} disabled={loading}>
                                         Batal
                                     </Button>
-                                    <Button type="submit" size="sm" className="h-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs px-3.5 gap-1.5 shadow-none" disabled={loading}>
+                                    <Button type="submit" size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] text-white border border-[var(--wa)] hover:bg-[var(--wa-hover)] text-[12px] font-semibold px-3.5 gap-1.5" disabled={loading}>
                                         {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />}
                                         <span>Simpan Perubahan</span>
                                     </Button>
@@ -577,22 +577,16 @@ export default function EmployeeEdit() {
                             </form>
                         </TabsContent>
 
-                        <TabsContent value="family" className="m-0 p-4 sm:p-6 focus-visible:outline-none">
-                            <div className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4">
-                                {id && <EmployeeFamilyTab employeeId={id} />}
-                            </div>
+                        <TabsContent value="family" className="m-0 focus-visible:outline-none">
+                            {id && <EmployeeFamilyTab employeeId={id} />}
                         </TabsContent>
 
-                        <TabsContent value="education" className="m-0 p-4 sm:p-6 focus-visible:outline-none">
-                            <div className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4">
-                                {id && <EmployeeEducationTab employeeId={id} />}
-                            </div>
+                        <TabsContent value="education" className="m-0 focus-visible:outline-none">
+                            {id && <EmployeeEducationTab employeeId={id} />}
                         </TabsContent>
 
-                        <TabsContent value="work" className="m-0 p-4 sm:p-6 focus-visible:outline-none">
-                            <div className="border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4">
-                                {id && <EmployeeWorkHistoryTab employeeId={id} />}
-                            </div>
+                        <TabsContent value="work" className="m-0 focus-visible:outline-none">
+                            {id && <EmployeeWorkHistoryTab employeeId={id} />}
                         </TabsContent>
                     </Tabs>
                 </div>

@@ -243,47 +243,57 @@ export default function LeaveMonitoring() {
   const columns = [
     {
       key: 'employee',
-      label: 'Karyawan',
+      label: 'Nama Pegawai',
+      className: 'whitespace-nowrap',
       render: (leave: Leave) => (
-        <div>
-          <div className="font-semibold text-foreground">{leave.employee_name || `Karyawan #${leave.employee_id}`}</div>
-          <div className="text-xs text-muted-foreground truncate max-w-[200px]" title={leave.reason}>
-            {leave.reason}
-          </div>
-        </div>
+        <span className="font-semibold text-[var(--ink)]">
+          {leave.employee_name || `Karyawan #${leave.employee_id}`}
+        </span>
       ),
     },
     {
       key: 'type',
       label: 'Jenis Cuti / Izin',
+      className: 'whitespace-nowrap',
       render: (leave: Leave) => (
-        <span className="font-medium text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800">
+        <Badge variant="secondary">
           {leave.leave_type_name || 'Cuti Tahunan'}
-        </span>
+        </Badge>
       ),
     },
     {
       key: 'date',
       label: 'Tanggal',
+      className: 'whitespace-nowrap',
       render: (leave: Leave) => {
         try {
           const s = leave.start_date ? format(new Date(leave.start_date), 'dd MMM yyyy') : '-';
           const e = leave.end_date ? format(new Date(leave.end_date), 'dd MMM yyyy') : '-';
           return (
-            <div>
-              <div className="text-xs font-medium">{s}</div>
-              <div className="text-xs text-muted-foreground">s/d {e}</div>
-            </div>
+            <span className="font-mono text-[11.5px] text-[var(--ink-2)]">
+              {s === e ? s : `${s} – ${e}`}
+            </span>
           );
         } catch {
-          return `${leave.start_date} - ${leave.end_date}`;
+          return <span className="font-mono text-[11.5px]">{leave.start_date} – {leave.end_date}</span>;
         }
       },
     },
     {
       key: 'total',
       label: 'Durasi',
-      render: (leave: Leave) => <span className="font-semibold">{leave.total_days} Hari</span>,
+      className: 'whitespace-nowrap',
+      render: (leave: Leave) => <span className="font-mono font-semibold">{leave.total_days} Hari</span>,
+    },
+    {
+      key: 'reason',
+      label: 'Alasan',
+      className: 'max-w-[200px] truncate',
+      render: (leave: Leave) => (
+        <span className="text-[var(--ink-2)] truncate block max-w-[200px]" title={leave.reason}>
+          {leave.reason || '-'}
+        </span>
+      ),
     },
     {
       key: 'delegation',

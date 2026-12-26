@@ -117,13 +117,15 @@ export default function EmployeeFamilyTab({ employeeId }: EmployeeFamilyTabProps
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium">Susunan Keluarga</h3>
-                <Button onClick={() => handleOpenModal()} size="sm"><Plus className="w-4 h-4 mr-2" /> Tambah Keluarga</Button>
+        <div>
+            <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--subtle)] flex justify-between items-center gap-3">
+                <h3 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--ink)]">Susunan Keluarga</h3>
+                <Button onClick={() => handleOpenModal()} size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] text-[12px] font-semibold gap-1.5">
+                    <Plus className="w-3.5 h-3.5" /> Tambah Keluarga
+                </Button>
             </div>
 
-            <div className="border rounded-md">
+            <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -132,7 +134,7 @@ export default function EmployeeFamilyTab({ employeeId }: EmployeeFamilyTabProps
                             <TableHead>Jenis Kelamin</TableHead>
                             <TableHead>Tgl Lahir</TableHead>
                             <TableHead>Pekerjaan</TableHead>
-                            <TableHead className="w-[100px]"></TableHead>
+                            <TableHead className="w-[100px] text-right">Aksi</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -166,11 +168,11 @@ export default function EmployeeFamilyTab({ employeeId }: EmployeeFamilyTabProps
             </div>
 
             <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-xl">{editItem ? 'Edit Data Keluarga' : 'Tambah Data Keluarga'}</DialogTitle>
+                        <DialogTitle>{editItem ? 'Edit Data Keluarga' : 'Tambah Data Keluarga'}</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4 py-4">
+                    <form onSubmit={handleSubmit} className="space-y-3.5">
                         <div className="space-y-2">
                             <Label>Nama *</Label>
                             <Input value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} required />

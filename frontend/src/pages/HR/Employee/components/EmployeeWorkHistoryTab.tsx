@@ -122,13 +122,15 @@ export default function EmployeeWorkHistoryTab({ employeeId }: EmployeeWorkHisto
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium">Pengalaman Kerja Sebelumnya</h3>
-                <Button onClick={() => handleOpenModal()} size="sm"><Plus className="w-4 h-4 mr-2" /> Tambah Pengalaman</Button>
+        <div>
+            <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--subtle)] flex justify-between items-center gap-3">
+                <h3 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--ink)]">Pengalaman Kerja Sebelumnya</h3>
+                <Button onClick={() => handleOpenModal()} size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] text-[12px] font-semibold gap-1.5">
+                    <Plus className="w-3.5 h-3.5" /> Tambah Pengalaman
+                </Button>
             </div>
 
-            <div className="border rounded-md">
+            <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -136,7 +138,7 @@ export default function EmployeeWorkHistoryTab({ employeeId }: EmployeeWorkHisto
                             <TableHead>Posisi / Jabatan</TableHead>
                             <TableHead>Masa Kerja</TableHead>
                             <TableHead>Alasan Resign</TableHead>
-                            <TableHead className="w-[100px]"></TableHead>
+                            <TableHead className="w-[100px] text-right">Aksi</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -175,11 +177,11 @@ export default function EmployeeWorkHistoryTab({ employeeId }: EmployeeWorkHisto
             </div>
 
             <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-xl">{editItem ? 'Edit Riwayat Pekerjaan' : 'Tambah Riwayat Pekerjaan'}</DialogTitle>
+                        <DialogTitle>{editItem ? 'Edit Riwayat Pekerjaan' : 'Tambah Riwayat Pekerjaan'}</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4 py-4">
+                    <form onSubmit={handleSubmit} className="space-y-3.5">
                         <div className="space-y-2">
                             <Label>Nama Perusahaan / Instansi *</Label>
                             <Input value={formData.company_name} onChange={e => setFormData({...formData, company_name: e.target.value})} required />

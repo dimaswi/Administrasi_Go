@@ -89,13 +89,20 @@ export default function EmployeeEducationTab({ employeeId }: EmployeeEducationTa
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.education_level_id) {
+            toast.error('Pilih tingkat pendidikan terlebih dahulu');
+            return;
+        }
         setIsSubmitting(true);
         try {
             const payload = {
                 ...formData,
                 education_level_id: parseInt(formData.education_level_id),
+                institution: formData.institution.trim(),
+                major: formData.major.trim() || null,
                 start_year: formData.start_year ? parseInt(formData.start_year) : null,
                 end_year: formData.end_year ? parseInt(formData.end_year) : null,
+                gpa: formData.gpa.trim() ? formData.gpa.trim().replace(',', '.') : null,
             };
 
             if (editItem) {
@@ -137,13 +144,15 @@ export default function EmployeeEducationTab({ employeeId }: EmployeeEducationTa
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center">
-                <h3 className="text-lg font-medium">Riwayat Pendidikan</h3>
-                <Button onClick={() => handleOpenModal()} size="sm"><Plus className="w-4 h-4 mr-2" /> Tambah Pendidikan</Button>
+        <div>
+            <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--subtle)] flex justify-between items-center gap-3">
+                <h3 className="text-[13px] font-bold tracking-[-0.01em] text-[var(--ink)]">Riwayat Pendidikan</h3>
+                <Button onClick={() => handleOpenModal()} size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] text-[12px] font-semibold gap-1.5">
+                    <Plus className="w-3.5 h-3.5" /> Tambah Pendidikan
+                </Button>
             </div>
 
-            <div className="border rounded-md">
+            <div className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -152,7 +161,7 @@ export default function EmployeeEducationTab({ employeeId }: EmployeeEducationTa
                             <TableHead>Jurusan</TableHead>
                             <TableHead>Tahun</TableHead>
                             <TableHead>IPK / Nilai</TableHead>
-                            <TableHead className="w-[100px]"></TableHead>
+                            <TableHead className="w-[100px] text-right">Aksi</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -191,11 +200,11 @@ export default function EmployeeEducationTab({ employeeId }: EmployeeEducationTa
             </div>
 
             <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-xl">{editItem ? 'Edit Riwayat Pendidikan' : 'Tambah Riwayat Pendidikan'}</DialogTitle>
+                        <DialogTitle>{editItem ? 'Edit Riwayat Pendidikan' : 'Tambah Riwayat Pendidikan'}</DialogTitle>
                     </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4 py-4">
+                    <form onSubmit={handleSubmit} className="space-y-3.5">
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label>Tingkat Pendidikan *</Label>

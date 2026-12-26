@@ -70,37 +70,39 @@ export function ConfirmDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[420px] rounded-none border-neutral-200 dark:border-neutral-800">
+            <DialogContent className="sm:max-w-[390px]">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-tight">
+                    <DialogTitle className="flex items-center gap-2">
                         {variant === 'destructive' ? (
-                            <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+                            <AlertTriangle className="h-4 w-4 text-[var(--danger)] shrink-0" />
                         ) : (
-                            <Info className="h-4 w-4 text-neutral-700 dark:text-neutral-300 shrink-0" />
+                            <Info className="h-4 w-4 text-[var(--wa)] shrink-0" />
                         )}
                         {resolvedTitle}
                     </DialogTitle>
-                    <DialogDescription className="text-xs leading-relaxed pt-1 whitespace-pre-line">
-                        {description}
-                    </DialogDescription>
                 </DialogHeader>
 
-                {onConfirmWithInput && (
-                    <div className="space-y-1.5 py-1">
-                        {inputLabel && (
-                            <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 block">
-                                {inputLabel} {inputRequired && <span className="text-rose-500">*</span>}
-                            </label>
-                        )}
-                        <Input
-                            value={inputValue}
-                            onChange={(e) => setInputValue(e.target.value)}
-                            placeholder={inputPlaceholder}
-                            className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 text-xs"
-                            autoFocus
-                        />
-                    </div>
-                )}
+                <div className="space-y-3">
+                    <DialogDescription className="text-[12.5px] text-[var(--ink-2)] leading-relaxed whitespace-pre-line">
+                        {description}
+                    </DialogDescription>
+
+                    {onConfirmWithInput && (
+                        <div className="space-y-1.5">
+                            {inputLabel && (
+                                <label className="text-[12px] font-semibold text-[var(--ink-2)] block">
+                                    {inputLabel} {inputRequired && <span className="text-[var(--danger)]">*</span>}
+                                </label>
+                            )}
+                            <Input
+                                value={inputValue}
+                                onChange={(e) => setInputValue(e.target.value)}
+                                placeholder={inputPlaceholder}
+                                autoFocus
+                            />
+                        </div>
+                    )}
+                </div>
 
                 <DialogFooter className="gap-2 sm:gap-2">
                     {!hideCancel && (
@@ -108,7 +110,6 @@ export function ConfirmDialog({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="rounded-none border-neutral-200 dark:border-neutral-800 text-xs h-8"
                             onClick={() => onOpenChange(false)}
                             disabled={loading}
                         >

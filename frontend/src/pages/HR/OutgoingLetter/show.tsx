@@ -250,28 +250,28 @@ export default function OutgoingLetterShow() {
 
     return (
         <AdminLayout>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-120px)]">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-110px)]">
                 {/* Unified Header */}
-                <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                         <Button 
                             variant="outline" 
                             size="sm" 
-                            className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0" 
+                            className="h-8 w-8 p-0 rounded-[5px] shrink-0" 
                             type="button" 
                             onClick={() => navigate('/admin/outgoing-letters')}
                         >
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                            <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                 <FileText className="size-4" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-sm font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                     Detail Surat Keluar
                                 </h1>
-                                <p className="text-[11px] text-neutral-500 font-mono truncate">
+                                <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate">
                                     {letter.letter_number || letter.subject}
                                 </p>
                             </div>
@@ -280,22 +280,22 @@ export default function OutgoingLetterShow() {
                     <div className="flex flex-wrap items-center gap-2">
                         {canSign && hasPermission('outgoing_letter.sign') && (
                             <>
-                                <Button variant="outline" size="sm" className="h-8 rounded-none border-rose-200 text-rose-600 hover:text-rose-700 hover:bg-rose-50 text-xs shadow-none font-semibold" onClick={() => setRejectDialogOpen(true)}>
+                                <Button variant="outline" size="sm" className="h-8 rounded-[5px] border-[var(--danger)]/30 text-[var(--danger)] hover:bg-[var(--danger)]/5 text-xs shadow-none font-semibold" onClick={() => setRejectDialogOpen(true)}>
                                     <XCircle className="h-3.5 w-3.5 mr-1.5" />
                                     Tolak
                                 </Button>
-                                <Button size="sm" className="h-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs shadow-none font-semibold" onClick={() => setSignDialogOpen(true)}>
+                                <Button size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] text-xs shadow-none font-semibold" onClick={() => setSignDialogOpen(true)}>
                                     <PenTool className="h-3.5 w-3.5 mr-1.5" />
                                     Tandatangani
                                 </Button>
                             </>
                         )}
                         {letter.status === 'draft' && hasPermission('outgoing_letter.submit') && (
-                            <Button size="sm" className="h-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs shadow-none font-semibold" onClick={handleSubmitDraft}>
+                            <Button size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] text-xs shadow-none font-semibold" onClick={handleSubmitDraft}>
                                 Ajukan Surat
                             </Button>
                         )}
-                        <Button variant="outline" size="sm" className="h-8 rounded-none border border-neutral-200 dark:border-neutral-800 text-xs shadow-none font-semibold" disabled={processing} onClick={async () => {
+                        <Button variant="outline" size="sm" className="h-8 rounded-[5px] border border-[var(--line)] text-xs shadow-none font-semibold" disabled={processing} onClick={async () => {
                             const token = localStorage.getItem('token');
                             setProcessing(true);
                             const toastId = toast.loading("Membuat PDF dari server...");
@@ -324,7 +324,7 @@ export default function OutgoingLetterShow() {
                             {processing ? "Memproses..." : "Cetak"}
                         </Button>
                         {['draft', 'pending', 'revision_requested'].includes(letter.status) && hasPermission('outgoing_letter.edit') && (
-                            <Button size="sm" className="h-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs shadow-none font-semibold" onClick={() => navigate(`/admin/outgoing-letters/${letter.id}/edit`)}>
+                            <Button size="sm" className="h-8 rounded-[5px] bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] text-xs shadow-none font-semibold" onClick={() => navigate(`/admin/outgoing-letters/${letter.id}/edit`)}>
                                 Edit Surat
                             </Button>
                         )}
@@ -334,97 +334,104 @@ export default function OutgoingLetterShow() {
                 {/* Unified 2-Column Body */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 items-stretch overflow-hidden">
                     {/* Left Column: Info */}
-                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 p-5 flex flex-col gap-4 overflow-y-auto custom-scrollbar bg-white dark:bg-neutral-950">
-                        <div className="bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800 p-4">
-                            <h3 className="font-semibold text-xs text-neutral-600 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800 pb-2 mb-3">Informasi Utama</h3>
-                            <div className="space-y-3">
-                                <div>
-                                    <div className="text-[11px] text-neutral-500 font-mono uppercase mb-0.5">Nomor Surat</div>
-                                    <div className="font-semibold text-sm break-words text-neutral-900 dark:text-white">{letter.letter_number || '-'}</div>
-                                </div>
-                                <div>
-                                    <div className="text-[11px] text-neutral-500 font-mono uppercase mb-0.5">Perihal</div>
-                                    <div className="font-medium text-sm break-words text-neutral-900 dark:text-white">{letter.subject}</div>
-                                </div>
-                                <div>
-                                    <div className="text-[11px] text-neutral-500 font-mono uppercase mb-0.5">Tanggal Surat</div>
-                                    <div className="font-medium text-xs text-neutral-900 dark:text-white">{new Date(letter.letter_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
-                                </div>
-                                <div>
-                                    <div className="text-[11px] text-neutral-500 font-mono uppercase mb-1">Status</div>
-                                    <div>{getStatusBadge(letter.status)}</div>
-                                </div>
-                                <div>
-                                    <div className="text-[11px] text-neutral-500 font-mono uppercase mb-0.5">Template Dokumen</div>
-                                    <div className="font-medium text-xs break-words text-neutral-900 dark:text-white">{letter.template_name || '-'}</div>
+                    <div className="lg:col-span-5 h-full min-h-0 overflow-hidden border-b lg:border-b-0 lg:border-r border-[var(--line)] flex flex-col bg-[var(--canvas)]">
+                        <div className="h-11 border-b border-[var(--line)] bg-[var(--rail)] px-4 flex items-center justify-between shrink-0">
+                            <span className="text-[11px] font-semibold text-[var(--ink-2)] uppercase tracking-wider font-mono">
+                                Informasi Surat
+                            </span>
+                        </div>
+                        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar divide-y divide-[var(--line)]">
+                            <div className="p-5">
+                                <h3 className="font-semibold text-[11px] text-[var(--ink-3)] uppercase tracking-wider font-mono mb-3">Informasi Utama</h3>
+                                <div className="space-y-3">
+                                    <div>
+                                        <div className="text-[11px] text-[var(--ink-3)] font-mono uppercase mb-0.5">Nomor Surat</div>
+                                        <div className="font-semibold text-[13px] break-words text-[var(--ink)]">{letter.letter_number || '-'}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[11px] text-[var(--ink-3)] font-mono uppercase mb-0.5">Perihal</div>
+                                        <div className="font-medium text-[13px] break-words text-[var(--ink)]">{letter.subject}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[11px] text-[var(--ink-3)] font-mono uppercase mb-0.5">Tanggal Surat</div>
+                                        <div className="font-medium text-xs text-[var(--ink)]">{new Date(letter.letter_date).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[11px] text-[var(--ink-3)] font-mono uppercase mb-1">Status</div>
+                                        <div>{getStatusBadge(letter.status)}</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-[11px] text-[var(--ink-3)] font-mono uppercase mb-0.5">Template Dokumen</div>
+                                        <div className="font-medium text-xs break-words text-[var(--ink)]">{letter.template_name || '-'}</div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800 p-4">
-                            <h3 className="font-semibold text-xs text-neutral-600 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800 pb-2 mb-3">Data Variabel</h3>
-                            <div className="space-y-2">
-                                {Object.keys(previewVariableValues).length > 0 ? (
-                                    Object.keys(previewVariableValues).map(key => (
-                                        <div key={key} className="grid grid-cols-3 gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-1.5 min-w-0">
-                                            <div className="text-xs text-neutral-500 font-mono col-span-1 break-words min-w-0">{key}</div>
-                                            <div className="font-medium text-xs col-span-2 break-words min-w-0 whitespace-pre-wrap text-neutral-900 dark:text-neutral-100">{previewVariableValues[key] || '-'}</div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="text-xs text-neutral-400 italic">Tidak ada variabel khusus.</div>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="bg-neutral-50/50 dark:bg-neutral-900/30 border border-neutral-200 dark:border-neutral-800 p-4">
-                            <h3 className="font-semibold text-xs text-neutral-600 dark:text-neutral-400 uppercase tracking-wider border-b border-neutral-200 dark:border-neutral-800 pb-2 mb-3">Penandatangan</h3>
-                            <div className="space-y-2">
-                                {letter.signatories && letter.signatories.length > 0 ? (
-                                    letter.signatories.map((sig: any, index: number) => {
-                                        const sigUser = users.find(u => u.id?.toString() === sig.user_id?.toString());
-                                        const userName = sigUser?.name || `${sigUser?.first_name || ''} ${sigUser?.last_name || ''}`.trim() || `User ID: ${sig.user_id}`;
-                                        return (
-                                            <div key={index} className="flex items-center justify-between p-2.5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
-                                                <div>
-                                                    <div className="font-semibold text-xs text-neutral-900 dark:text-white">{userName}</div>
-                                                    <div className="text-[10px] text-neutral-500 font-mono">Slot: {sig.slot_id}</div>
-                                                </div>
-                                                <div>
-                                                    {sig.status === 'approved' || sig.status === 'signed' ? (
-                                                        <Badge variant="outline" className="rounded-none border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 font-mono text-[10px] uppercase font-semibold">Sudah TTD</Badge>
-                                                    ) : (
-                                                        <Badge variant="outline" className="rounded-none border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono text-[10px] uppercase font-semibold">Menunggu</Badge>
-                                                    )}
-                                                </div>
+                            <div className="p-5">
+                                <h3 className="font-semibold text-[11px] text-[var(--ink-3)] uppercase tracking-wider font-mono mb-3">Data Variabel</h3>
+                                <div className="space-y-2">
+                                    {Object.keys(previewVariableValues).length > 0 ? (
+                                        Object.keys(previewVariableValues).map(key => (
+                                            <div key={key} className="grid grid-cols-3 gap-2 border-b border-[var(--line)]/60 last:border-b-0 pb-1.5 last:pb-0 min-w-0">
+                                                <div className="text-xs text-[var(--ink-3)] font-mono col-span-1 break-words min-w-0">{key}</div>
+                                                <div className="font-medium text-xs col-span-2 break-words min-w-0 whitespace-pre-wrap text-[var(--ink)]">{previewVariableValues[key] || '-'}</div>
                                             </div>
-                                        );
-                                    })
-                                ) : (
-                                    <div className="text-xs text-neutral-400 italic">Tidak ada penandatangan.</div>
-                                )}
+                                        ))
+                                    ) : (
+                                        <div className="text-xs text-[var(--ink-3)] italic">Tidak ada variabel khusus.</div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="p-5">
+                                <h3 className="font-semibold text-[11px] text-[var(--ink-3)] uppercase tracking-wider font-mono mb-3">Penandatangan</h3>
+                                <div className="space-y-2">
+                                    {letter.signatories && letter.signatories.length > 0 ? (
+                                        letter.signatories.map((sig: any, index: number) => {
+                                            const sigUser = users.find(u => u.id?.toString() === sig.user_id?.toString());
+                                            const userName = sigUser?.name || `${sigUser?.first_name || ''} ${sigUser?.last_name || ''}`.trim() || `User ID: ${sig.user_id}`;
+                                            return (
+                                                <div key={index} className="flex items-center justify-between p-2.5 rounded-[5px] border border-[var(--line)] bg-[var(--subtle)]">
+                                                    <div>
+                                                        <div className="font-semibold text-xs text-[var(--ink)]">{userName}</div>
+                                                        <div className="text-[10.5px] text-[var(--ink-3)] font-mono">Slot: {sig.slot_id}</div>
+                                                    </div>
+                                                    <div>
+                                                        {sig.status === 'approved' || sig.status === 'signed' ? (
+                                                            <Badge variant="outline" className="rounded-[4px] border-[var(--wa)]/30 bg-[var(--wa-tint)] text-[var(--wa)] font-mono text-[10px] uppercase font-semibold">Sudah TTD</Badge>
+                                                        ) : (
+                                                            <Badge variant="outline" className="rounded-[4px] border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)] font-mono text-[10px] uppercase font-semibold">Menunggu</Badge>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    ) : (
+                                        <div className="text-xs text-[var(--ink-3)] italic">Tidak ada penandatangan.</div>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
 
                     {/* Right Column: Preview */}
-                    <div className="lg:col-span-7 flex flex-col bg-neutral-100/80 dark:bg-neutral-900/50">
-                        <div className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 py-2 flex items-center justify-between shrink-0">
-                            <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider font-mono">
+                    <div className="lg:col-span-7 h-full min-h-0 overflow-hidden flex flex-col bg-[var(--subtle)]">
+                        <div className="h-11 border-b border-[var(--line)] bg-[var(--rail)] px-4 flex items-center justify-between shrink-0">
+                            <span className="text-[11px] font-semibold text-[var(--ink-2)] uppercase tracking-wider font-mono">
                                 Pratinjau Dokumen
                             </span>
-                            <div className="flex items-center gap-1.5 text-neutral-500">
+                            <div className="flex items-center gap-1.5 text-[var(--ink-3)]">
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setPreviewScale(Math.max(0.2, previewScale - 0.1))}
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                                     title="Perkecil"
                                 >
                                     <ZoomOut className="h-3.5 w-3.5" />
                                 </Button>
-                                <span className="text-xs font-mono font-medium px-2 py-0.5 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-none min-w-[50px] text-center text-neutral-700 dark:text-neutral-300">
+                                <span className="text-xs font-mono font-medium px-2 py-0.5 bg-[var(--canvas)] border border-[var(--line)] rounded-[4px] min-w-[50px] text-center text-[var(--ink-2)]">
                                     {Math.round(previewScale * 100)}%
                                 </span>
                                 <Button
@@ -432,14 +439,14 @@ export default function OutgoingLetterShow() {
                                     variant="ghost"
                                     size="sm"
                                     onClick={() => setPreviewScale(Math.min(2.0, previewScale + 0.1))}
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--hover)]"
                                     title="Perbesar"
                                 >
                                     <ZoomIn className="h-3.5 w-3.5" />
                                 </Button>
                             </div>
                         </div>
-                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex justify-center custom-scrollbar">
+                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex items-start justify-center custom-scrollbar">
                             {template ? (
                                 <TemplatePreview
                                     pageSettings={template.parsedPage}
@@ -474,22 +481,22 @@ export default function OutgoingLetterShow() {
 
             {/* Sign Dialog */}
             <Dialog open={signDialogOpen} onOpenChange={setSignDialogOpen}>
-                <DialogContent className="rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none sm:max-w-md">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold uppercase tracking-tight">Konfirmasi Tanda Tangan</DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500 font-mono">
+                        <DialogTitle>Konfirmasi Tanda Tangan</DialogTitle>
+                        <DialogDescription>
                             Anda akan menandatangani surat ini. Pastikan Anda telah membaca dan menyetujui isi surat.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="py-3">
-                        <div className="rounded-none bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-3.5">
-                            <p className="text-xs font-semibold text-neutral-900 dark:text-white">{letter.subject}</p>
-                            <p className="text-[11px] text-neutral-500 font-mono mt-0.5">No: {letter.letter_number || '-'}</p>
+                    <div className="p-5">
+                        <div className="rounded-[6px] bg-[var(--subtle)] border border-[var(--line)] p-3.5">
+                            <p className="text-xs font-semibold text-[var(--ink)]">{letter.subject}</p>
+                            <p className="text-[11px] text-[var(--ink-3)] font-mono mt-0.5">No: {letter.letter_number || '-'}</p>
                         </div>
                     </div>
                     <DialogFooter className="gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setSignDialogOpen(false)} className="rounded-none text-xs border border-neutral-200 dark:border-neutral-800 shadow-none">Batal</Button>
-                        <Button size="sm" onClick={handleSign} disabled={processing} className="rounded-none text-xs bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-none font-semibold">
+                        <Button variant="outline" size="sm" onClick={() => setSignDialogOpen(false)} className="rounded-[5px] text-xs shadow-none">Batal</Button>
+                        <Button size="sm" onClick={handleSign} disabled={processing} className="rounded-[5px] text-xs bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] shadow-none font-semibold">
                             {processing ? 'Memproses...' : (
                                 <>
                                     <PenTool className="h-3.5 w-3.5 mr-1.5" />
@@ -503,29 +510,29 @@ export default function OutgoingLetterShow() {
 
             {/* Reject Dialog */}
             <Dialog open={rejectDialogOpen} onOpenChange={setRejectDialogOpen}>
-                <DialogContent className="rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none sm:max-w-md">
+                <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold uppercase tracking-tight">Tolak Surat</DialogTitle>
-                        <DialogDescription className="text-xs text-neutral-500 font-mono">
+                        <DialogTitle>Tolak Surat</DialogTitle>
+                        <DialogDescription>
                             Tuliskan alasan penolakan atau revisi yang diperlukan.
                         </DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-3 py-3">
+                    <div className="space-y-3 p-5">
                         <div className="space-y-1.5">
-                            <Label htmlFor="reject-reason" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">Alasan Penolakan / Revisi</Label>
+                            <Label htmlFor="reject-reason" className="text-xs font-semibold text-[var(--ink-2)] uppercase tracking-wider">Alasan Penolakan / Revisi</Label>
                             <Textarea
                                 id="reject-reason"
                                 value={rejectReason}
                                 onChange={(e) => setRejectReason(e.target.value)}
                                 placeholder="Jelaskan alasan penolakan..."
                                 rows={4}
-                                className="rounded-none border border-neutral-200 dark:border-neutral-800 text-sm shadow-none"
+                                className="rounded-[5px] text-sm shadow-none"
                             />
                         </div>
                     </div>
                     <DialogFooter className="gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setRejectDialogOpen(false)} className="rounded-none text-xs border border-neutral-200 dark:border-neutral-800 shadow-none">Batal</Button>
-                        <Button variant="destructive" size="sm" onClick={handleReject} disabled={processing || !rejectReason.trim()} className="rounded-none text-xs shadow-none font-semibold">
+                        <Button variant="outline" size="sm" onClick={() => setRejectDialogOpen(false)} className="rounded-[5px] text-xs shadow-none">Batal</Button>
+                        <Button variant="destructive" size="sm" onClick={handleReject} disabled={processing || !rejectReason.trim()} className="rounded-[5px] text-xs shadow-none font-semibold">
                             {processing ? 'Memproses...' : 'Tolak Surat'}
                         </Button>
                     </DialogFooter>

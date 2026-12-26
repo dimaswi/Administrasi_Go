@@ -244,28 +244,28 @@ export default function OutgoingLetterEdit() {
 
     return (
         <AdminLayout>
-            <div className="w-full border border-neutral-200 dark:border-neutral-800 rounded-none bg-white dark:bg-neutral-950 shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-120px)]">
+            <div className="w-full border border-[var(--line)] rounded-[6px] bg-[var(--canvas)] shadow-none overflow-hidden flex flex-col lg:h-[calc(100vh-110px)]">
                 {/* Unified Header */}
-                <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 flex items-center justify-between shrink-0">
+                <div className="px-4 py-3 border-b border-[var(--line)] bg-[var(--canvas)] flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                         <Button 
                             variant="outline" 
                             size="sm" 
-                            className="h-8 w-8 p-0 rounded-none border border-neutral-200 dark:border-neutral-800 shadow-none text-neutral-700 dark:text-neutral-300 shrink-0" 
+                            className="h-8 w-8 p-0 rounded-[5px] shrink-0" 
                             type="button" 
                             onClick={() => navigate('/admin/outgoing-letters')}
                         >
                             <ArrowLeft className="h-4 w-4" />
                         </Button>
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="size-8 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 flex items-center justify-center font-bold text-sm shrink-0">
+                            <div className="size-8 rounded-[6px] bg-[var(--wa-tint)] text-[var(--wa)] border border-[var(--wa)]/15 flex items-center justify-center shrink-0">
                                 <Mail className="size-4" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-sm font-bold uppercase tracking-tight text-neutral-900 dark:text-white truncate">
+                                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
                                     Edit Surat Keluar
                                 </h1>
-                                <p className="text-[11px] text-neutral-500 font-mono truncate">
+                                <p className="text-[11.5px] text-[var(--ink-3)] truncate">
                                     Perbarui informasi dan isi surat keluar Anda
                                 </p>
                             </div>
@@ -276,13 +276,13 @@ export default function OutgoingLetterEdit() {
                 {/* Unified 2-Column Body */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0 items-stretch overflow-hidden">
                     {/* Left Column: Form Content */}
-                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-neutral-800 flex flex-col h-full min-h-0 bg-white dark:bg-neutral-950 overflow-hidden">
+                    <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[var(--line)] flex flex-col h-full min-h-0 bg-[var(--canvas)] overflow-hidden">
                         <form id="letter-form" onSubmit={handleSubmit} className="flex flex-col h-full min-h-0">
                             <Tabs defaultValue="informasi" className="w-full flex flex-col h-full min-h-0">
-                                <div className="border-b border-neutral-200 dark:border-neutral-800 overflow-hidden shrink-0 bg-neutral-50/60 dark:bg-neutral-900/40 px-2">
-                                    <TabsList className="w-full flex justify-start rounded-none bg-transparent h-10 p-0 border-none overflow-x-auto overflow-y-hidden no-scrollbar">
-                                        <TabsTrigger value="informasi" className="h-10 rounded-none px-4 bg-transparent after:hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white text-neutral-500 data-[state=active]:text-neutral-900 dark:data-[state=active]:text-white font-semibold text-xs uppercase tracking-wider">Info Dasar</TabsTrigger>
-                                        <TabsTrigger value="variabel" disabled={!(selectedTemplate?.parsedVars?.length > 0)} className="h-10 rounded-none px-4 bg-transparent after:hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white text-neutral-500 data-[state=active]:text-neutral-900 dark:data-[state=active]:text-white font-semibold text-xs uppercase tracking-wider">Variabel</TabsTrigger>
+                                <div className="h-11 border-b border-[var(--line)] overflow-hidden shrink-0 bg-[var(--rail)] px-3 flex items-center">
+                                    <TabsList className="w-full flex justify-start bg-transparent h-8 p-0 gap-1 border-none overflow-x-auto overflow-y-hidden no-scrollbar">
+                                        <TabsTrigger value="informasi" className="h-8 rounded-[5px] px-3 border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[var(--ink-2)] font-medium text-[12px]">Info Dasar</TabsTrigger>
+                                        <TabsTrigger value="variabel" disabled={!(selectedTemplate?.parsedVars?.length > 0)} className="h-8 rounded-[5px] px-3 border border-transparent data-[state=active]:border-[var(--line)] data-[state=active]:bg-[var(--canvas)] data-[state=active]:text-[var(--ink)] data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(24,23,21,0.04)] text-[var(--ink-2)] font-medium text-[12px]">Variabel</TabsTrigger>
                                         <TabsTrigger value="penandatangan" disabled={!(selectedTemplate && signatories.length > 0)} className="h-10 rounded-none px-4 bg-transparent after:hidden data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 border-transparent data-[state=active]:border-neutral-900 dark:data-[state=active]:border-white text-neutral-500 data-[state=active]:text-neutral-900 dark:data-[state=active]:text-white font-semibold text-xs uppercase tracking-wider">Signer</TabsTrigger>
                                     </TabsList>
                                 </div>
@@ -438,40 +438,41 @@ export default function OutgoingLetterEdit() {
                         </div>
 
                     {/* Live Preview Pane */}
-                    <div className="lg:col-span-7 flex flex-col bg-neutral-100/80 dark:bg-neutral-900/50">
-                        <div className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 px-4 py-2 flex items-center justify-between shrink-0">
-                            <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider font-mono">
+                    <div className="lg:col-span-7 flex flex-col h-full min-h-0 overflow-hidden bg-[var(--subtle)]">
+                        <div className="h-11 border-b border-[var(--line)] bg-[var(--rail)] px-4 flex items-center justify-between shrink-0">
+                            <span className="text-[11px] font-semibold text-[var(--ink-2)] uppercase tracking-[0.04em] font-mono">
                                 Pratinjau Surat
                             </span>
-                            <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400">
+                            <div className="flex items-center gap-1 text-[var(--ink-2)]">
                                 <Button 
                                     type="button" 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px]"
                                     onClick={() => setPreviewScale(Math.max(0.2, previewScale - 0.1))}
                                     title="Perkecil"
                                 >
                                     <ZoomOut className="h-3.5 w-3.5" />
                                 </Button>
-                                <span className="text-xs font-mono w-10 text-center">
+                                <span className="text-[11.5px] font-mono w-10 text-center tabular-nums">
                                     {Math.round(previewScale * 100)}%
                                 </span>
                                 <Button 
                                     type="button" 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                                    className="h-7 w-7 p-0 rounded-[5px]"
                                     onClick={() => setPreviewScale(Math.min(2.0, previewScale + 0.1))}
                                     title="Perbesar"
                                 >
                                     <ZoomIn className="h-3.5 w-3.5" />
                                 </Button>
+                                <div className="h-4 w-px bg-[var(--line)] mx-1" />
                                 <Button 
                                     type="button" 
                                     variant="ghost" 
                                     size="sm" 
-                                    className="h-7 w-7 p-0 rounded-none text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ml-1 border-l border-neutral-200 dark:border-neutral-800 pl-2"
+                                    className="h-7 w-7 p-0 rounded-[5px]"
                                     onClick={() => setPreviewScale(0.67)}
                                     title="Reset Zoom"
                                 >
@@ -479,7 +480,7 @@ export default function OutgoingLetterEdit() {
                                 </Button>
                             </div>
                         </div>
-                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex justify-center custom-scrollbar">
+                        <div className="flex-1 min-h-0 overflow-auto p-6 md:p-8 flex items-start justify-center custom-scrollbar">
                             {selectedTemplate ? (
                                 <TemplatePreview
                                     pageSettings={selectedTemplate.parsedPage}
@@ -508,12 +509,12 @@ export default function OutgoingLetterEdit() {
                 </div>
 
                 {/* Unified Card Footer */}
-                <div className="px-4 py-3 bg-neutral-50/70 dark:bg-neutral-900/40 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-end gap-2.5 shrink-0">
+                <div className="px-4 py-3 bg-[var(--subtle)] border-t border-[var(--line)] flex items-center justify-end gap-2 shrink-0">
                     <Button 
                         type="button" 
                         variant="outline" 
                         size="sm" 
-                        className="h-8 px-4 rounded-none border border-neutral-200 dark:border-neutral-800 text-xs font-semibold shadow-none" 
+                        className="h-8 px-3.5 rounded-[5px] text-[12px]" 
                         onClick={() => navigate('/admin/outgoing-letters')} 
                         disabled={loading}
                     >
@@ -522,7 +523,7 @@ export default function OutgoingLetterEdit() {
                     <Button 
                         type="submit" 
                         size="sm" 
-                        className="h-8 px-5 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs font-semibold shadow-none gap-1.5" 
+                        className="h-8 px-4 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white border border-[var(--wa)] text-[12px] font-semibold gap-1.5" 
                         disabled={loading} 
                         form="letter-form"
                     >

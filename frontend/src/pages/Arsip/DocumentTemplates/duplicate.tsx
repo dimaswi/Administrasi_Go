@@ -177,24 +177,24 @@ export default function DocumentTemplatesDuplicate() {
     return (
         <AdminLayout>
             <div className="w-full max-w-full space-y-4">
-                <div className="rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+                <div className="rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] overflow-hidden">
                     {/* Header Bar */}
-                    <div className="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800">
+                    <div className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--line)]">
                         <div className="flex items-center gap-2.5">
                             <Link to="/arsip/document-templates">
                                 <Button
                                     variant="outline"
                                     size="icon"
-                                    className="h-8 w-8 rounded-none border-neutral-200 dark:border-neutral-800 shadow-none"
+                                    className="h-8 w-8 rounded-[5px]"
                                 >
                                     <ArrowLeft className="size-4" />
                                 </Button>
                             </Link>
                             <div>
-                                <h1 className="text-sm font-semibold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase">
+                                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                                     Duplikat &amp; Share Template
                                 </h1>
-                                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                                <p className="text-[11.5px] text-[var(--ink-3)] mt-0.5">
                                     Bagikan template ke unit organisasi lain atau buat salinan independen
                                 </p>
                             </div>

@@ -231,29 +231,29 @@ export default function IncomingLetterShow() {
         const cleanNotes = disp.notes && disp.notes.trim() !== '' && disp.notes.trim() !== '-' ? disp.notes : null;
 
         return (
-            <div key={disp.id} className={depth > 0 ? 'ml-4 pl-4 border-l-2 border-neutral-300 dark:border-neutral-700 mt-2.5' : ''}>
-                <div className="p-3.5 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 space-y-2.5">
+            <div key={disp.id} className={depth > 0 ? 'ml-4 pl-4 border-l-2 border-[var(--line-strong)] mt-2.5' : ''}>
+                <div className="p-3.5 rounded-[6px] border border-[var(--line)] bg-[var(--canvas)] space-y-2">
                     <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5 min-w-0">
                             <div className="mt-0.5 shrink-0">
                                 {disp.status === 'completed' ? (
-                                    <CheckCircle2 className="size-4 text-emerald-600" />
+                                    <CheckCircle2 className="size-4 text-[var(--wa)]" />
                                 ) : (
-                                    <Clock className="size-4 text-amber-500" />
+                                    <Clock className="size-4 text-[var(--warn-ink)]" />
                                 )}
                             </div>
                             <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     {depth > 0 && (
-                                        <Badge variant="outline" className="rounded-none text-[10px] font-mono uppercase gap-1">
+                                        <Badge variant="outline" className="gap-1">
                                             <GitBranch className="size-2.5" /> Sub-Disposisi
                                         </Badge>
                                     )}
-                                    <h4 className="font-semibold text-xs sm:text-sm text-neutral-900 dark:text-white">
+                                    <h4 className="font-semibold text-[12.5px] text-[var(--ink)]">
                                         {disp.instruction}
                                     </h4>
                                 </div>
-                                <div className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5 font-mono">
+                                <div className="text-[11.5px] text-[var(--ink-3)] mt-0.5 font-mono">
                                     {disp.from_user_name || '-'} → {disp.to_user_name || '-'}
                                 </div>
                             </div>
@@ -265,7 +265,7 @@ export default function IncomingLetterShow() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => navigate(`/admin/dispositions/${disp.id}`)}
-                                className="h-7 px-2.5 rounded-none border-neutral-200 dark:border-neutral-800 text-[11px] font-mono shrink-0 shadow-none"
+                                className="h-7 px-2.5 rounded-[5px] text-[11px] font-mono shrink-0"
                             >
                                 <ExternalLink className="size-3 mr-1" /> Detail
                             </Button>
@@ -273,10 +273,10 @@ export default function IncomingLetterShow() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <Badge variant={dStatus.variant} className="rounded-none text-[10px] uppercase">
+                        <Badge variant={dStatus.variant}>
                             {dStatus.label}
                         </Badge>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-none border font-mono uppercase font-medium ${dPriority.cls}`}>
+                        <span className={`text-[10.5px] px-1.5 py-0.5 rounded-[4px] border font-mono font-medium ${dPriority.cls}`}>
                             {dPriority.label}
                         </span>
                         {isOverdue && (
@@ -500,17 +500,17 @@ export default function IncomingLetterShow() {
             </DetailCard>
 
             <Dialog open={dispositionOpen} onOpenChange={setDispositionOpen}>
-                <DialogContent className="sm:max-w-[425px] rounded-none border-neutral-200 dark:border-neutral-800 shadow-none">
-                    <form onSubmit={handleDispositionSubmit}>
+                <DialogContent className="sm:max-w-[460px]">
+                    <form onSubmit={handleDispositionSubmit} className="flex flex-col gap-4">
                         <DialogHeader>
-                            <DialogTitle className="text-base font-bold uppercase tracking-tight">Buat Disposisi Baru</DialogTitle>
-                            <DialogDescription className="text-xs text-neutral-500 font-mono">
+                            <DialogTitle>Buat Disposisi Baru</DialogTitle>
+                            <DialogDescription>
                                 Berikan instruksi disposisi surat masuk kepada staf atau bagian lain.
                             </DialogDescription>
                         </DialogHeader>
-                        <div className="grid gap-4 py-4">
+                        <div className="grid gap-3.5">
                             <div className="grid gap-1.5">
-                                <Label htmlFor="to_user_id" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">Penerima Disposisi</Label>
+                                <Label htmlFor="to_user_id" className="text-xs font-semibold text-[var(--ink-2)]">Penerima Disposisi *</Label>
                                 <input type="hidden" name="to_user_id" value={selectedToUser} required />
                                 <SearchableSelect
                                     options={users.map(u => ({ value: String(u.id), label: u.name }))}
@@ -521,11 +521,11 @@ export default function IncomingLetterShow() {
                                 />
                             </div>
                             <div className="grid gap-1.5">
-                                <Label htmlFor="instruction" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">Instruksi Utama</Label>
-                                <Input id="instruction" name="instruction" required placeholder="Misal: Segera tindaklanjuti" className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 text-sm shadow-none" />
+                                <Label htmlFor="instruction" className="text-xs font-semibold text-[var(--ink-2)]">Instruksi Utama *</Label>
+                                <Input id="instruction" name="instruction" required placeholder="Misal: Segera tindaklanjuti" className="h-9 text-sm" />
                             </div>
                             <div className="grid gap-1.5">
-                                <Label htmlFor="priority" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">Prioritas</Label>
+                                <Label htmlFor="priority" className="text-xs font-semibold text-[var(--ink-2)]">Prioritas</Label>
                                 <input type="hidden" name="priority" value={selectedPriority} />
                                 <SearchableSelect
                                     options={[
@@ -541,15 +541,15 @@ export default function IncomingLetterShow() {
                                 />
                             </div>
                             <div className="grid gap-1.5">
-                                <Label htmlFor="notes" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">Catatan Tambahan (Opsional)</Label>
-                                <Textarea id="notes" name="notes" placeholder="Catatan untuk penerima disposisi..." className="rounded-none border-neutral-200 dark:border-neutral-800 text-sm shadow-none" rows={3} />
+                                <Label htmlFor="notes" className="text-xs font-semibold text-[var(--ink-2)]">Catatan Tambahan (Opsional)</Label>
+                                <Textarea id="notes" name="notes" placeholder="Catatan untuk penerima disposisi..." className="text-sm" rows={3} />
                             </div>
                         </div>
-                        <DialogFooter className="gap-2">
-                            <Button type="button" variant="outline" onClick={() => setDispositionOpen(false)} className="rounded-none text-xs h-8 border-neutral-200 dark:border-neutral-800 shadow-none">
+                        <DialogFooter>
+                            <Button type="button" variant="outline" onClick={() => setDispositionOpen(false)}>
                                 Batal
                             </Button>
-                            <Button type="submit" disabled={submittingDisp} className="rounded-none text-xs h-8 bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-none font-semibold">
+                            <Button type="submit" disabled={submittingDisp} className="bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white font-semibold">
                                 {submittingDisp ? 'Menyimpan...' : 'Kirim Disposisi'}
                             </Button>
                         </DialogFooter>

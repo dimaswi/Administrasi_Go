@@ -475,18 +475,18 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-none p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-1 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:font-semibold [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
+  "peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-[6px] px-2.5 py-1.5 text-left text-[13px] font-medium text-[var(--ink-2)] ring-sidebar-ring outline-hidden transition-[width,height,padding,background-color,color] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! hover:bg-[var(--hover)] hover:text-[var(--ink)] focus-visible:ring-1 active:bg-[var(--active)] active:text-[var(--ink)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-[var(--hover)] data-open:hover:text-[var(--ink)] data-active:bg-[var(--active)] data-active:text-[var(--ink)] data-active:font-semibold [&_svg]:size-[15px] [&_svg]:shrink-0 [&_svg]:opacity-75 data-active:[&_svg]:opacity-100 data-active:[&_svg]:text-[var(--wa)] [&>span:last-child]:truncate",
   {
     variants: {
       variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        default: "hover:bg-[var(--hover)] hover:text-[var(--ink)]",
         outline:
-          "bg-background shadow-[0_0_0_1px_var(--sidebar-border)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
+          "bg-[var(--canvas)] shadow-[0_0_0_1px_var(--line)] hover:bg-[var(--hover)] hover:text-[var(--ink)]",
       },
       size: {
-        default: "h-8 text-sm",
+        default: "h-8 text-[13px]",
         sm: "h-7 text-xs",
-        lg: "h-12 text-sm group-data-[collapsible=icon]:p-0!",
+        lg: "h-12 text-[13px] group-data-[collapsible=icon]:p-0!",
       },
     },
     defaultVariants: {
@@ -681,7 +681,7 @@ function SidebarMenuSubButton({
       {
         "data-active": isActive ? "true" : undefined,
         className: cn(
-          "flex h-8 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-none px-2.5 text-sidebar-foreground ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-1 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 text-xs sm:text-sm data-active:bg-neutral-900 data-active:text-white dark:data-active:bg-white dark:data-active:text-neutral-900 data-active:font-semibold [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground",
+          "flex h-7 min-w-0 -translate-x-px items-center gap-2 overflow-hidden rounded-[6px] px-2.5 text-[var(--ink-2)] ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden hover:bg-[var(--hover)] hover:text-[var(--ink)] focus-visible:ring-1 active:bg-[var(--active)] active:text-[var(--ink)] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 text-[12.5px] font-medium data-active:bg-[var(--active)] data-active:text-[var(--ink)] data-active:font-semibold data-active:shadow-[inset_2.5px_0_0_var(--wa)] [&>span:last-child]:truncate [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:text-[var(--wa)]",
           className
         ),
       } as any,

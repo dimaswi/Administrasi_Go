@@ -283,99 +283,96 @@ export default function EmployeeIndex() {
         {
             key: 'employee_id',
             label: 'NIP',
-            className: 'w-[200px]',
+            className: 'w-[160px] whitespace-nowrap',
             render: (emp: Employee) => (
-                <span className="font-mono text-sm">{emp.employee_id}</span>
+                <span className="font-mono text-[12px] text-[var(--ink-2)]">{emp.employee_id}</span>
             ),
         },
         {
             key: 'name',
             label: 'Nama Pegawai',
-            className: 'w-[200px]',
+            className: 'whitespace-nowrap',
             render: (emp: Employee) => (
-                <div className="flex items-center">
-                    <div className="h-8 w-8 rounded-full bg-violet-100 flex items-center justify-center text-violet-600 font-bold text-xs">
-                        {emp.first_name.charAt(0)}{emp.last_name ? emp.last_name.charAt(0) : ''}
-                    </div>
-                    <div className="ml-3">
-                        <div className="font-medium text-sm">{emp.first_name} {emp.last_name || ''}</div>
-                    </div>
-                </div>
+                <span className="font-semibold text-[12px] text-[var(--ink)]">
+                    {emp.first_name} {emp.last_name || ''}
+                </span>
             ),
         },
         {
             key: 'user_account',
-            label: 'Akun Terhubung',
-            className: 'w-[220px]',
+            label: 'Akun',
+            className: 'whitespace-nowrap',
             render: (emp: Employee) => {
                 const linkedUser = users.find(u => u.id === emp.user_id);
-                const role = roles.find(r => r.id === linkedUser?.role_id);
 
                 return emp.user_id ? (
-                    <div 
-                        className={`flex flex-col gap-0.5 items-start ${isAdmin ? 'cursor-pointer group' : ''}`}
+                    <span
+                        className={`inline-flex items-center gap-1.5 ${isAdmin ? 'cursor-pointer hover:underline' : ''}`}
                         onClick={() => isAdmin && handleManageAccountClick(emp)}
                         title={isAdmin ? "Klik untuk kelola akun terhubung" : undefined}
                     >
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] font-medium py-0.5 px-2 flex items-center gap-1 group-hover:bg-emerald-100 transition-colors">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                                Terhubung
-                            </Badge>
-                            {role?.name && (
-                                <span className="text-[10px] text-muted-foreground font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                                    {role.name}
-                                </span>
-                            )}
-                        </div>
-                        <span className="text-xs font-mono text-slate-700 truncate max-w-[200px]">
-                            {linkedUser?.name || linkedUser?.nip || `User #${emp.user_id}`}
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-[var(--wa-tint)] text-[var(--wa)] font-mono text-[10.5px] font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--wa)]" />
+                            Terhubung
                         </span>
-                    </div>
+                        <span className="text-[12px] font-mono text-[var(--ink-2)] truncate max-w-[160px]">
+                            {linkedUser?.nip || linkedUser?.name || `#${emp.user_id}`}
+                        </span>
+                    </span>
                 ) : (
-                    <div 
-                        className={isAdmin ? 'cursor-pointer inline-block' : 'inline-block'}
+                    <span
+                        className={`inline-flex items-center px-1.5 py-0.5 rounded-[4px] bg-[var(--warn-tint)] text-[var(--warn-ink)] font-mono text-[10.5px] font-medium ${isAdmin ? 'cursor-pointer' : ''}`}
                         onClick={() => isAdmin && handleManageAccountClick(emp)}
                         title={isAdmin ? "Klik untuk menautkan akun user" : undefined}
                     >
-                        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-medium py-0.5 px-2 hover:bg-amber-100 transition-colors">
-                            Belum Terhubung
-                        </Badge>
-                    </div>
+                        Belum Terhubung
+                    </span>
+                );
+            },
+        },
+        {
+            key: 'role',
+            label: 'Role',
+            className: 'w-[130px] whitespace-nowrap',
+            render: (emp: Employee) => {
+                const linkedUser = users.find(u => u.id === emp.user_id);
+                const role = roles.find(r => r.id === linkedUser?.role_id);
+                return role?.name ? (
+                    <span className="px-1.5 py-0.5 rounded-[4px] border border-[var(--line)] bg-[var(--rail)] font-mono text-[10.5px] text-[var(--ink-2)]">
+                        {role.name}
+                    </span>
+                ) : (
+                    <span className="text-[var(--ink-3)]">-</span>
                 );
             },
         },
         {
             key: 'status',
             label: 'Status',
-            className: 'w-[200px]',
+            className: 'w-[100px] whitespace-nowrap',
             render: (emp: Employee) => (
                 emp.status === 'active' ? (
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                        Aktif
-                    </Badge>
+                    <Badge variant="default">Aktif</Badge>
                 ) : (
-                    <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">
-                        {emp.status}
-                    </Badge>
+                    <Badge variant="secondary">{emp.status}</Badge>
                 )
             ),
         },
         {
             key: 'actions',
-            label: '',
-            className: 'w-[150px] text-right',
+            label: 'Aksi',
+            className: 'w-[140px] text-right whitespace-nowrap',
             render: (emp: Employee) => (
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex items-center justify-end gap-1">
                     {(isAdmin || hasPermission('employee.manage_account')) && (
                         <Button 
                             variant="outline" 
                             size="icon" 
-                            className="h-8 w-8 text-amber-500 border-amber-200 hover:bg-amber-50"
+                            className="h-7 w-7 text-[var(--warn-ink)] border-[var(--line-strong)] hover:bg-[var(--warn-tint)]"
                             onClick={() => handleManageAccountClick(emp)}
                             title={emp.user_id ? "Ubah Password Akun" : "Buat Akun"}
                         >
-                            <Key className="h-4 w-4" />
+                            <Key className="h-3.5 w-3.5" />
                         </Button>
                     )}
                     {hasPermission('employee.view') && (

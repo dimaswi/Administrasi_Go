@@ -77,10 +77,10 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      className="size-8 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 flex items-center justify-center transition-colors shadow-none cursor-pointer"
+      className="size-8 rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink-2)] hover:bg-[var(--subtle)] hover:text-[var(--ink)] flex items-center justify-center transition-colors shadow-none cursor-pointer"
       title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
     >
-      {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      {theme === 'dark' ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
     </button>
   );
 }
@@ -117,62 +117,77 @@ function WorkspaceSwitcherAdmin() {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton
-            size="lg"
-            className={cn(
-              "data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground",
-              "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-              "transition-colors"
-            )}
-          >
-            <div className={cn(
-              "flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden shrink-0",
-              !appLogo && "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold"
-            )}>
-              {appLogo ? (
-                <img src={appLogo} alt="Logo" className="size-full object-contain" />
-              ) : (
-                <AppLogoIcon className="size-4" />
-              )}
-            </div>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">{appName || currentWorkspace.name}</span>
-              <span className="truncate text-xs text-neutral-500 font-normal">Modul {currentWorkspace.label}</span>
-            </div>
-            <ChevronsUpDown className="ml-auto size-4 text-neutral-400" />
-          </SidebarMenuButton>} />
-          <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none"
-            align="start"
-            side={isCollapsed ? "right" : "bottom"}
-            sideOffset={4}
-          >
-            <div className="px-2 py-1.5 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
-              Modul Sistem
-            </div>
-            {workspaces.map((workspace) => (
-              <DropdownMenuItem
-                key={workspace.id}
-                render={<Link to={workspace.href} />}
-                className="cursor-pointer gap-2 p-2 rounded-none"
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                className={cn(
+                  "rounded-[6px] border border-transparent hover:bg-[var(--hover)] hover:border-[var(--line)] data-[state=open]:bg-[var(--canvas)] data-[state=open]:border-[var(--line-strong)] transition-colors",
+                  isCollapsed && "justify-center"
+                )}
               >
                 <div className={cn(
-                  "flex size-8 items-center justify-center rounded-lg border",
-                  workspace.id === currentWorkspace.id
-                    ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-neutral-900 dark:border-white"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300"
+                  "flex aspect-square size-8 items-center justify-center rounded-[6px] overflow-hidden shrink-0 border border-[var(--line)] bg-[var(--canvas)]",
+                  !appLogo && "bg-[var(--wa)] text-white border-[var(--wa)] font-bold"
                 )}>
-                  <workspace.icon className="size-4" />
+                  {appLogo ? (
+                    <img src={appLogo} alt="Logo" className="size-full object-contain p-0.5" />
+                  ) : (
+                    <AppLogoIcon className="size-4" />
+                  )}
                 </div>
-                <div className="flex-1">
-                  <div className="font-medium text-neutral-900 dark:text-neutral-100">{workspace.name}</div>
-                  <div className="text-xs text-neutral-500">Modul {workspace.label}</div>
+                <div className="grid flex-1 text-left leading-tight min-w-0">
+                  <span className="truncate text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                    {appName || currentWorkspace.name}
+                  </span>
+                  <span className="truncate text-[11px] text-[var(--ink-3)] font-medium">
+                    Modul {currentWorkspace.label}
+                  </span>
                 </div>
-                {workspace.id === currentWorkspace.id && (
-                  <Check className="size-4 text-neutral-900 dark:text-neutral-100" />
-                )}
-              </DropdownMenuItem>
-            ))}
+                <ChevronsUpDown className="ml-auto size-3.5 text-[var(--ink-3)] shrink-0" />
+              </SidebarMenuButton>
+            }
+          />
+          <DropdownMenuContent
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-60 rounded-[7px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_12px_28px_rgba(24,23,21,0.14)] p-1.5"
+            align="start"
+            side={isCollapsed ? "right" : "bottom"}
+            sideOffset={6}
+          >
+            <div className="px-2.5 py-1.5 text-[10.5px] font-semibold font-mono text-[var(--ink-3)] uppercase tracking-wider">
+              Modul Sistem
+            </div>
+            {workspaces.map((workspace) => {
+              const isActive = workspace.id === currentWorkspace.id;
+              return (
+                <DropdownMenuItem
+                  key={workspace.id}
+                  render={<Link to={workspace.href} />}
+                  className={cn(
+                    "cursor-pointer gap-2.5 p-2 rounded-[5px] transition-colors",
+                    isActive
+                      ? "bg-[var(--wa-tint)] text-[var(--wa)] focus:bg-[var(--wa-tint)]"
+                      : "hover:bg-[var(--hover)] focus:bg-[var(--hover)]"
+                  )}
+                >
+                  <div className={cn(
+                    "flex size-8 items-center justify-center rounded-[5px] border shrink-0",
+                    isActive
+                      ? "bg-[var(--wa)] text-white border-[var(--wa)]"
+                      : "bg-[var(--subtle)] border-[var(--line)] text-[var(--ink-2)]"
+                  )}>
+                    <workspace.icon className="size-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">{workspace.name}</div>
+                    <div className="text-[11px] text-[var(--ink-3)] truncate">Modul {workspace.label}</div>
+                  </div>
+                  {isActive && (
+                    <Check className="size-4 text-[var(--wa)] shrink-0" />
+                  )}
+                </DropdownMenuItem>
+              );
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
@@ -509,18 +524,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-sm px-4 md:px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+      <SidebarInset className="min-w-0 bg-[var(--subtle)]">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--canvas)] px-4 md:px-5 transition-[width,height] ease-linear">
           <div className="flex items-center gap-2.5">
-            <SidebarTrigger className="-ml-1 rounded-none hover:bg-neutral-100 dark:hover:bg-neutral-800" />
-            <div className="h-4 w-px bg-neutral-200 dark:bg-neutral-800" />
+            <SidebarTrigger className="-ml-1 rounded-[5px] text-[var(--ink-2)] hover:bg-[var(--hover)] hover:text-[var(--ink)]" />
+            <div className="h-4 w-px bg-[var(--line)]" />
             <AdminBreadcrumbs />
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
           </div>
         </header>
-        <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50/50 dark:bg-zinc-950/50 min-w-0">
+        <div className="flex-1 overflow-y-auto p-4 md:p-5 bg-[var(--subtle)] min-w-0">
           <main className="mx-auto max-w-full w-full flex flex-col gap-4 min-w-0">
             {children}
           </main>

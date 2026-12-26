@@ -103,13 +103,27 @@ export default function PerformanceReviewIndex() {
     const columns = [
         { 
             key: 'employee_name', 
-            label: 'Karyawan',
+            label: 'Nama Pegawai',
+            className: 'whitespace-nowrap',
             render: (item: PerformanceReview) => (
-                <div>
-                    <div className="font-semibold text-foreground">{item.employee_name}</div>
-                    <div className="text-xs text-muted-foreground">{item.employee_nik} • {item.organization_unit || '-'}</div>
-                </div>
+                <span className="font-semibold text-[var(--ink)]">{item.employee_name}</span>
             )
+        },
+        {
+            key: 'employee_nik',
+            label: 'NIP',
+            className: 'whitespace-nowrap',
+            render: (item: PerformanceReview) => (
+                <span className="font-mono text-[var(--ink-2)]">{item.employee_nik || '-'}</span>
+            ),
+        },
+        {
+            key: 'organization_unit',
+            label: 'Unit Kerja',
+            className: 'whitespace-nowrap',
+            render: (item: PerformanceReview) => (
+                <span className="text-[var(--ink-2)]">{item.organization_unit || '-'}</span>
+            ),
         },
         {
             key: 'period_name',
