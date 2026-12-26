@@ -3,8 +3,10 @@ package handler
 import (
 	"backend/models"
 	"backend/repository"
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -44,10 +46,44 @@ func (h *KpiHandler) GetCategoryByID(c *gin.Context) {
 	c.JSON(http.StatusOK, result)
 }
 
+func validateKpiTemplate(t *models.KpiTemplate) error {
+	t.Name = strings.TrimSpace(t.Name)
+	t.Code = strings.TrimSpace(t.Code)
+	if t.CategoryID <= 0 {
+		return fmt.Errorf("kategori KPI wajib dipilih")
+	}
+	if t.Name == "" {
+		return fmt.Errorf("nama indikator KPI wajib diisi")
+	}
+	switch strings.ToLower(strings.TrimSpace(t.MeasurementType)) {
+	case "", "numeric":
+		t.MeasurementType = "numeric"
+	case "percentage":
+		t.MeasurementType = "percentage"
+	case "rating":
+		t.MeasurementType = "rating"
+	case "yes_no", "boolean":
+		t.MeasurementType = "yes_no"
+	default:
+		return fmt.Errorf("tipe pengukuran harus salah satu dari: numeric, percentage, rating, yes_no")
+	}
+	if t.Weight <= 0 {
+		t.Weight = 1
+	}
+	return nil
+}
+
 func (h *KpiHandler) CreateCategory(c *gin.Context) {
 	var category models.KpiCategory
 	if err := c.ShouldBindJSON(&category); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	category.Name = strings.TrimSpace(category.Name)
+	category.Code = strings.TrimSpace(category.Code)
+	if category.Name == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nama kategori wajib diisi"})
 		return
 	}
 
@@ -72,6 +108,13 @@ func (h *KpiHandler) UpdateCategory(c *gin.Context) {
 	var category models.KpiCategory
 	if err := c.ShouldBindJSON(&category); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	category.Name = strings.TrimSpace(category.Name)
+	category.Code = strings.TrimSpace(category.Code)
+	if category.Name == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Nama kategori wajib diisi"})
 		return
 	}
 
@@ -133,6 +176,10 @@ func (h *KpiHandler) CreateTemplate(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	if err := validateKpiTemplate(&template); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
 
 	template.CreatedAt = time.Now()
 	template.UpdatedAt = time.Now()
@@ -154,6 +201,10 @@ func (h *KpiHandler) UpdateTemplate(c *gin.Context) {
 
 	var template models.KpiTemplate
 	if err := c.ShouldBindJSON(&template); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := validateKpiTemplate(&template); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

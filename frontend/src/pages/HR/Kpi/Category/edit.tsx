@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Target, Loader2 } from 'lucide-react';
 import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
+import { toast } from 'sonner';
 
 export default function KpiCategoryEdit() {
     const navigate = useNavigate();
@@ -61,12 +62,23 @@ export default function KpiCategoryEdit() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.name.trim()) {
+            toast.error('Nama kategori wajib diisi');
+            return;
+        }
         setLoading(true);
         try {
-            await api.put(`/kpi/categories/${id}`, formData);
+            await api.put(`/kpi/categories/${id}`, {
+                ...formData,
+                code: formData.code.trim(),
+                name: formData.name.trim(),
+                description: formData.description.trim() || null,
+            });
+            toast.success('Kategori KPI berhasil diperbarui');
             navigate('/hr/kpi/categories');
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error updating KPI category:', error);
+            toast.error(error?.response?.data?.error || 'Gagal memperbarui kategori KPI');
         } finally {
             setLoading(false);
         }

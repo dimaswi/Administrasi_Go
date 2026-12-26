@@ -8,13 +8,13 @@ import { SearchableSelect } from '@/components/ui/searchable-select';
 import { Gauge } from 'lucide-react';
 import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
+import { toast } from 'sonner';
 
 const MEASUREMENT_TYPES = [
     { value: 'numeric', label: 'Angka (Numeric)' },
     { value: 'percentage', label: 'Persentase (%)' },
-    { value: 'currency', label: 'Mata Uang (Rp)' },
     { value: 'rating', label: 'Skala Rating (1-5)' },
-    { value: 'boolean', label: 'Ya / Tidak (Boolean)' },
+    { value: 'yes_no', label: 'Ya / Tidak' },
 ];
 
 export default function KpiTemplateCreate() {
@@ -64,26 +64,37 @@ export default function KpiTemplateCreate() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!formData.category_id) {
+            toast.error('Pilih kategori KPI terlebih dahulu');
+            return;
+        }
+        if (!formData.name.trim()) {
+            toast.error('Nama indikator KPI wajib diisi');
+            return;
+        }
+
         setLoading(true);
 
         const payload = {
             category_id: Number(formData.category_id),
-            code: formData.code,
-            name: formData.name,
-            description: formData.description,
-            measurement_type: formData.measurement_type,
-            unit: formData.unit || null,
+            code: formData.code.trim(),
+            name: formData.name.trim(),
+            description: formData.description.trim() || null,
+            measurement_type: formData.measurement_type || 'numeric',
+            unit: formData.unit.trim() || null,
             target_min: formData.target_min !== '' ? Number(formData.target_min) : null,
             target_max: formData.target_max !== '' ? Number(formData.target_max) : null,
-            weight: Number(formData.weight),
+            weight: Number(formData.weight) || 1,
             is_active: formData.is_active,
         };
 
         try {
             await api.post('/kpi/templates', payload);
+            toast.success('Template KPI berhasil disimpan');
             navigate('/hr/kpi/templates');
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error creating KPI template:', error);
+            toast.error(error?.response?.data?.error || 'Gagal menyimpan template KPI');
         } finally {
             setLoading(false);
         }
