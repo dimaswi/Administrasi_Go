@@ -69,9 +69,17 @@ function SidebarProvider({
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
-  // This is the internal state of the sidebar.
-  // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen)
+  // This is the internal state of the sidebar, persisted in localStorage across route changes.
+  const [_open, _setOpen] = React.useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(SIDEBAR_COOKIE_NAME)
+      if (saved === "true") return true
+      if (saved === "false") return false
+    } catch {
+      // ignore storage errors
+    }
+    return defaultOpen
+  })
   const open = openProp ?? _open
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
@@ -82,7 +90,11 @@ function SidebarProvider({
         _setOpen(openState)
       }
 
-      // This sets the cookie to keep the sidebar state.
+      try {
+        localStorage.setItem(SIDEBAR_COOKIE_NAME, String(openState))
+      } catch {
+        // ignore storage errors
+      }
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
     },
     [setOpenProp, open]

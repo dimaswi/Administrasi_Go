@@ -129,7 +129,7 @@ function WorkspaceSwitcherHR() {
               <SidebarMenuButton
                 size="lg"
                 className={cn(
-                  "rounded-[6px] border border-transparent hover:bg-[var(--hover)] hover:border-[var(--line)] data-[state=open]:bg-[var(--canvas)] data-[state=open]:border-[var(--line-strong)] transition-colors",
+                  "rounded-[6px] border border-transparent hover:bg-[var(--hover)] hover:border-[var(--line)] data-[state=open]:bg-[var(--canvas)] data-[state=open]:border-[var(--line-strong)] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
                   isCollapsed && "justify-center"
                 )}
               >
@@ -143,7 +143,7 @@ function WorkspaceSwitcherHR() {
                     <AppLogoIcon className="size-4" />
                   )}
                 </div>
-                <div className="grid flex-1 text-left leading-tight min-w-0">
+                <div className="grid flex-1 text-left leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
                   <span className="truncate text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)]">
                     {appName || currentWorkspace.name}
                   </span>
@@ -151,7 +151,7 @@ function WorkspaceSwitcherHR() {
                     Modul {currentWorkspace.label}
                   </span>
                 </div>
-                <ChevronsUpDown className="ml-auto size-3.5 text-[var(--ink-3)] shrink-0" />
+                <ChevronsUpDown className="ml-auto size-3.5 text-[var(--ink-3)] shrink-0 group-data-[collapsible=icon]:hidden" />
               </SidebarMenuButton>
             }
           />
@@ -443,13 +443,13 @@ function NavUser() {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent rounded-none group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center">
-            <div className="h-8 w-8 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
-            <div className="grid flex-1 text-left text-sm leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
-              <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">{name}</span>
-              <span className="truncate text-xs text-neutral-500 font-normal">{nipOrEmail}</span>
+          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" className="group rounded-[6px] border border-transparent hover:bg-[var(--hover)] hover:border-[var(--line)] data-[state=open]:bg-[var(--canvas)] data-[state=open]:border-[var(--line-strong)] transition-colors group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center">
+            <div className="size-8 rounded-[6px] bg-[var(--wa)] text-white flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
+            <div className="grid flex-1 text-left leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
+              <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]">{name}</span>
+              <span className="truncate text-[11px] text-[var(--ink-3)] font-mono">{nipOrEmail}</span>
             </div>
-            <ChevronsUpDown className="ml-auto size-4 text-neutral-400 shrink-0 group-data-[collapsible=icon]:hidden" />
+            <ChevronsUpDown className="ml-auto size-3.5 text-[var(--ink-3)] shrink-0 group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>} />
           <DropdownMenuContent
             className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-[7px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_12px_28px_rgba(24,23,21,0.14)] p-1.5"

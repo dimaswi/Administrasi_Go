@@ -568,8 +568,9 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 				payroll.DELETE("/items/:id", middleware.RequirePermission(roleRepo, "payroll.edit"), payrollHandler.DeleteItem)
 			}
 
-			// 8. Kiosk QR Attendance (Tanpa GPS) & HR Dashboard Summary
+			// 8. Kiosk QR Attendance (Tanpa GPS) & Scoped Dashboard Summaries
 			protected.GET("/hr/dashboard-summary", kioskAttendanceHandler.GetHRDashboardSummary)
+			protected.GET("/admin/dashboard-summary", kioskAttendanceHandler.GetAdminDashboardSummary)
 			protected.GET("/attendances/kiosk-token", middleware.RequireAnyPermission(roleRepo, "attendance.kiosk_display", "attendance.view"), kioskAttendanceHandler.GetKioskToken)
 			protected.POST("/attendances/kiosk-checkin", kioskAttendanceHandler.KioskCheckInOut)
 		}

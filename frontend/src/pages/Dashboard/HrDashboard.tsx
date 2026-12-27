@@ -51,12 +51,14 @@ export default function HrDashboard() {
     expiring_credentials: 0,
   });
   const [todayAtt, setTodayAtt] = useState<TodayAtt[]>([]);
+  const [scopeLabel, setScopeLabel] = useState<string>('');
 
   const fetchSummary = async () => {
     setLoading(true);
     try {
       const res = await api.get('/hr/dashboard-summary');
       if (res.data?.stats) setStats(res.data.stats);
+      setScopeLabel(res.data?.scope_label || '');
       setTodayAtt(res.data?.today_attendances || []);
     } catch (err) {
       console.error(err);
@@ -83,9 +85,19 @@ export default function HrDashboard() {
             <div className="flex items-center gap-2.5">
               <span className="size-2 rounded-full bg-[var(--wa)] shrink-0" />
               <div>
-                <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)]">
-                  Operasional Human Resources
-                </h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                    Operasional Human Resources
+                  </h1>
+                  {scopeLabel && (
+                    <Badge
+                      variant="outline"
+                      className="h-5 px-1.5 text-[10px] font-mono uppercase bg-[var(--wa-tint)] text-[var(--wa)] border-[var(--wa)]/25"
+                    >
+                      {scopeLabel}
+                    </Badge>
+                  )}
+                </div>
                 <p className="text-[11.5px] text-[var(--ink-3)]">
                   Ringkasan langsung kehadiran pegawai, antrean persetujuan, dan legalitas STR/SIP.
                 </p>

@@ -95,49 +95,30 @@ export default function AdminDashboard() {
   const [recentIncoming, setRecentIncoming] = useState<IncomingLetterRow[]>([]);
   const [recentOutgoing, setRecentOutgoing] = useState<OutgoingLetterRow[]>([]);
   const [recentMeetings, setRecentMeetings] = useState<MeetingRow[]>([]);
+  const [scopeLabel, setScopeLabel] = useState<string>('');
   const [letterTab, setLetterTab] = useState<'incoming' | 'outgoing'>('outgoing');
   const [loading, setLoading] = useState(true);
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [inRes, outRes, meetRes, roomRes] = await Promise.allSettled([
-        api.get('/incoming-letters?perPage=6'),
-        api.get('/outgoing-letters?per_page=6'),
-        api.get('/meetings?perPage=6'),
-        api.get('/rooms?perPage=1'),
-      ]);
+      const res = await api.get('/admin/dashboard-summary');
+      const d = res.data || {};
+      const s = d.stats || {};
+      const incoming: IncomingLetterRow[] = Array.isArray(d.recent_incoming) ? d.recent_incoming : [];
+      const outgoing: OutgoingLetterRow[] = Array.isArray(d.recent_outgoing) ? d.recent_outgoing : [];
+      const meetings: MeetingRow[] = Array.isArray(d.recent_meetings) ? d.recent_meetings : [];
 
-      const extractTotal = (res: PromiseSettledResult<any>) => {
-        if (res.status !== 'fulfilled') return 0;
-        const d = res.value.data;
-        if (typeof d?.total === 'number') return d.total;
-        if (typeof d?.pagination_meta?.total === 'number') return d.pagination_meta.total;
-        if (Array.isArray(d?.data)) return d.data.length;
-        if (Array.isArray(d)) return d.length;
-        return 0;
-      };
-
-      const extractList = <T,>(res: PromiseSettledResult<any>): T[] => {
-        if (res.status !== 'fulfilled') return [];
-        const d = res.value.data;
-        if (Array.isArray(d?.data)) return d.data;
-        if (Array.isArray(d)) return d;
-        return [];
-      };
-
-      const incoming = extractList<IncomingLetterRow>(inRes).slice(0, 6);
-      const outgoing = extractList<OutgoingLetterRow>(outRes).slice(0, 6);
-
+      setScopeLabel(d.scope_label || '');
       setStats({
-        incomingLetters: extractTotal(inRes),
-        outgoingLetters: extractTotal(outRes),
-        meetings: extractTotal(meetRes),
-        rooms: extractTotal(roomRes),
+        incomingLetters: Number(s.incoming_letters) || 0,
+        outgoingLetters: Number(s.outgoing_letters) || 0,
+        meetings: Number(s.meetings) || 0,
+        rooms: Number(s.rooms) || 0,
       });
       setRecentIncoming(incoming);
       setRecentOutgoing(outgoing);
-      setRecentMeetings(extractList<MeetingRow>(meetRes).slice(0, 6));
+      setRecentMeetings(meetings);
       if (outgoing.length === 0 && incoming.length > 0) {
         setLetterTab('incoming');
       }
@@ -192,9 +173,16 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="size-2 rounded-full bg-[var(--wa)] shrink-0" />
               <div className="min-w-0">
-                <h1 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
-                  Operasional Administrasi
-                </h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-[13.5px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
+                    Operasional Administrasi
+                  </h1>
+                  {scopeLabel && (
+                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-[4px] border border-[var(--wa)]/25 bg-[var(--wa-tint)] text-[var(--wa)] font-mono text-[10px] font-semibold uppercase tracking-wide shrink-0">
+                      {scopeLabel}
+                    </span>
+                  )}
+                </div>
                 <p className="text-[11.5px] text-[var(--ink-3)] truncate">
                   Ringkasan langsung persuratan, agenda rapat, dan utilisasi ruangan
                 </p>

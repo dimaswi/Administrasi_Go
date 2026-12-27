@@ -18,16 +18,32 @@ interface InboxItem {
   priority: string;
 }
 
+interface UserNotif {
+  id: number;
+  title: string;
+  message?: string | null;
+  type: string;
+  link?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
 export function NotificationBell({ module }: { module: 'hr' | 'admin' }) {
   const navigate = useNavigate();
   const [totalPending, setTotalPending] = useState(0);
+  const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [items, setItems] = useState<InboxItem[]>([]);
+  const [notifs, setNotifs] = useState<UserNotif[]>([]);
 
   const fetchInbox = async () => {
     try {
-      const res = await api.get('/approvals/inbox');
+      const res = await api.get('/approvals/inbox', {
+        headers: { 'X-Silent-Error': '1' },
+      });
       setTotalPending(res.data?.total_pending || 0);
+      setUnreadNotifs(res.data?.unread_notifications || 0);
       setItems((res.data?.items || []).slice(0, 6));
+      setNotifs((res.data?.notifications || []).slice(0, 5));
     } catch {
       // silent
     }
@@ -35,9 +51,25 @@ export function NotificationBell({ module }: { module: 'hr' | 'admin' }) {
 
   useEffect(() => {
     fetchInbox();
-    const timer = setInterval(fetchInbox, 60000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchInbox();
+      }
+    }, 15000);
+    const onFocus = () => fetchInbox();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') fetchInbox();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
+
+  const badgeCount = totalPending + unreadNotifs;
 
   const getIcon = (cat: string) => {
     switch (cat) {
@@ -62,9 +94,9 @@ export function NotificationBell({ module }: { module: 'hr' | 'admin' }) {
             title="Notifikasi & Pusat Persetujuan"
           >
             <Bell className="size-3.5" />
-            {totalPending > 0 && (
+            {badgeCount > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[9.5px] font-mono font-bold flex items-center justify-center">
-                {totalPending > 99 ? '99+' : totalPending}
+                {badgeCount > 99 ? '99+' : badgeCount}
               </span>
             )}
           </button>
@@ -80,33 +112,67 @@ export function NotificationBell({ module }: { module: 'hr' | 'admin' }) {
             Pusat Persetujuan &amp; Notifikasi
           </span>
           <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded-[4px] bg-[var(--canvas)] border border-[var(--line)] text-[var(--ink-2)]">
-            {totalPending} tertunda
+            {badgeCount} baru
           </span>
         </div>
 
-        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--line)]">
-          {items.length === 0 ? (
+        <div className="max-h-80 overflow-y-auto divide-y divide-[var(--line)]">
+          {items.length === 0 && notifs.length === 0 ? (
             <div className="py-8 px-4 text-center text-[var(--ink-3)] space-y-1.5">
               <CheckCircle2 className="size-6 mx-auto text-[var(--wa)] opacity-70" />
               <p className="text-[12px] font-medium text-[var(--ink)]">Semua beres!</p>
-              <p className="text-[11px]">Tidak ada persetujuan atau pengingat tertunda.</p>
+              <p className="text-[11px]">Tidak ada persetujuan atau notifikasi tertunda.</p>
             </div>
           ) : (
-            items.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => navigate(item.link)}
-                className="w-full text-left px-3.5 py-2.5 hover:bg-[var(--hover)] transition-colors flex items-start gap-2.5 cursor-pointer"
-              >
-                <div className="mt-0.5">{getIcon(item.category)}</div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[12px] font-semibold text-[var(--ink)] truncate">{item.title}</div>
-                  <div className="text-[11px] text-[var(--ink-3)] truncate mt-0.5">{item.subtitle}</div>
-                </div>
-                <span className="text-[10px] font-mono text-[var(--ink-3)] shrink-0 mt-0.5">{item.date}</span>
-              </button>
-            ))
+            <>
+              {notifs.map((n) => (
+                <button
+                  key={`notif-${n.id}`}
+                  type="button"
+                  onClick={async () => {
+                    if (!n.is_read) {
+                      try {
+                        await api.post(`/notifications/${n.id}/read`);
+                      } catch {
+                        // silent
+                      }
+                      fetchInbox();
+                    }
+                    if (n.link) navigate(n.link);
+                  }}
+                  className={`w-full text-left px-3.5 py-2.5 hover:bg-[var(--hover)] transition-colors flex items-start gap-2.5 cursor-pointer ${
+                    !n.is_read ? 'bg-[var(--wa-tint)]/35' : ''
+                  }`}
+                >
+                  <span
+                    className={`size-2 rounded-full mt-1.5 shrink-0 ${
+                      !n.is_read ? 'bg-[var(--wa)]' : 'bg-[var(--line-strong)]'
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12px] font-semibold text-[var(--ink)] truncate">{n.title}</div>
+                    {n.message && (
+                      <div className="text-[11px] text-[var(--ink-3)] truncate mt-0.5">{n.message}</div>
+                    )}
+                  </div>
+                </button>
+              ))}
+              {items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate(item.link)}
+                  className="w-full text-left px-3.5 py-2.5 hover:bg-[var(--hover)] transition-colors flex items-start gap-2.5 cursor-pointer"
+                >
+                  <div className="mt-0.5">{getIcon(item.category)}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[12px] font-semibold text-[var(--ink)] truncate">{item.title}</div>
+                    <div className="text-[11px] text-[var(--ink-3)] truncate mt-0.5">{item.subtitle}</div>
+                  </div>
+                  <span className="text-[10px] font-mono text-[var(--ink-3)] shrink-0 mt-0.5">{item.date}</span>
+                </button>
+              ))}
+            </>
           )}
         </div>
 
