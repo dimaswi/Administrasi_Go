@@ -5,6 +5,7 @@ import { FormCard, FormSection } from '@/components/ui/form-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { FolderArchive } from 'lucide-react';
 import api from '@/lib/api';
 import { toast } from 'sonner';
@@ -92,14 +93,20 @@ export default function DocumentRepositoryEdit() {
             </div>
             <div className="space-y-1.5">
               <Label>Kategori <span className="text-[var(--danger)]">*</span></Label>
-              <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full h-9 px-3 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-                <option value="SOP">SOP</option>
-                <option value="SK">SK Direktur</option>
-                <option value="AKREDITASI">Akreditasi</option>
-                <option value="PEDOMAN">Pedoman / Panduan</option>
-                <option value="PERATURAN">Peraturan Internal</option>
-                <option value="LAINNYA">Lainnya</option>
-              </select>
+              <SearchableSelect
+                value={form.category}
+                onValueChange={(v) => setForm({ ...form, category: v || 'SOP' })}
+                options={[
+                  { value: 'SOP', label: 'SOP' },
+                  { value: 'SK', label: 'SK Direktur' },
+                  { value: 'AKREDITASI', label: 'Akreditasi' },
+                  { value: 'PEDOMAN', label: 'Pedoman / Panduan' },
+                  { value: 'PERATURAN', label: 'Peraturan Internal' },
+                  { value: 'LAINNYA', label: 'Lainnya' },
+                ]}
+                placeholder="Pilih kategori..."
+                className="h-9 text-sm"
+              />
             </div>
           </div>
           <div className="space-y-1.5">
@@ -109,10 +116,16 @@ export default function DocumentRepositoryEdit() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label>Unit Terkait</Label>
-              <select value={form.organization_unit_id} onChange={(e) => setForm({ ...form, organization_unit_id: e.target.value })} className="w-full h-9 px-3 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-                <option value="">Umum / Seluruh Unit</option>
-                {orgUnits.map((u) => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
-              </select>
+              <SearchableSelect
+                value={form.organization_unit_id}
+                onValueChange={(v) => setForm({ ...form, organization_unit_id: v || '' })}
+                options={[
+                  { value: '', label: 'Umum / Seluruh Unit' },
+                  ...orgUnits.map((u) => ({ value: String(u.id), label: u.name })),
+                ]}
+                placeholder="Umum / Seluruh Unit"
+                className="h-9 text-sm"
+              />
             </div>
             <div className="space-y-1.5">
               <Label>Versi Dokumen</Label>

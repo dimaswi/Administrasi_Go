@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToExcelCSV, exportToPrintPDF } from '@/lib/export';
 import { SimplePagination } from '@/components/ui/simple-pagination';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 interface OvertimeRow {
   id: number;
@@ -195,16 +196,18 @@ export default function OvertimeCorrectionIndex() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <SearchableSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)]"
-            >
-              <option value="all">Semua Status</option>
-              <option value="pending">Menunggu ACC</option>
-              <option value="approved">Disetujui</option>
-              <option value="rejected">Ditolak</option>
-            </select>
+              onValueChange={(v) => setStatusFilter(v || 'all')}
+              options={[
+                { value: 'all', label: 'Semua Status' },
+                { value: 'pending', label: 'Menunggu ACC' },
+                { value: 'approved', label: 'Disetujui' },
+                { value: 'rejected', label: 'Ditolak' },
+              ]}
+              placeholder="Semua Status"
+              className="h-8 w-40 text-[12px]"
+            />
             <Button
               variant="outline"
               size="sm"

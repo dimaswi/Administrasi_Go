@@ -220,23 +220,35 @@ export default function CredentialsIndex() {
             onKeyDown={(e) => e.key === 'Enter' && fetchData()}
             className="h-8 w-full sm:w-64 text-[12px] bg-[var(--canvas)]"
           />
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-            <option value="all">Semua Jenis</option>
-            <option value="STR">STR</option>
-            <option value="SIP">SIP</option>
-            <option value="SIK">SIK</option>
-            <option value="KONTRAK">Kontrak PKWT</option>
-            <option value="SERTIFIKAT">Sertifikat (BTCLS/ACLS)</option>
-            <option value="LAINNYA">Lainnya</option>
-          </select>
-          <select value={expiryFilter} onChange={(e) => setExpiryFilter(e.target.value)} className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-            <option value="all">Semua Masa Berlaku</option>
-            <option value="expired">Sudah Kedaluwarsa</option>
-            <option value="30">Habis ≤ 30 Hari</option>
-            <option value="60">Habis ≤ 60 Hari</option>
-            <option value="90">Habis ≤ 90 Hari</option>
-            <option value="valid">Aman (&gt; 90 Hari)</option>
-          </select>
+          <SearchableSelect
+            value={typeFilter}
+            onValueChange={(v) => setTypeFilter(v || 'all')}
+            options={[
+              { value: 'all', label: 'Semua Jenis' },
+              { value: 'STR', label: 'STR' },
+              { value: 'SIP', label: 'SIP' },
+              { value: 'SIK', label: 'SIK' },
+              { value: 'KONTRAK', label: 'Kontrak PKWT' },
+              { value: 'SERTIFIKAT', label: 'Sertifikat (BTCLS/ACLS)' },
+              { value: 'LAINNYA', label: 'Lainnya' },
+            ]}
+            placeholder="Semua Jenis"
+            className="h-8 w-44 text-[12px]"
+          />
+          <SearchableSelect
+            value={expiryFilter}
+            onValueChange={(v) => setExpiryFilter(v || 'all')}
+            options={[
+              { value: 'all', label: 'Semua Masa Berlaku' },
+              { value: 'expired', label: 'Sudah Kedaluwarsa' },
+              { value: '30', label: 'Habis ≤ 30 Hari' },
+              { value: '60', label: 'Habis ≤ 60 Hari' },
+              { value: '90', label: 'Habis ≤ 90 Hari' },
+              { value: 'valid', label: 'Aman (> 90 Hari)' },
+            ]}
+            placeholder="Semua Masa Berlaku"
+            className="h-8 w-48 text-[12px]"
+          />
           <Button size="sm" onClick={fetchData} className="h-8 px-3 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-[12px]">
             Terapkan
           </Button>
@@ -323,14 +335,19 @@ export default function CredentialsIndex() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Jenis Dokumen *</Label>
-                <select value={form.credential_type} onChange={(e) => setForm({ ...form, credential_type: e.target.value })} className="w-full h-9 px-3 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-                  <option value="STR">STR</option>
-                  <option value="SIP">SIP</option>
-                  <option value="SIK">SIK</option>
-                  <option value="KONTRAK">Kontrak PKWT</option>
-                  <option value="SERTIFIKAT">Sertifikat (BTCLS/ACLS)</option>
-                  <option value="LAINNYA">Lainnya</option>
-                </select>
+                <SearchableSelect
+                  value={form.credential_type}
+                  onValueChange={(v) => setForm({ ...form, credential_type: v || 'STR' })}
+                  options={[
+                    { value: 'STR', label: 'STR' },
+                    { value: 'SIP', label: 'SIP' },
+                    { value: 'SIK', label: 'SIK' },
+                    { value: 'KONTRAK', label: 'Kontrak PKWT' },
+                    { value: 'SERTIFIKAT', label: 'Sertifikat (BTCLS/ACLS)' },
+                    { value: 'LAINNYA', label: 'Lainnya' },
+                  ]}
+                  placeholder="Pilih Jenis Dokumen..."
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Nomor Dokumen *</Label>

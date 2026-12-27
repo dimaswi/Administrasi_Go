@@ -13,6 +13,7 @@ import { id as indonesianLocale } from 'date-fns/locale';
 import { Calendar, Clock, DoorOpen, Edit3, FileText, MapPin, User, Users, Building2, CheckCircle2, XCircle, Download, Loader2, Play, Ban, RefreshCw, ArrowLeft, Edit } from 'lucide-react';
 import { toast } from 'sonner';
 import { DetailCard } from '@/components/ui/form-card';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 export default function MeetingShow() {
     const { id } = useParams();
@@ -608,15 +609,17 @@ export default function MeetingShow() {
                     </DialogHeader>
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-[var(--ink-2)] block">Status Kehadiran</label>
-                        <select
+                        <SearchableSelect
                             value={markAttendanceDialog.status}
-                            onChange={(e) => setMarkAttendanceDialog({ ...markAttendanceDialog, status: e.target.value })}
-                            className="w-full h-9 px-3 text-[13px] border border-[var(--line-strong)] rounded-[5px] bg-[var(--canvas)] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-                        >
-                            <option value="attended">Hadir</option>
-                            <option value="excused">Izin</option>
-                            <option value="absent">Tidak Hadir</option>
-                        </select>
+                            onValueChange={(v) => setMarkAttendanceDialog({ ...markAttendanceDialog, status: v || 'attended' })}
+                            options={[
+                                { value: 'attended', label: 'Hadir' },
+                                { value: 'excused', label: 'Izin' },
+                                { value: 'absent', label: 'Tidak Hadir' },
+                            ]}
+                            placeholder="Pilih status kehadiran..."
+                            className="h-9 text-[13px]"
+                        />
                     </div>
                     <DialogFooter>
                         <Button variant="outline" size="sm" onClick={() => setMarkAttendanceDialog({ open: false, participant: null, status: 'attended', loading: false })}>

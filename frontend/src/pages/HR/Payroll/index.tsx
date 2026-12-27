@@ -32,6 +32,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToExcelCSV } from '@/lib/export';
 import { SimplePagination } from '@/components/ui/simple-pagination';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 interface PayrollPeriod {
   id: number;
@@ -476,17 +477,16 @@ export default function PayrollIndex() {
 
           <div className="flex flex-wrap items-center gap-2">
             {periods.length > 0 && (
-              <select
-                value={selectedPeriodId || ''}
-                onChange={(e) => setSelectedPeriodId(parseInt(e.target.value, 10))}
-                className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)]"
-              >
-                {periods.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.status})
-                  </option>
-                ))}
-              </select>
+              <SearchableSelect
+                value={selectedPeriodId ? String(selectedPeriodId) : ''}
+                onValueChange={(val) => val && setSelectedPeriodId(parseInt(val, 10))}
+                options={periods.map((p) => ({
+                  value: String(p.id),
+                  label: `${p.name} (${p.status})`,
+                }))}
+                placeholder="Pilih Periode..."
+                className="h-8 w-52 text-[12px]"
+              />
             )}
 
             {canEdit && (
@@ -936,14 +936,16 @@ export default function PayrollIndex() {
               </div>
               <div className="sm:col-span-4 space-y-1">
                 <Label className="text-xs font-semibold">Kategori *</Label>
-                <select
+                <SearchableSelect
                   value={newColKind}
-                  onChange={(e) => setNewColKind(e.target.value as 'earning' | 'deduction')}
-                  className="w-full h-9 px-2.5 text-xs rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]"
-                >
-                  <option value="earning">Pendapatan (+)</option>
-                  <option value="deduction">Potongan (-)</option>
-                </select>
+                  onValueChange={(v) => setNewColKind((v as 'earning' | 'deduction') || 'earning')}
+                  options={[
+                    { value: 'earning', label: 'Pendapatan (+)' },
+                    { value: 'deduction', label: 'Potongan (-)' },
+                  ]}
+                  placeholder="Pilih kategori..."
+                  className="h-9 text-xs"
+                />
               </div>
               <div className="sm:col-span-2">
                 <Button

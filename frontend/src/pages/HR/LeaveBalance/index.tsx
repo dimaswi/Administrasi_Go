@@ -14,6 +14,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { CalendarCheck2, Edit, RefreshCw } from 'lucide-react';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import api from '@/lib/api';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -225,20 +226,21 @@ export default function LeaveBalanceIndex() {
         }}
         onFilterSubmit={() => fetchBalances(year, search)}
         headerExtra={
-          <select
+          <SearchableSelect
             value={year}
-            onChange={(e) => {
-              setYear(e.target.value);
-              setPage(1);
+            onValueChange={(v) => {
+              if (v) {
+                setYear(v);
+                setPage(1);
+              }
             }}
-            className="h-8 px-2.5 text-[12px] font-mono rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)]"
-          >
-            {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
-              <option key={y} value={String(y)}>
-                Tahun {y}
-              </option>
-            ))}
-          </select>
+            options={[currentYear - 1, currentYear, currentYear + 1].map((y) => ({
+              value: String(y),
+              label: `Tahun ${y}`,
+            }))}
+            placeholder="Pilih Tahun..."
+            className="h-8 w-32 text-[12px] font-mono"
+          />
         }
         actions={
           canEdit

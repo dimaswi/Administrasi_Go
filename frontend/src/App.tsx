@@ -163,7 +163,7 @@ function ProtectedRoute({ children, permission }: { children: React.ReactNode; p
   }
 
   if (permission && !isAdmin && !hasPermission(permission)) {
-    return <Navigate to="/hr/my-attendance" replace />;
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   return <>{children}</>;

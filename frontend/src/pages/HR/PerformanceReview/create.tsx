@@ -447,17 +447,12 @@ export default function PerformanceReviewCreate() {
 
                                                 {/* Category */}
                                                 <td className="py-2.5 px-3 align-top">
-                                                    <select
-                                                        value={item.category_id}
-                                                        onChange={(e) => handleItemChange(index, 'category_id', Number(e.target.value))}
-                                                        className="w-full h-8 px-2 text-xs border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 rounded-none focus:outline-none focus:ring-1 focus:ring-neutral-400"
-                                                    >
-                                                        {categories.map(c => (
-                                                            <option key={c.id} value={c.id}>
-                                                                {c.name}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                    <SearchableSelect
+                                                        options={categories.map(c => ({ value: String(c.id), label: c.name }))}
+                                                        value={String(item.category_id)}
+                                                        onChange={(val) => handleItemChange(index, 'category_id', Number(val))}
+                                                        placeholder="Kategori..."
+                                                    />
                                                 </td>
 
                                                 {/* Name & Description */}
@@ -480,17 +475,12 @@ export default function PerformanceReviewCreate() {
 
                                                 {/* Measurement Type */}
                                                 <td className="py-2.5 px-3 align-top">
-                                                    <select
+                                                    <SearchableSelect
+                                                        options={MEASUREMENT_TYPES.map(m => ({ value: m.value, label: m.label }))}
                                                         value={item.measurement_type}
-                                                        onChange={(e) => handleItemChange(index, 'measurement_type', e.target.value)}
-                                                        className="w-full h-8 px-2 text-xs border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 rounded-none focus:outline-none focus:ring-1 focus:ring-neutral-400"
-                                                    >
-                                                        {MEASUREMENT_TYPES.map(m => (
-                                                            <option key={m.value} value={m.value}>
-                                                                {m.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
+                                                        onChange={(val) => handleItemChange(index, 'measurement_type', val)}
+                                                        placeholder="Tipe..."
+                                                    />
                                                 </td>
 
                                                 {/* Target */}
@@ -586,18 +576,17 @@ export default function PerformanceReviewCreate() {
                                 className="h-9 pl-8 text-xs"
                             />
                         </div>
-                        <select
-                            value={pickerCategory}
-                            onChange={(e) => setPickerCategory(e.target.value)}
-                            className="h-9 px-3 text-xs border border-[var(--line-strong)] bg-[var(--canvas)] rounded-[5px] text-[var(--ink)] focus:outline-none focus:border-[var(--ink)]"
-                        >
-                            <option value="all">Semua Kategori</option>
-                            {categories.map(c => (
-                                <option key={c.id} value={String(c.id)}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="w-48">
+                            <SearchableSelect
+                                options={[
+                                    { value: 'all', label: 'Semua Kategori' },
+                                    ...categories.map(c => ({ value: String(c.id), label: c.name })),
+                                ]}
+                                value={pickerCategory}
+                                onChange={(val) => setPickerCategory(val || 'all')}
+                                placeholder="Semua Kategori"
+                            />
+                        </div>
                     </div>
 
                     {/* Template List Container */}

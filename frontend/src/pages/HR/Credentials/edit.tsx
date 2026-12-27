@@ -98,18 +98,19 @@ export default function CredentialEdit() {
             </div>
             <div className="space-y-1.5">
               <Label>Jenis Dokumen <span className="text-[var(--danger)]">*</span></Label>
-              <select
+              <SearchableSelect
                 value={form.credential_type}
-                onChange={(e) => setForm({ ...form, credential_type: e.target.value })}
-                className="w-full h-9 px-3 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)]"
-              >
-                <option value="STR">STR</option>
-                <option value="SIP">SIP</option>
-                <option value="SIK">SIK</option>
-                <option value="KONTRAK">Kontrak PKWT</option>
-                <option value="SERTIFIKAT">Sertifikat (BTCLS/ACLS)</option>
-                <option value="LAINNYA">Lainnya</option>
-              </select>
+                onValueChange={(v) => setForm({ ...form, credential_type: v || 'STR' })}
+                options={[
+                  { value: 'STR', label: 'STR' },
+                  { value: 'SIP', label: 'SIP' },
+                  { value: 'SIK', label: 'SIK' },
+                  { value: 'KONTRAK', label: 'Kontrak PKWT' },
+                  { value: 'SERTIFIKAT', label: 'Sertifikat (BTCLS/ACLS)' },
+                  { value: 'LAINNYA', label: 'Lainnya' },
+                ]}
+                placeholder="Pilih Jenis Dokumen..."
+              />
             </div>
             <div className="space-y-1.5">
               <Label>Nomor Dokumen <span className="text-[var(--danger)]">*</span></Label>

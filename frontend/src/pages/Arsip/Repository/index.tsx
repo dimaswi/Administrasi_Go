@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { exportToExcelCSV, exportToPrintPDF } from '@/lib/export';
 import { SimplePagination } from '@/components/ui/simple-pagination';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 interface RepoDoc {
   id: number;
@@ -188,15 +189,21 @@ export default function DocumentRepositoryIndex() {
             onKeyDown={(e) => e.key === 'Enter' && fetchDocs()}
             className="h-8 w-full sm:w-64 text-[12px] bg-[var(--canvas)]"
           />
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-            <option value="all">Semua Kategori</option>
-            <option value="SOP">SOP</option>
-            <option value="SK">SK Direktur</option>
-            <option value="AKREDITASI">Akreditasi</option>
-            <option value="PEDOMAN">Pedoman / Panduan</option>
-            <option value="PERATURAN">Peraturan Internal</option>
-            <option value="LAINNYA">Lainnya</option>
-          </select>
+          <SearchableSelect
+            value={category}
+            onValueChange={(v) => setCategory(v || 'all')}
+            options={[
+              { value: 'all', label: 'Semua Kategori' },
+              { value: 'SOP', label: 'SOP' },
+              { value: 'SK', label: 'SK Direktur' },
+              { value: 'AKREDITASI', label: 'Akreditasi' },
+              { value: 'PEDOMAN', label: 'Pedoman / Panduan' },
+              { value: 'PERATURAN', label: 'Peraturan Internal' },
+              { value: 'LAINNYA', label: 'Lainnya' },
+            ]}
+            placeholder="Semua Kategori"
+            className="h-8 w-44 text-[12px]"
+          />
           <Button size="sm" onClick={fetchDocs} className="h-8 px-3 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-[12px]">
             Terapkan
           </Button>
@@ -278,14 +285,20 @@ export default function DocumentRepositoryIndex() {
               </div>
               <div className="space-y-1.5">
                 <Label>Kategori *</Label>
-                <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="w-full h-9 px-3 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-                  <option value="SOP">SOP</option>
-                  <option value="SK">SK Direktur</option>
-                  <option value="AKREDITASI">Akreditasi</option>
-                  <option value="PEDOMAN">Pedoman / Panduan</option>
-                  <option value="PERATURAN">Peraturan Internal</option>
-                  <option value="LAINNYA">Lainnya</option>
-                </select>
+                <SearchableSelect
+                  value={form.category}
+                  onValueChange={(v) => setForm({ ...form, category: v || 'SOP' })}
+                  options={[
+                    { value: 'SOP', label: 'SOP' },
+                    { value: 'SK', label: 'SK Direktur' },
+                    { value: 'AKREDITASI', label: 'Akreditasi' },
+                    { value: 'PEDOMAN', label: 'Pedoman / Panduan' },
+                    { value: 'PERATURAN', label: 'Peraturan Internal' },
+                    { value: 'LAINNYA', label: 'Lainnya' },
+                  ]}
+                  placeholder="Pilih kategori..."
+                  className="h-9 text-sm"
+                />
               </div>
             </div>
             <div className="space-y-1.5">
@@ -295,10 +308,16 @@ export default function DocumentRepositoryIndex() {
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <Label>Unit Terkait</Label>
-                <select value={form.organization_unit_id} onChange={(e) => setForm({ ...form, organization_unit_id: e.target.value })} className="w-full h-9 px-2.5 text-sm rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-                  <option value="">Umum</option>
-                  {orgUnits.map((u) => <option key={u.id} value={String(u.id)}>{u.name}</option>)}
-                </select>
+                <SearchableSelect
+                  value={form.organization_unit_id}
+                  onValueChange={(v) => setForm({ ...form, organization_unit_id: v || '' })}
+                  options={[
+                    { value: '', label: 'Umum' },
+                    ...orgUnits.map((u) => ({ value: String(u.id), label: u.name })),
+                  ]}
+                  placeholder="Umum"
+                  className="h-9 text-sm"
+                />
               </div>
               <div className="space-y-1.5">
                 <Label>Versi</Label>

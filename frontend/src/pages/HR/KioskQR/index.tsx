@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import HrLayout from '@/layouts/hr-layout';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { SearchableSelect } from '@/components/SearchableSelect';
 import { QRCodeSVG } from 'qrcode.react';
 import { QrCode, RefreshCw, Maximize2, Minimize2, ShieldCheck, MapPin, Clock } from 'lucide-react';
 import api from '@/lib/api';
@@ -86,17 +87,13 @@ export default function KioskQRDisplay() {
 
         <div className="flex items-center gap-2">
           {locations.length > 0 && (
-            <select
+            <SearchableSelect
               value={selectedLocId}
-              onChange={(e) => setSelectedLocId(e.target.value)}
-              className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[var(--ink)]"
-            >
-              {locations.map((loc) => (
-                <option key={loc.id} value={String(loc.id)}>
-                  {loc.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => v && setSelectedLocId(v)}
+              options={locations.map((loc) => ({ value: String(loc.id), label: loc.name }))}
+              placeholder="Pilih Lokasi..."
+              className="h-8 w-48 text-[12px]"
+            />
           )}
           <Button variant="outline" size="sm" onClick={fetchToken} className="h-8 rounded-[5px] text-[12px] gap-1.5">
             <RefreshCw className="size-3.5" /> Segarkan

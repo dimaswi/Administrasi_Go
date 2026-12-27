@@ -20,7 +20,7 @@ export default function Login() {
         try {
             const response = await api.post('/auth/login', { nip, password });
             localStorage.setItem('token', response.data.token);
-            window.location.href = '/hr/my-attendance';
+            window.location.href = '/admin/dashboard';
         } catch (err: any) {
             setErrorMessage(
                 err.response?.data?.error || 'Login gagal. Periksa kembali NIP dan password Anda.'

@@ -10,6 +10,7 @@ import api from '@/lib/api';
 import { toast } from 'sonner';
 import { exportToExcelCSV, exportToPrintPDF } from '@/lib/export';
 import { SimplePagination } from '@/components/ui/simple-pagination';
+import { SearchableSelect } from '@/components/SearchableSelect';
 
 interface AuditRow {
   id: number;
@@ -113,12 +114,18 @@ export default function AuditLogIndex() {
             onKeyDown={(e) => e.key === 'Enter' && fetchLogs()}
             className="h-8 w-full sm:w-64 text-[12px] bg-[var(--canvas)]"
           />
-          <select value={actionFilter} onChange={(e) => setActionFilter(e.target.value)} className="h-8 px-2.5 text-[12px] rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)]">
-            <option value="all">Semua Aksi</option>
-            <option value="CREATE">CREATE (POST)</option>
-            <option value="UPDATE">UPDATE (PUT/PATCH)</option>
-            <option value="DELETE">DELETE</option>
-          </select>
+          <SearchableSelect
+            value={actionFilter}
+            onValueChange={(v) => setActionFilter(v || 'all')}
+            options={[
+              { value: 'all', label: 'Semua Aksi' },
+              { value: 'CREATE', label: 'CREATE (POST)' },
+              { value: 'UPDATE', label: 'UPDATE (PUT/PATCH)' },
+              { value: 'DELETE', label: 'DELETE' },
+            ]}
+            placeholder="Semua Aksi"
+            className="h-8 w-44 text-[12px]"
+          />
           <Button size="sm" onClick={fetchLogs} className="h-8 px-3 rounded-[5px] bg-[var(--wa)] hover:bg-[var(--wa-hover)] text-white text-[12px]">
             Terapkan
           </Button>
