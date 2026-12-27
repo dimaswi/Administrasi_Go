@@ -342,10 +342,6 @@ export default function PerformanceReviewShow() {
                 onBack={() => navigate('/hr/performance-reviews')}
                 badges={getStatusBadge(data.status)}
                 headerActions={(() => {
-                    const canSelfReview =
-                        data.status !== 'completed' &&
-                        hasPermission('performance_review.self_review') &&
-                        (isAdmin || (!!data.employee_user_id && user?.id === data.employee_user_id));
                     const canManagerReview =
                         data.status !== 'completed' &&
                         hasPermission('performance_review.manager_review') &&
@@ -353,49 +349,36 @@ export default function PerformanceReviewShow() {
 
                     return (
                     <div className="flex flex-wrap items-center gap-2">
-                        {/* 1. Self Review Button */}
-                        {canSelfReview && (
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={handleOpenSelfReview}
-                                className="h-8 px-3 rounded-none border-neutral-300 dark:border-neutral-700 text-xs font-semibold gap-1.5 shadow-none hover:bg-neutral-100 dark:hover:bg-neutral-900"
-                            >
-                                <UserCheck className="size-3.5 text-blue-600" />
-                                {data.self_reviewed_at ? 'Edit Self Review' : 'Isi Self Review'}
-                            </Button>
-                        )}
-
-                        {/* 2. Manager Review Button */}
+                        {/* 1. Manager Review Button */}
                         {canManagerReview && (
                             <Button
                                 size="sm"
                                 onClick={handleOpenManagerReview}
-                                className="h-8 px-3 rounded-none bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 hover:bg-neutral-800 text-xs font-semibold gap-1.5 shadow-none"
+                                className="h-8 px-3 rounded-[5px] bg-[var(--wa)] text-white hover:bg-[var(--wa-hover)] text-xs font-semibold gap-1.5 shadow-none"
                             >
                                 <FileCheck className="size-3.5" />
-                                {data.manager_reviewed_at ? 'Edit Review Atasan' : 'Review Atasan (Manager)'}
+                                {data.manager_reviewed_at ? 'Edit Review Atasan' : 'Isi Review Atasan'}
                             </Button>
                         )}
 
-                        {/* 3. Complete Review Button */}
+                        {/* 2. Complete Review Button */}
                         {data.status === 'manager_review' && hasPermission('performance_review.complete') && (
                             <Button
                                 size="sm"
                                 onClick={handleCompleteReview}
-                                className="h-8 px-3 rounded-none bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-semibold gap-1.5 shadow-none"
+                                className="h-8 px-3 rounded-[5px] bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-semibold gap-1.5 shadow-none"
                             >
                                 <CheckCircle2 className="size-3.5" /> Selesaikan Penilaian
                             </Button>
                         )}
 
-                        {/* 4. Edit Configuration Button */}
+                        {/* 3. Edit Configuration Button */}
                         {data.status !== 'completed' && hasPermission('performance_review.edit') && (
                             <Button
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => navigate(`/hr/performance-reviews/${id}/edit`)}
-                                className="h-8 px-2.5 rounded-none text-xs font-semibold gap-1 shadow-none"
+                                className="h-8 px-2.5 rounded-[5px] text-xs font-semibold gap-1 shadow-none"
                                 title="Edit Item & Indikator KPI"
                             >
                                 <Edit className="size-3.5" />

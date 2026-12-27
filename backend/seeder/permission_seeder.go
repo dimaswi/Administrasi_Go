@@ -211,6 +211,48 @@ var AllPermissions = []PermDef{
 	{"calibration.create", "Tambah Sesi Kalibrasi", "Dapat membuat sesi kalibrasi nilai baru", "Kinerja"},
 	{"calibration.edit", "Edit Sesi Kalibrasi", "Dapat menjalankan dan memodifikasi kalibrasi nilai", "Kinerja"},
 	{"calibration.delete", "Hapus Sesi Kalibrasi", "Dapat menghapus sesi kalibrasi", "Kinerja"},
+
+	// 24. Pusat Persetujuan & Notifikasi
+	{"approval_center.view", "Lihat Pusat Persetujuan", "Dapat mengakses halaman pusat persetujuan & notifikasi", "Sistem"},
+
+	// 25. Saldo Cuti Tahunan
+	{"leave_balance.view", "Lihat Saldo Cuti", "Dapat melihat daftar kuota dan sisa saldo cuti pegawai", "Cuti"},
+	{"leave_balance.edit", "Kelola Saldo Cuti", "Dapat menyesuaikan kuota cuti, carry-over, dan sinkronisasi tahunan", "Cuti"},
+
+	// 26. Lembur & Koreksi Absensi
+	{"overtime.view", "Lihat Pengajuan Lembur", "Dapat melihat daftar pengajuan lembur pegawai", "Absensi"},
+	{"overtime.create", "Ajukan Lembur", "Dapat membuat pengajuan lembur baru", "Absensi"},
+	{"overtime.edit", "Edit Pengajuan Lembur", "Dapat mengubah pengajuan lembur yang masih pending", "Absensi"},
+	{"overtime.approve", "ACC / Tolak Lembur", "Dapat menyetujui atau menolak pengajuan lembur", "Absensi"},
+
+	{"attendance_correction.view", "Lihat Koreksi Absensi", "Dapat melihat daftar pengajuan koreksi absensi", "Absensi"},
+	{"attendance_correction.create", "Ajukan Koreksi Absensi", "Dapat membuat pengajuan koreksi jam masuk/pulang", "Absensi"},
+	{"attendance_correction.edit", "Edit Koreksi Absensi", "Dapat mengubah pengajuan koreksi absensi yang masih pending", "Absensi"},
+	{"attendance_correction.approve", "ACC / Tolak Koreksi Absensi", "Dapat menyetujui atau menolak koreksi absensi", "Absensi"},
+
+	// 27. STR, SIP & Kontrak Kerja
+	{"credential.view", "Lihat STR, SIP & Kontrak", "Dapat melihat daftar masa berlaku STR, SIP, sertifikat, dan kontrak kerja", "Karyawan"},
+	{"credential.create", "Tambah STR, SIP & Kontrak", "Dapat menambahkan dokumen STR, SIP, atau kontrak kerja baru", "Karyawan"},
+	{"credential.edit", "Edit STR, SIP & Kontrak", "Dapat memperbarui data dan lampiran STR, SIP, atau kontrak kerja", "Karyawan"},
+	{"credential.delete", "Hapus STR, SIP & Kontrak", "Dapat menghapus dokumen STR, SIP, atau kontrak kerja", "Karyawan"},
+
+	// 28. Arsip Dokumen & SOP Internal
+	{"document_repository.view", "Lihat Arsip & SOP Internal", "Dapat melihat dan mengunduh dokumen SOP, SK, dan akreditasi", "Arsip"},
+	{"document_repository.create", "Unggah Arsip & SOP Internal", "Dapat mengunggah dokumen baru ke repositori arsip internal", "Arsip"},
+	{"document_repository.edit", "Edit Arsip & SOP Internal", "Dapat memperbarui metadata dan versi dokumen arsip internal", "Arsip"},
+	{"document_repository.delete", "Hapus Arsip & SOP Internal", "Dapat menghapus dokumen dari repositori arsip internal", "Arsip"},
+
+	// 29. Audit Log Aktivitas Sistem
+	{"audit_log.view", "Lihat Audit Log Sistem", "Dapat melihat riwayat aktivitas dan perubahan data sistem", "Sistem"},
+
+	// 30. Penggajian Lite & Slip Gaji
+	{"payroll.view", "Lihat Penggajian & Slip Gaji", "Dapat melihat periode penggajian dan mencetak slip gaji", "Penggajian"},
+	{"payroll.create", "Generate Periode Gaji", "Dapat membuat dan men-generate periode penggajian baru", "Penggajian"},
+	{"payroll.edit", "Edit Komponen Slip Gaji", "Dapat mengubah komponen penerimaan dan potongan slip gaji", "Penggajian"},
+	{"payroll.finalize", "Finalisasi / Tandai Dibayar", "Dapat memfinalisasi dan menandai periode gaji telah dibayar", "Penggajian"},
+
+	// 31. Kiosk QR Presensi (Tanpa GPS)
+	{"attendance.kiosk_display", "Tampilkan Layar Kiosk QR", "Dapat membuka layar Kiosk QR Presensi dinamis di lokasi/lobby", "Absensi"},
 }
 
 // SeedAllPermissions ensures that every single module and permission exists in database

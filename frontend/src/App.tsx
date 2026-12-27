@@ -59,6 +59,27 @@ import MeetingAttendance from './pages/Admin/Meeting/attendance';
 import MeetingMemo from './pages/Admin/Meeting/memo';
 import SettingsPage from './pages/Admin/Settings/index';
 import CheckinPage from './pages/Checkin/index';
+import ApprovalCenterPage from './pages/Approvals/index';
+import LeaveBalanceIndex from './pages/HR/LeaveBalance/index';
+import OvertimeCorrectionIndex from './pages/HR/OvertimeCorrection/index';
+import OvertimeCorrectionCreate from './pages/HR/OvertimeCorrection/create';
+import OvertimeCorrectionShow from './pages/HR/OvertimeCorrection/show';
+import OvertimeCorrectionEdit from './pages/HR/OvertimeCorrection/edit';
+import CredentialsIndex from './pages/HR/Credentials/index';
+import CredentialCreate from './pages/HR/Credentials/create';
+import CredentialShow from './pages/HR/Credentials/show';
+import CredentialEdit from './pages/HR/Credentials/edit';
+import DocumentRepositoryIndex from './pages/Arsip/Repository/index';
+import DocumentRepositoryCreate from './pages/Arsip/Repository/create';
+import DocumentRepositoryShow from './pages/Arsip/Repository/show';
+import DocumentRepositoryEdit from './pages/Arsip/Repository/edit';
+import AuditLogIndex from './pages/Admin/AuditLog/index';
+import PayrollIndex from './pages/HR/Payroll/index';
+import PayrollCreate from './pages/HR/Payroll/create';
+import PayrollItemShow from './pages/HR/Payroll/show';
+import PayrollItemEdit from './pages/HR/Payroll/edit';
+import KioskQRDisplay from './pages/HR/KioskQR/index';
+import KioskQRScanPage from './pages/HR/KioskQR/scan';
 
 import JobCategoryIndex from './pages/HR/MasterData/JobCategory/index';
 import JobCategoryCreate from './pages/HR/MasterData/JobCategory/create';
@@ -116,6 +137,8 @@ import PerformanceReviewIndex from './pages/HR/PerformanceReview/index';
 import PerformanceReviewCreate from './pages/HR/PerformanceReview/create';
 import PerformanceReviewEdit from './pages/HR/PerformanceReview/edit';
 import PerformanceReviewShow from './pages/HR/PerformanceReview/show';
+import MyPerformanceIndex from './pages/HR/MyPerformance/index';
+import MyPerformanceShow from './pages/HR/MyPerformance/show';
 
 import Feedback360Index from './pages/HR/Feedback360/index';
 import Feedback360Create from './pages/HR/Feedback360/create';
@@ -165,9 +188,34 @@ function App() {
           <Route path="/hr" element={<Navigate to="/hr/dashboard" replace />} />
           <Route path="/admin/dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
           <Route path="/hr/dashboard" element={<ProtectedRoute><HrDashboard /></ProtectedRoute>} />
+          <Route path="/hr/presensi" element={<ProtectedRoute><MyAttendancePortal /></ProtectedRoute>} />
+          <Route path="/hr/presensi-qr" element={<ProtectedRoute><KioskQRScanPage /></ProtectedRoute>} />
+          <Route path="/hr/kiosk-qr" element={<ProtectedRoute permission="attendance.kiosk_display"><KioskQRDisplay /></ProtectedRoute>} />
 
-          {/* Admin/Settings */}
-          <Route path="/admin/settings" element={<ProtectedRoute permission="settings.view"><SettingsPage /></ProtectedRoute>} />
+          {/* Settings (Module-aware: preserves active HR or Admin sidebar) */}
+          <Route path="/settings" element={<ProtectedRoute permission="settings.view"><SettingsPage /></ProtectedRoute>} />
+          <Route path="/admin/settings" element={<Navigate to="/settings" replace />} />
+
+          {/* New Enterprise HR & Admin Modules */}
+          <Route path="/approvals" element={<ProtectedRoute><ApprovalCenterPage /></ProtectedRoute>} />
+          <Route path="/audit-logs" element={<ProtectedRoute permission="audit_log.view"><AuditLogIndex /></ProtectedRoute>} />
+          <Route path="/arsip/repository" element={<ProtectedRoute permission="document_repository.view"><DocumentRepositoryIndex /></ProtectedRoute>} />
+          <Route path="/arsip/repository/create" element={<ProtectedRoute permission="document_repository.create"><DocumentRepositoryCreate /></ProtectedRoute>} />
+          <Route path="/arsip/repository/:id" element={<ProtectedRoute permission="document_repository.view"><DocumentRepositoryShow /></ProtectedRoute>} />
+          <Route path="/arsip/repository/:id/edit" element={<ProtectedRoute permission="document_repository.edit"><DocumentRepositoryEdit /></ProtectedRoute>} />
+          <Route path="/hr/leave-balances" element={<ProtectedRoute permission="leave_balance.view"><LeaveBalanceIndex /></ProtectedRoute>} />
+          <Route path="/hr/overtime-corrections" element={<ProtectedRoute permission="overtime.view"><OvertimeCorrectionIndex /></ProtectedRoute>} />
+          <Route path="/hr/overtime-corrections/create" element={<ProtectedRoute permission="overtime.create"><OvertimeCorrectionCreate /></ProtectedRoute>} />
+          <Route path="/hr/overtime-corrections/:kind/:id" element={<ProtectedRoute permission="overtime.view"><OvertimeCorrectionShow /></ProtectedRoute>} />
+          <Route path="/hr/overtime-corrections/:kind/:id/edit" element={<ProtectedRoute permission="overtime.edit"><OvertimeCorrectionEdit /></ProtectedRoute>} />
+          <Route path="/hr/credentials" element={<ProtectedRoute permission="credential.view"><CredentialsIndex /></ProtectedRoute>} />
+          <Route path="/hr/credentials/create" element={<ProtectedRoute permission="credential.create"><CredentialCreate /></ProtectedRoute>} />
+          <Route path="/hr/credentials/:id" element={<ProtectedRoute permission="credential.view"><CredentialShow /></ProtectedRoute>} />
+          <Route path="/hr/credentials/:id/edit" element={<ProtectedRoute permission="credential.edit"><CredentialEdit /></ProtectedRoute>} />
+          <Route path="/hr/payroll" element={<ProtectedRoute permission="payroll.view"><PayrollIndex /></ProtectedRoute>} />
+          <Route path="/hr/payroll/create" element={<ProtectedRoute permission="payroll.create"><PayrollCreate /></ProtectedRoute>} />
+          <Route path="/hr/payroll/items/:id" element={<ProtectedRoute permission="payroll.view"><PayrollItemShow /></ProtectedRoute>} />
+          <Route path="/hr/payroll/items/:id/edit" element={<ProtectedRoute permission="payroll.edit"><PayrollItemEdit /></ProtectedRoute>} />
 
           {/* Admin Routes */}
           <Route path="/admin/rooms" element={<ProtectedRoute><RoomIndex /></ProtectedRoute>} />
@@ -288,6 +336,9 @@ function App() {
           <Route path="/hr/performance-periods/create" element={<ProtectedRoute permission="performance_period.create"><PerformancePeriodCreate /></ProtectedRoute>} />
           <Route path="/hr/performance-periods/:id" element={<ProtectedRoute permission="performance_period.view"><PerformancePeriodShow /></ProtectedRoute>} />
           <Route path="/hr/performance-periods/:id/edit" element={<ProtectedRoute permission="performance_period.edit"><PerformancePeriodEdit /></ProtectedRoute>} />
+
+          <Route path="/hr/my-performance" element={<ProtectedRoute><MyPerformanceIndex /></ProtectedRoute>} />
+          <Route path="/hr/my-performance/:id" element={<ProtectedRoute><MyPerformanceShow /></ProtectedRoute>} />
 
           <Route path="/hr/performance-reviews" element={<ProtectedRoute permission="performance_review.view"><PerformanceReviewIndex /></ProtectedRoute>} />
           <Route path="/hr/performance-reviews/create" element={<ProtectedRoute permission="performance_review.create"><PerformanceReviewCreate /></ProtectedRoute>} />

@@ -88,6 +88,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import AppLogoIcon from '@/components/AppLogoIcon';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { NotificationBell } from '@/components/NotificationBell';
 
 // --- Workspace Switcher ---
 const workspaces = [
@@ -211,6 +212,7 @@ const navItems = [
       { title: 'Surat Keluar', href: '/admin/outgoing-letters', permission: 'outgoing_letter.view' },
       { title: 'Kotak Disposisi', href: '/admin/dispositions', permission: 'disposition.view' },
       { title: 'Template Surat', href: '/arsip/document-templates', permission: 'document_template.view' },
+      { title: 'Arsip & SOP Internal', href: '/arsip/repository', permission: 'document_repository.view' },
     ],
   },
   {
@@ -221,6 +223,12 @@ const navItems = [
       { title: 'Daftar Rapat', href: '/admin/meetings', permission: 'meeting.view' },
       { title: 'Daftar Ruangan', href: '/admin/rooms', permission: 'room.view' },
     ],
+  },
+  {
+    title: 'Audit Log',
+    href: '/audit-logs',
+    icon: Settings,
+    permission: 'audit_log.view',
   },
 ];
 
@@ -362,17 +370,18 @@ function NavUser() {
             <ChevronsUpDown className="ml-auto size-4 text-neutral-400 shrink-0 group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>} />
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-[7px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_12px_28px_rgba(24,23,21,0.14)] p-1.5"
             align="end"
             side={isCollapsed ? 'right' : 'top'}
+            sideOffset={6}
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
-                  <div className="grid flex-1">
-                    <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">{name}</span>
-                    <span className="truncate text-xs text-neutral-500 font-mono">{nipOrEmail}</span>
+                <div className="flex items-center gap-2.5 px-2 py-1.5 text-left text-sm">
+                  <div className="size-8 rounded-[6px] bg-[var(--wa)] text-white flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
+                  <div className="grid flex-1 min-w-0">
+                    <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]">{name}</span>
+                    <span className="truncate text-[11px] text-[var(--ink-3)] font-mono">{nipOrEmail}</span>
                   </div>
                 </div>
               </DropdownMenuLabel>
@@ -381,17 +390,17 @@ function NavUser() {
             {canAccessSettings && (
               <>
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => navigate('/admin/settings')} className="cursor-pointer rounded-none">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings
+                  <DropdownMenuItem onClick={() => navigate('/settings', { state: { module: 'admin' } })} className="cursor-pointer rounded-[5px]">
+                    <Settings className="mr-2 size-4 text-[var(--ink-2)]" />
+                    Pengaturan
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive rounded-none">
-              <LogOut className="mr-2 h-4 w-4" />
-              Log out
+            <DropdownMenuItem onClick={logout} className="cursor-pointer text-[var(--danger)] focus:text-[var(--danger)] rounded-[5px]">
+              <LogOut className="mr-2 size-4" />
+              Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -462,8 +471,20 @@ function AdminBreadcrumbs() {
       return list;
     }
 
-    if (path.startsWith('/admin/settings')) {
+    if (path.startsWith('/admin/settings') || path.startsWith('/settings')) {
       list.push({ title: 'Pengaturan' });
+      return list;
+    }
+    if (path.startsWith('/approvals')) {
+      list.push({ title: 'Pusat Persetujuan' });
+      return list;
+    }
+    if (path.startsWith('/audit-logs')) {
+      list.push({ title: 'Audit Log' });
+      return list;
+    }
+    if (path.startsWith('/arsip/repository')) {
+      list.push({ title: 'Arsip & SOP Internal' });
       return list;
     }
 
@@ -508,6 +529,13 @@ function AdminBreadcrumbs() {
 
 // --- Layout ---
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  React.useEffect(() => {
+    if (!location.pathname.startsWith('/settings') && !location.pathname.startsWith('/approvals') && !location.pathname.startsWith('/audit-logs')) {
+      sessionStorage.setItem('active_module', 'admin');
+    }
+  }, [location.pathname]);
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
@@ -532,6 +560,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <AdminBreadcrumbs />
           </div>
           <div className="flex items-center gap-2">
+            <NotificationBell module="admin" />
             <ThemeToggle />
           </div>
         </header>

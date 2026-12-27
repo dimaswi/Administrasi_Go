@@ -27,28 +27,36 @@ export default function OutgoingLetterPrint() {
                 if (resLetter.ok) {
                     const data = await resLetter.json();
                     setLetter(data.data);
-                    
-                    // Fetch Template based on letter.template_id
-                    if (data.data && data.data.template_id) {
+
+                    const parseJson = (str: any, defaultVal: any) => {
+                        try { return typeof str === 'string' ? JSON.parse(str) : (str || defaultVal); }
+                        catch (e) { return defaultVal; }
+                    };
+
+                    const hydrateTemplate = (tpl: any) => {
+                        if (!tpl) return null;
+                        return {
+                            ...tpl,
+                            parsedVars: parseJson(tpl.variables, []),
+                            parsedSig: parseJson(tpl.signature_settings, { slots: [] }),
+                            parsedHeader: parseJson(tpl.header_settings, { enabled: false, text_lines: [], logo: {} }),
+                            parsedPage: parseJson(tpl.page_settings, { paper_size: 'A4', orientation: 'portrait', default_font: { family: 'Arial', size: 12 } }),
+                            parsedContent: parseJson(tpl.content_blocks, []),
+                            parsedFooter: parseJson(tpl.footer_settings, { enabled: false, text: '' }),
+                        };
+                    };
+
+                    // Prefer immutable template_snapshot so edits to master template never alter existing letters
+                    const snapshotTpl = data.data?.template_snapshot ? parseJson(data.data.template_snapshot, null) : null;
+                    if (snapshotTpl) {
+                        setTemplate(hydrateTemplate(snapshotTpl));
+                    } else if (data.data && data.data.template_id) {
                         const resTpl = await fetch(getApiUrl(`/api/document-templates/${data.data.template_id}`), {
                             headers: { 'Authorization': `Bearer ${token}` }
                         });
                         if (resTpl.ok) {
                             const tplData = await resTpl.json();
-                            const tpl = tplData.data;
-                            
-                            const parseJson = (str: any, defaultVal: any) => {
-                                try { return typeof str === 'string' ? JSON.parse(str) : (str || defaultVal); } 
-                                catch(e) { return defaultVal; }
-                            };
-                
-                            tpl.parsedVars = parseJson(tpl.variables, []);
-                            tpl.parsedSig = parseJson(tpl.signature_settings, { slots: [] });
-                            tpl.parsedHeader = parseJson(tpl.header_settings, { enabled: false, text_lines: [], logo: {} });
-                            tpl.parsedPage = parseJson(tpl.page_settings, { paper_size: 'A4', orientation: 'portrait', default_font: { family: 'Arial', size: 12 } });
-                            tpl.parsedContent = parseJson(tpl.content_blocks, []);
-                            tpl.parsedFooter = parseJson(tpl.footer_settings, { enabled: false, text: '' });
-                            setTemplate(tpl);
+                            setTemplate(hydrateTemplate(tplData.data));
                         }
                     }
                 }

@@ -139,10 +139,12 @@ func (h *OutgoingLetterHandler) Update(c *gin.Context) {
 	}
 
 	var req struct {
-		Subject        string `json:"subject" binding:"required"`
-		LetterDate     string `json:"letter_date" binding:"required"`
-		VariableValues string `json:"variable_values"`
-		Signatories    []struct {
+		TemplateID              int    `json:"template_id"`
+		Subject                 string `json:"subject" binding:"required"`
+		LetterDate              string `json:"letter_date" binding:"required"`
+		VariableValues          string `json:"variable_values"`
+		RefreshTemplateSnapshot bool   `json:"refresh_template_snapshot"`
+		Signatories             []struct {
 			UserID    int    `json:"user_id"`
 			SlotID    string `json:"slot_id"`
 			SignOrder int    `json:"sign_order"`
@@ -155,6 +157,7 @@ func (h *OutgoingLetterHandler) Update(c *gin.Context) {
 	}
 
 	letter := models.OutgoingLetter{
+		TemplateID: req.TemplateID,
 		Subject:    req.Subject,
 		LetterDate: req.LetterDate,
 	}
@@ -172,7 +175,7 @@ func (h *OutgoingLetterHandler) Update(c *gin.Context) {
 		})
 	}
 
-	if err := h.Repo.Update(id, &letter, signatories); err != nil {
+	if err := h.Repo.Update(id, &letter, signatories, req.RefreshTemplateSnapshot); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update letter: " + err.Error()})
 		return
 	}

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/SearchableSelect';
 import { ArrowLeftRight } from 'lucide-react';
 import { toast } from 'sonner';
-import { FormCard } from '@/components/ui/form-card';
+import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
 
 function parseJwt(token: string) {
@@ -162,10 +162,13 @@ export default function ShiftExchangeCreate() {
                 submitText="Ajukan Sekarang"
                 onCancel={() => navigate('/hr/shift-exchanges')}
             >
-                <div className="space-y-5">
+                <FormSection
+                    title="Jenis & Pihak Pertukaran Shift"
+                    description="Pilih tipe penukaran (tukar atau limpah shift) beserta karyawan dan jadwal terkait"
+                >
                     <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Jenis Pengajuan <span className="text-rose-500">*</span>
+                        <Label>
+                            Jenis Pengajuan <span className="text-[var(--danger)]">*</span>
                         </Label>
                         <SearchableSelect
                             options={[
@@ -180,8 +183,8 @@ export default function ShiftExchangeCreate() {
                     
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Karyawan Pengaju (Requesting Employee) <span className="text-rose-500">*</span>
+                            <Label>
+                                Karyawan Pengaju <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <SearchableSelect
                                 options={employees}
@@ -192,8 +195,8 @@ export default function ShiftExchangeCreate() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Jadwal Pengaju (Original Roster) <span className="text-rose-500">*</span>
+                            <Label>
+                                Jadwal Pengaju <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <SearchableSelect
                                 options={myRosters}
@@ -202,14 +205,14 @@ export default function ShiftExchangeCreate() {
                                 placeholder="Pilih jadwal yang akan ditukar..."
                                 disabled={!formData.requesting_employee_id}
                             />
-                            <p className="text-[11px] text-neutral-500 font-mono">Pilih jadwal dari kalender pengaju.</p>
+                            <p className="text-[11px] text-[var(--ink-3)]">Pilih jadwal dari kalender pengaju.</p>
                         </div>
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Karyawan Tujuan (Target Employee) <span className="text-rose-500">*</span>
+                            <Label>
+                                Karyawan Tujuan <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <SearchableSelect
                                 options={employees.filter(e => e.value !== formData.requesting_employee_id)}
@@ -220,8 +223,8 @@ export default function ShiftExchangeCreate() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Jadwal Tujuan (Target Roster) {formData.exchange_type === 'swap' && <span className="text-rose-500">*</span>}
+                            <Label>
+                                Jadwal Tujuan {formData.exchange_type === 'swap' && <span className="text-[var(--danger)]">*</span>}
                             </Label>
                             <SearchableSelect
                                 options={targetRosters}
@@ -230,27 +233,32 @@ export default function ShiftExchangeCreate() {
                                 placeholder="Pilih jadwal dari karyawan tujuan..."
                                 disabled={formData.exchange_type === 'cover' || !formData.target_employee_id}
                             />
-                            <p className="text-[11px] text-neutral-500 font-mono">
+                            <p className="text-[11px] text-[var(--ink-3)]">
                                 {formData.exchange_type === 'cover' 
                                     ? 'Tidak perlu memilih jadwal untuk jenis Limpah Shift.'
                                     : 'Pilih jadwal yang akan Anda ambil alih.'}
                             </p>
                         </div>
                     </div>
-                    
+                </FormSection>
+
+                <FormSection
+                    title="Alasan & Keterangan"
+                    description="Tuliskan alasan singkat sebagai bahan pertimbangan persetujuan atasan / HR"
+                >
                     <div className="space-y-1.5">
-                        <Label className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Alasan Penukaran <span className="text-rose-500">*</span>
+                        <Label>
+                            Alasan Penukaran <span className="text-[var(--danger)]">*</span>
                         </Label>
                         <Input 
                             placeholder="Tuliskan alasan mengapa Anda ingin menukar shift..." 
                             value={formData.reason}
                             onChange={(e) => handleSelectChange('reason', e.target.value)}
                             required
-                            className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                            className="h-9 text-sm"
                         />
                     </div>
-                </div>
+                </FormSection>
             </FormCard>
         </HrLayout>
     );

@@ -2,6 +2,7 @@ package repository
 
 import (
 	"backend/models"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -180,11 +181,27 @@ func (r *OutgoingLetterRepository) Create(letter *models.OutgoingLetter, signato
 		letter.LetterNumber = &num
 	}
 
+	// Snapshot full document template so future template edits never mutate this outgoing letter
+	var fullTpl models.DocumentTemplate
+	if errTpl := tx.Get(&fullTpl, `
+		SELECT id, name, code, category, organization_unit_id, numbering_group_id, description,
+		       page_settings, header_settings, content_blocks, footer_settings, signature_settings,
+		       variables, numbering_format, is_active, created_by, updated_by, created_at, updated_at,
+		       deleted_at, template_type
+		FROM document_templates
+		WHERE id = $1
+	`, letter.TemplateID); errTpl == nil {
+		if snapBytes, errMarshal := json.Marshal(fullTpl); errMarshal == nil {
+			snapStr := string(snapBytes)
+			letter.TemplateSnapshot = &snapStr
+		}
+	}
+
 	query := `
 		INSERT INTO outgoing_letters (
-			template_id, incoming_letter_id, letter_number, subject, letter_date, variable_values, status, notes, created_by, created_at, updated_at
+			template_id, incoming_letter_id, letter_number, subject, letter_date, variable_values, template_snapshot, status, notes, created_by, created_at, updated_at
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW()
+			$1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, NOW(), NOW()
 		) RETURNING id
 	`
 	err = tx.QueryRowx(query,
@@ -194,6 +211,7 @@ func (r *OutgoingLetterRepository) Create(letter *models.OutgoingLetter, signato
 		letter.Subject,
 		letter.LetterDate,
 		letter.VariableValues,
+		letter.TemplateSnapshot,
 		letter.Status,
 		letter.Notes,
 		letter.CreatedBy,
@@ -223,7 +241,7 @@ func (r *OutgoingLetterRepository) Create(letter *models.OutgoingLetter, signato
 	return tx.Commit()
 }
 
-func (r *OutgoingLetterRepository) Update(id int, letter *models.OutgoingLetter, signatories []models.LetterSignatory) error {
+func (r *OutgoingLetterRepository) Update(id int, letter *models.OutgoingLetter, signatories []models.LetterSignatory, refreshTemplateSnapshot bool) error {
 	tx, err := r.DB.Beginx()
 	if err != nil {
 		return err
@@ -235,6 +253,11 @@ func (r *OutgoingLetterRepository) Update(id int, letter *models.OutgoingLetter,
 	err = tx.Get(&currentLetter, "SELECT letter_number, template_id FROM outgoing_letters WHERE id = $1", id)
 	if err != nil {
 		return err
+	}
+
+	targetTemplateID := currentLetter.TemplateID
+	if letter.TemplateID > 0 {
+		targetTemplateID = letter.TemplateID
 	}
 
 	newLetterNumber := currentLetter.LetterNumber
@@ -277,18 +300,52 @@ func (r *OutgoingLetterRepository) Update(id int, letter *models.OutgoingLetter,
 		}
 	}
 
-	query := `
-		UPDATE outgoing_letters SET
-			letter_number = $1, subject = $2, letter_date = $3, variable_values = $4, updated_at = NOW()
-		WHERE id = $5
-	`
-	_, err = tx.Exec(query,
-		newLetterNumber,
-		letter.Subject,
-		letter.LetterDate,
-		letter.VariableValues,
-		id,
-	)
+	if refreshTemplateSnapshot || (targetTemplateID != currentLetter.TemplateID) {
+		var fullTpl models.DocumentTemplate
+		var snapPtr *string
+		if errTpl := tx.Get(&fullTpl, `
+			SELECT id, name, code, category, organization_unit_id, numbering_group_id, description,
+			       page_settings, header_settings, content_blocks, footer_settings, signature_settings,
+			       variables, numbering_format, is_active, created_by, updated_by, created_at, updated_at,
+			       deleted_at, template_type
+			FROM document_templates
+			WHERE id = $1
+		`, targetTemplateID); errTpl == nil {
+			if snapBytes, errMarshal := json.Marshal(fullTpl); errMarshal == nil {
+				snapStr := string(snapBytes)
+				snapPtr = &snapStr
+			}
+		}
+
+		query := `
+			UPDATE outgoing_letters SET
+				template_id = $1, letter_number = $2, subject = $3, letter_date = $4, variable_values = $5,
+				template_snapshot = COALESCE($6::jsonb, template_snapshot), updated_at = NOW()
+			WHERE id = $7
+		`
+		_, err = tx.Exec(query,
+			targetTemplateID,
+			newLetterNumber,
+			letter.Subject,
+			letter.LetterDate,
+			letter.VariableValues,
+			snapPtr,
+			id,
+		)
+	} else {
+		query := `
+			UPDATE outgoing_letters SET
+				letter_number = $1, subject = $2, letter_date = $3, variable_values = $4, updated_at = NOW()
+			WHERE id = $5
+		`
+		_, err = tx.Exec(query,
+			newLetterNumber,
+			letter.Subject,
+			letter.LetterDate,
+			letter.VariableValues,
+			id,
+		)
+	}
 
 	if err != nil {
 		return err

@@ -409,9 +409,9 @@ func (r *AttendanceRepository) GetMatchingWorkSchedule(employeeID int, date stri
 				SELECT ws.clock_in_time::text, ws.late_tolerance, ws.id as work_schedule_id
 				FROM employee_schedules es
 				JOIN work_schedules ws ON %s = ws.id
-				JOIN employees e ON (es.user_id = e.user_id OR es.user_id = e.id)
+				JOIN employees e ON es.employee_id = e.id
 				WHERE (e.id = $1 OR e.user_id = $1)
-				  AND (es.start_date::date <= $2::date)
+				  AND (es.effective_date::date <= $2::date)
 				  AND (es.end_date IS NULL OR es.end_date::date >= $2::date)
 				  AND ws.deleted_at IS NULL
 				LIMIT 1
@@ -580,9 +580,9 @@ func (r *AttendanceRepository) GetTodayScheduleInfo(employeeID int, date string,
 				SELECT COUNT(*)
 				FROM employee_schedules es
 				JOIN work_schedules ws ON %s = ws.id
-				JOIN employees e ON (es.user_id = e.user_id OR es.user_id = e.id)
+				JOIN employees e ON es.employee_id = e.id
 				WHERE (e.id = $1 OR e.user_id = $1)
-				  AND (es.start_date::date <= $2::date)
+				  AND (es.effective_date::date <= $2::date)
 				  AND (es.end_date IS NULL OR es.end_date::date >= $2::date)
 				  AND ws.deleted_at IS NULL
 			`, shiftCol)

@@ -12,6 +12,7 @@ type OutgoingLetter struct {
 	Subject               string     `db:"subject" json:"subject"`
 	LetterDate            string     `db:"letter_date" json:"letter_date"`
 	VariableValues        *string    `db:"variable_values" json:"variable_values"` // JSON
+	TemplateSnapshot      *string    `db:"template_snapshot" json:"template_snapshot,omitempty"` // Immutable template JSON snapshot
 	RenderedHTML          *string    `db:"rendered_html" json:"rendered_html"`
 	PdfPath               *string    `db:"pdf_path" json:"pdf_path"`
 	Attachments           *string    `db:"attachments" json:"attachments"` // JSON

@@ -13,6 +13,8 @@ type Leave struct {
 	HalfDayType          *string    `db:"half_day_type" json:"half_day_type"` // am/pm
 	Reason               string     `db:"reason" json:"reason"`
 	Attachment           *string    `db:"attachment" json:"attachment"`
+	LetterSource         *string    `db:"letter_source" json:"letter_source"` // none, upload, outgoing_letter, incoming_letter
+	LetterRefID          *int       `db:"letter_ref_id" json:"letter_ref_id"`
 	EmergencyContact     *string    `db:"emergency_contact" json:"emergency_contact"`
 	EmergencyPhone       *string    `db:"emergency_phone" json:"emergency_phone"`
 	DelegationTo         *int       `db:"delegation_to" json:"delegation_to"`
@@ -37,4 +39,15 @@ type Leave struct {
 	LeaveTypeName        *string    `db:"leave_type_name" json:"leave_type_name,omitempty"`
 	ApprovedByName       *string    `db:"approved_by_name" json:"approved_by_name,omitempty"`
 	DelegationToName     *string    `db:"delegation_to_name" json:"delegation_to_name,omitempty"`
+	LetterNumber         *string    `db:"letter_number" json:"letter_number,omitempty"`
+	LetterSubject        *string    `db:"letter_subject" json:"letter_subject,omitempty"`
+}
+
+type LeaveAvailableLetter struct {
+	Source  string `db:"source" json:"source"`   // outgoing_letter | incoming_letter
+	ID      int    `db:"id" json:"id"`
+	Number  string `db:"number" json:"number"`
+	Subject string `db:"subject" json:"subject"`
+	Date    string `db:"date" json:"date"`
+	Status  string `db:"status" json:"status"`
 }

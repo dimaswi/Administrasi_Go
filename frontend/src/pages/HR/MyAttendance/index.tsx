@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import HrLayout from '@/layouts/hr-layout';
 import { useAuth } from '@/contexts/AuthContext';
 import api, { getApiUrl } from '@/lib/api';
@@ -40,6 +41,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { LeaveLetterAttachmentPicker, LeaveLetterBadge, type LeaveLetterValue } from '@/components/LeaveLetterAttachmentPicker';
 import {
   Select,
   SelectContent,
@@ -108,6 +110,7 @@ const LiveClockBadge = React.memo(function LiveClockBadge() {
 });
 
 export default function MyAttendancePortal() {
+  const navigate = useNavigate();
   const { user } = useAuth();
 
   // Employee details
@@ -183,6 +186,12 @@ export default function MyAttendancePortal() {
     reason: '',
     emergency_phone: '',
     delegation_to: '',
+  });
+  const [leaveLetter, setLeaveLetter] = useState<LeaveLetterValue>({
+    letter_source: 'none',
+    letter_ref_id: null,
+    attachment: null,
+    attachment_name: null,
   });
 
   // Haversine formula for client-side geofencing distance check
@@ -748,6 +757,12 @@ export default function MyAttendancePortal() {
         end_date: leaveForm.end_date,
         total_days: totalDays > 0 ? totalDays : 1,
         reason: leaveForm.reason.trim(),
+        attachment: leaveLetter.letter_source === 'upload' ? leaveLetter.attachment : null,
+        letter_source: leaveLetter.letter_source === 'none' ? null : leaveLetter.letter_source,
+        letter_ref_id:
+          leaveLetter.letter_source === 'outgoing_letter' || leaveLetter.letter_source === 'incoming_letter'
+            ? leaveLetter.letter_ref_id
+            : null,
         emergency_phone: leaveForm.emergency_phone.trim() || null,
         delegation_to: leaveForm.delegation_to ? parseInt(leaveForm.delegation_to) : null,
         status: 'pending',
@@ -765,6 +780,7 @@ export default function MyAttendancePortal() {
         emergency_phone: '',
         delegation_to: '',
       });
+      setLeaveLetter({ letter_source: 'none', letter_ref_id: null, attachment: null, attachment_name: null });
       fetchLeaveHistory();
     } catch (err: any) {
       toast.error(err?.response?.data?.error || 'Gagal mengirim pengajuan cuti.');
@@ -822,11 +838,19 @@ export default function MyAttendancePortal() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h1 className="text-[14px] font-bold tracking-[-0.015em] text-[var(--ink)] truncate">
-                    Dashboard Presensi
+                    Portal Presensi
                   </h1>
                   <Badge variant="secondary" className="rounded-[4px] border border-[var(--line)] bg-[var(--rail)] text-[var(--ink-2)] font-mono text-[10.5px] font-medium py-0.5 px-1.5">
                     {employee?.position || 'Karyawan'}
                   </Badge>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/hr/presensi-qr')}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] border border-[var(--wa)]/30 bg-[var(--wa-tint)] text-[var(--wa)] text-[10.5px] font-semibold hover:opacity-85 cursor-pointer"
+                    title="Presensi tanpa GPS dengan memindai QR dinamis di lokasi"
+                  >
+                    <QrCode className="size-3" /> QR Kiosk (Tanpa GPS)
+                  </button>
                 </div>
                 <p className="text-[11.5px] text-[var(--ink-3)] font-mono truncate mt-0.5">
                   <span className="font-sans font-semibold text-[var(--ink)]">{employee ? `${employee.first_name} ${employee.last_name || ''}` : user?.name || 'Pegawai'}</span> • NIK {employee?.nik || employee?.employee_id || '-'}
@@ -2067,6 +2091,19 @@ export default function MyAttendancePortal() {
                               {leave.reason}
                             </p>
                           )}
+
+                          {(leave.attachment || leave.letter_ref_id) && (
+                            <div className="pt-0.5">
+                              <LeaveLetterBadge
+                                compact
+                                attachment={leave.attachment}
+                                letterSource={leave.letter_source}
+                                letterRefId={leave.letter_ref_id}
+                                letterNumber={leave.letter_number}
+                                letterSubject={leave.letter_subject}
+                              />
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -2083,6 +2120,7 @@ export default function MyAttendancePortal() {
                             <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Selesai</th>
                             <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)] text-center">Durasi</th>
                             <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Alasan</th>
+                            <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)] border-r border-r-[var(--hover)]">Surat</th>
                             <th className="h-9 px-3.5 text-[11px] font-semibold text-[var(--ink-2)] border-b border-[var(--line)]">Status</th>
                           </tr>
                         </thead>
@@ -2103,6 +2141,16 @@ export default function MyAttendancePortal() {
                               </td>
                               <td className="h-[38px] py-1.5 px-3.5 text-[var(--ink-2)] max-w-xs truncate border-b border-[var(--line)] border-r border-r-[var(--hover)]" title={leave.reason || ''}>
                                 {leave.reason || '-'}
+                              </td>
+                              <td className="h-[38px] py-1.5 px-3.5 whitespace-nowrap border-b border-[var(--line)] border-r border-r-[var(--hover)]">
+                                <LeaveLetterBadge
+                                  compact
+                                  attachment={leave.attachment}
+                                  letterSource={leave.letter_source}
+                                  letterRefId={leave.letter_ref_id}
+                                  letterNumber={leave.letter_number}
+                                  letterSubject={leave.letter_subject}
+                                />
                               </td>
                               <td className="h-[38px] py-1.5 px-3.5 whitespace-nowrap border-b border-[var(--line)]">
                                 <Badge
@@ -2830,6 +2878,10 @@ export default function MyAttendancePortal() {
                   className="text-xs min-h-[65px]"
                   required
                 />
+              </div>
+
+              <div className="sm:col-span-2">
+                <LeaveLetterAttachmentPicker value={leaveLetter} onChange={setLeaveLetter} />
               </div>
 
               <div className="space-y-1">

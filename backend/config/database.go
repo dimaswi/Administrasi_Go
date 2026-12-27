@@ -201,6 +201,198 @@ func ConnectDB(cfg DBConfig) *sqlx.DB {
 		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
+
+	-- 1. Notifications
+	CREATE TABLE IF NOT EXISTS notifications (
+		id SERIAL PRIMARY KEY,
+		user_id INT NOT NULL,
+		title VARCHAR(255) NOT NULL,
+		message TEXT,
+		type VARCHAR(50) NOT NULL DEFAULT 'info',
+		link VARCHAR(255),
+		is_read BOOLEAN NOT NULL DEFAULT FALSE,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 2. Leave Balances
+	CREATE TABLE IF NOT EXISTS leave_balances (
+		id SERIAL PRIMARY KEY,
+		employee_id INT NOT NULL,
+		leave_type_id INT NOT NULL,
+		year INT NOT NULL,
+		quota INT NOT NULL DEFAULT 12,
+		carry_over INT NOT NULL DEFAULT 0,
+		used INT NOT NULL DEFAULT 0,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE (employee_id, leave_type_id, year)
+	);
+
+	-- 3. Overtime Requests & Attendance Corrections
+	CREATE TABLE IF NOT EXISTS overtime_requests (
+		id SERIAL PRIMARY KEY,
+		employee_id INT NOT NULL,
+		date DATE NOT NULL,
+		start_time VARCHAR(10) NOT NULL,
+		end_time VARCHAR(10) NOT NULL,
+		duration_hours NUMERIC(5,2) NOT NULL DEFAULT 0,
+		reason TEXT NOT NULL,
+		status VARCHAR(30) NOT NULL DEFAULT 'pending',
+		approved_by INT,
+		approved_at TIMESTAMP,
+		approval_notes TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE TABLE IF NOT EXISTS attendance_corrections (
+		id SERIAL PRIMARY KEY,
+		employee_id INT NOT NULL,
+		attendance_id INT,
+		date DATE NOT NULL,
+		correction_type VARCHAR(30) NOT NULL DEFAULT 'both',
+		requested_clock_in VARCHAR(10),
+		requested_clock_out VARCHAR(10),
+		reason TEXT NOT NULL,
+		status VARCHAR(30) NOT NULL DEFAULT 'pending',
+		approved_by INT,
+		approved_at TIMESTAMP,
+		approval_notes TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 4. Employee Credentials (STR, SIP, SIK, Kontrak, Sertifikat)
+	CREATE TABLE IF NOT EXISTS employee_license_credentials (
+		id SERIAL PRIMARY KEY,
+		employee_id INT NOT NULL,
+		credential_type VARCHAR(50) NOT NULL,
+		document_number VARCHAR(150) NOT NULL,
+		issuer VARCHAR(255),
+		issue_date DATE,
+		expiry_date DATE,
+		file_path VARCHAR(255),
+		notes TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 5. Document Repository (SOP, SK, Akreditasi)
+	CREATE TABLE IF NOT EXISTS document_repositories (
+		id SERIAL PRIMARY KEY,
+		document_number VARCHAR(100),
+		title VARCHAR(255) NOT NULL,
+		category VARCHAR(50) NOT NULL DEFAULT 'SOP',
+		organization_unit_id INT,
+		version VARCHAR(30) DEFAULT '1.0',
+		effective_date DATE,
+		description TEXT,
+		file_path VARCHAR(255),
+		file_name VARCHAR(255),
+		file_size BIGINT DEFAULT 0,
+		uploaded_by INT,
+		is_public BOOLEAN NOT NULL DEFAULT TRUE,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 6. Audit Logs
+	CREATE TABLE IF NOT EXISTS audit_logs (
+		id SERIAL PRIMARY KEY,
+		user_id INT,
+		user_name VARCHAR(255),
+		method VARCHAR(15) NOT NULL,
+		path VARCHAR(500) NOT NULL,
+		module VARCHAR(100),
+		action VARCHAR(100),
+		status_code INT NOT NULL DEFAULT 200,
+		ip_address VARCHAR(100),
+		summary TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 7. Payroll Lite
+	CREATE TABLE IF NOT EXISTS payroll_periods (
+		id SERIAL PRIMARY KEY,
+		name VARCHAR(150) NOT NULL,
+		month INT NOT NULL,
+		year INT NOT NULL,
+		status VARCHAR(30) NOT NULL DEFAULT 'draft',
+		notes TEXT,
+		created_by INT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE (month, year)
+	);
+
+	CREATE TABLE IF NOT EXISTS payroll_items (
+		id SERIAL PRIMARY KEY,
+		period_id INT NOT NULL,
+		employee_id INT NOT NULL,
+		base_salary NUMERIC(15,2) NOT NULL DEFAULT 0,
+		allowance NUMERIC(15,2) NOT NULL DEFAULT 0,
+		overtime_pay NUMERIC(15,2) NOT NULL DEFAULT 0,
+		bonus NUMERIC(15,2) NOT NULL DEFAULT 0,
+		late_deduction NUMERIC(15,2) NOT NULL DEFAULT 0,
+		bpjs_deduction NUMERIC(15,2) NOT NULL DEFAULT 0,
+		other_deduction NUMERIC(15,2) NOT NULL DEFAULT 0,
+		net_salary NUMERIC(15,2) NOT NULL DEFAULT 0,
+		present_days INT NOT NULL DEFAULT 0,
+		late_count INT NOT NULL DEFAULT 0,
+		overtime_hours NUMERIC(6,2) NOT NULL DEFAULT 0,
+		leave_days INT NOT NULL DEFAULT 0,
+		notes TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE (period_id, employee_id)
+	);
+
+	-- 8. Leave Letter Attachment / Embed Columns
+	ALTER TABLE leaves ADD COLUMN IF NOT EXISTS letter_source VARCHAR(30);
+	ALTER TABLE leaves ADD COLUMN IF NOT EXISTS letter_ref_id INT;
+
+	-- 9. Multi-Target Notifications & Per-User Read Tracking
+	ALTER TABLE notifications ADD COLUMN IF NOT EXISTS target_user_ids JSONB NOT NULL DEFAULT '[]'::jsonb;
+	CREATE INDEX IF NOT EXISTS idx_notifications_target_user_ids ON notifications USING GIN (target_user_ids);
+	CREATE TABLE IF NOT EXISTS notification_reads (
+		notification_id INT NOT NULL,
+		user_id INT NOT NULL,
+		read_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (notification_id, user_id)
+	);
+
+	-- 10. Dynamic Payroll Columns & Custom Components
+	CREATE TABLE IF NOT EXISTS payroll_columns (
+		id SERIAL PRIMARY KEY,
+		code VARCHAR(60) NOT NULL UNIQUE,
+		name VARCHAR(120) NOT NULL,
+		kind VARCHAR(20) NOT NULL DEFAULT 'earning',
+		sort_order INT NOT NULL DEFAULT 0,
+		is_active BOOLEAN NOT NULL DEFAULT TRUE,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+	ALTER TABLE payroll_items ADD COLUMN IF NOT EXISTS custom_components JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+	-- 11. Immutable Template Snapshot for Outgoing Letters
+	ALTER TABLE outgoing_letters ADD COLUMN IF NOT EXISTS template_snapshot JSONB;
+	UPDATE outgoing_letters ol
+	SET template_snapshot = jsonb_build_object(
+		'id', dt.id,
+		'name', dt.name,
+		'code', dt.code,
+		'category', dt.category,
+		'numbering_format', dt.numbering_format,
+		'template_type', dt.template_type,
+		'page_settings', dt.page_settings,
+		'header_settings', dt.header_settings,
+		'content_blocks', dt.content_blocks,
+		'footer_settings', dt.footer_settings,
+		'signature_settings', dt.signature_settings,
+		'variables', dt.variables
+	)
+	FROM document_templates dt
+	WHERE ol.template_id = dt.id
+	  AND ol.template_snapshot IS NULL;
 	`
 	if _, err := db.Exec(initSchema); err != nil {
 		log.Printf("Warning: Failed to auto-migrate schema/seed: %v", err)

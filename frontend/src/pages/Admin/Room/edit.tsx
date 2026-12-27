@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { DoorOpen, Loader2 } from 'lucide-react';
-import { FormCard } from '@/components/ui/form-card';
+import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
 
 export default function RoomEdit() {
@@ -100,11 +100,14 @@ export default function RoomEdit() {
                 submitText="Simpan Perubahan"
                 onCancel={() => navigate('/admin/rooms')}
             >
-                <div className="space-y-5">
+                <FormSection
+                    title="Identitas & Lokasi Ruangan"
+                    description="Perbarui kode, nama ruangan, lokasi gedung, lantai, dan kapasitas peserta"
+                >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="code" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Kode Ruangan <span className="text-rose-500">*</span>
+                            <Label htmlFor="code">
+                                Kode Ruangan <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <Input 
                                 id="code" 
@@ -113,12 +116,12 @@ export default function RoomEdit() {
                                 value={formData.code} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: R-01"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm font-mono"
+                                className="h-9 text-sm font-mono"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="name" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Nama Ruangan <span className="text-rose-500">*</span>
+                            <Label htmlFor="name">
+                                Nama Ruangan <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <Input 
                                 id="name" 
@@ -127,42 +130,36 @@ export default function RoomEdit() {
                                 value={formData.name} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: Ruang Rapat Utama"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="h-9 text-sm"
                             />
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="building" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Gedung / Lokasi
-                            </Label>
+                            <Label htmlFor="building">Gedung / Lokasi</Label>
                             <Input 
                                 id="building" 
                                 name="building" 
                                 value={formData.building} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: Gedung A"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="h-9 text-sm"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="floor" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Lantai
-                            </Label>
+                            <Label htmlFor="floor">Lantai</Label>
                             <Input 
                                 id="floor" 
                                 name="floor" 
                                 value={formData.floor} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: Lantai 2"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="h-9 text-sm"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="capacity" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Kapasitas (Orang)
-                            </Label>
+                            <Label htmlFor="capacity">Kapasitas (Orang)</Label>
                             <Input 
                                 id="capacity" 
                                 name="capacity" 
@@ -170,13 +167,18 @@ export default function RoomEdit() {
                                 value={formData.capacity} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: 20"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm font-mono"
+                                className="h-9 text-sm font-mono"
                             />
                         </div>
                     </div>
+                </FormSection>
 
+                <FormSection
+                    title="Fasilitas & Status Operasional"
+                    description="Kelola daftar sarana ruangan, catatan tambahan, dan status aktif"
+                >
                     <div className="space-y-1.5">
-                        <Label htmlFor="facilities" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
+                        <Label htmlFor="facilities">
                             Fasilitas
                         </Label>
                         <Textarea 
@@ -220,7 +222,7 @@ export default function RoomEdit() {
                             onCheckedChange={handleSwitchChange}
                         />
                     </div>
-                </div>
+                </FormSection>
             </FormCard>
         </AdminLayout>
     );

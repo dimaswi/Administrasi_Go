@@ -38,8 +38,17 @@ import {
     ArrowUpDown,
     ArrowUp,
     ArrowDown,
+    Download,
+    Printer,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { exportToExcelCSV, exportToPrintPDF } from "@/lib/export";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // ============ Types ============
 
@@ -303,6 +312,69 @@ export function IndexPage<T extends { id: number | string }>({
 
                         {/* Extra Toolbar Actions */}
                         {headerExtra}
+
+                        {/* Universal Export Excel / PDF Button */}
+                        {!tableContent && sortedData.length > 0 && (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger
+                                    render={
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-8 rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] text-[12px] font-medium gap-1.5 px-2.5 text-[var(--ink)] hover:bg-[var(--subtle)] shadow-none"
+                                            title="Export data tabel"
+                                        >
+                                            <Download className="size-3.5" />
+                                            <span className="hidden sm:inline">Export</span>
+                                        </Button>
+                                    }
+                                />
+                                <DropdownMenuContent align="end" className="w-44 rounded-[6px] border border-[var(--line-strong)] bg-[var(--canvas)] p-1 shadow-[0_10px_24px_rgba(24,23,21,0.12)]">
+                                    <DropdownMenuItem
+                                        className="cursor-pointer rounded-[4px] text-[12px] gap-2"
+                                        onClick={() => {
+                                            const exportCols = columns
+                                                .filter((c) => c.label && !['actions', 'aksi'].includes(c.key.toLowerCase()))
+                                                .map((c) => ({
+                                                    header: c.label,
+                                                    accessor: (item: T) => {
+                                                        const raw = (item as any)[c.key];
+                                                        if (raw === null || raw === undefined) return '-';
+                                                        if (typeof raw === 'object') return raw.name || raw.title || JSON.stringify(raw);
+                                                        return raw;
+                                                    },
+                                                }));
+                                            const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                                            exportToExcelCSV(`${slug}.csv`, exportCols, sortedData);
+                                        }}
+                                    >
+                                        <Download className="size-3.5 text-[var(--wa)]" />
+                                        Export Excel (.csv)
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        className="cursor-pointer rounded-[4px] text-[12px] gap-2"
+                                        onClick={() => {
+                                            const exportCols = columns
+                                                .filter((c) => c.label && !['actions', 'aksi'].includes(c.key.toLowerCase()))
+                                                .map((c) => ({
+                                                    header: c.label,
+                                                    accessor: (item: T) => {
+                                                        const raw = (item as any)[c.key];
+                                                        if (raw === null || raw === undefined) return '-';
+                                                        if (typeof raw === 'object') return raw.name || raw.title || JSON.stringify(raw);
+                                                        return raw;
+                                                    },
+                                                }));
+                                            exportToPrintPDF(title, description || 'Laporan Data', exportCols, sortedData);
+                                        }}
+                                    >
+                                        <Printer className="size-3.5 text-[var(--ink-2)]" />
+                                        Cetak / PDF
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        )}
 
                         {/* Filter Trigger Button */}
                         {filterFields && filterFields.length > 0 && (

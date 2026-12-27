@@ -31,7 +31,7 @@ func (h *EmployeeScheduleHandler) GetAll(c *gin.Context) {
 	}
 
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch schedules"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch schedules: " + err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, schedules)

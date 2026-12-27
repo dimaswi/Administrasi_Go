@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'sonner';
 
 // Base URL detection:
 // - If VITE_API_URL is explicitly set, use it.
@@ -31,12 +32,28 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error.response?.status;
+    const method = (error.config?.method || 'get').toLowerCase();
     const isLoginRequest = error.config?.url?.includes('/auth/login');
     const isOnLoginPage = window.location.pathname === '/login';
-    if (error.response?.status === 401 && !isLoginRequest && !isOnLoginPage) {
+    const isSilent = Boolean(error.config?.headers?.['X-Silent-Error']);
+
+    if (status === 401 && !isLoginRequest && !isOnLoginPage) {
       localStorage.removeItem('token');
       window.location.href = '/login';
+      return Promise.reject(error);
     }
+
+    if (!axios.isCancel(error) && !isSilent && !isLoginRequest) {
+      const isMutation = ['post', 'put', 'patch', 'delete'].includes(method);
+      const shouldToast = isMutation || status === 403 || (status && status >= 500) || !error.response;
+      if (shouldToast) {
+        const serverMsg = error.response?.data?.error || error.response?.data?.message;
+        const msg = serverMsg || (status ? `Permintaan gagal (HTTP ${status})` : 'Gagal terhubung ke server');
+        toast.error(msg, { id: 'global-api-error' });
+      }
+    }
+
     return Promise.reject(error);
   }
 );

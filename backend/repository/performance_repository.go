@@ -138,7 +138,7 @@ func (r *PerformanceRepository) DeletePeriod(id int) error {
 
 // ==================== Performance Reviews ====================
 
-func (r *PerformanceRepository) GetAllReviews(search string, periodID int, status string, viewerUserID *int) ([]models.PerformanceReview, error) {
+func (r *PerformanceRepository) GetAllReviews(search string, periodID int, status string, viewerUserID *int, scope string) ([]models.PerformanceReview, error) {
 	query := `
 		SELECT 
 			pr.id, pr.employee_id,
@@ -196,21 +196,42 @@ func (r *PerformanceRepository) GetAllReviews(search string, periodID int, statu
 		argIdx++
 	}
 	if viewerUserID != nil {
-		query += fmt.Sprintf(` AND (
-			e.user_id = $%d
-			OR pr.reviewer_id = $%d
-			OR e.organization_unit_id IN (
-				WITH RECURSIVE sub_units AS (
-					SELECT id FROM organization_units WHERE head_id = $%d
-					UNION ALL
-					SELECT ou.id FROM organization_units ou
-					INNER JOIN sub_units su ON ou.parent_id = su.id
+		if scope == "mine" {
+			query += fmt.Sprintf(" AND e.user_id = $%d", argIdx)
+			args = append(args, *viewerUserID)
+			argIdx++
+		} else if scope == "team" {
+			query += fmt.Sprintf(` AND e.user_id != $%d AND (
+				pr.reviewer_id = $%d
+				OR e.organization_unit_id IN (
+					WITH RECURSIVE sub_units AS (
+						SELECT id FROM organization_units WHERE head_id = $%d
+						UNION ALL
+						SELECT ou.id FROM organization_units ou
+						INNER JOIN sub_units su ON ou.parent_id = su.id
+					)
+					SELECT id FROM sub_units
 				)
-				SELECT id FROM sub_units
-			)
-		)`, argIdx, argIdx, argIdx)
-		args = append(args, *viewerUserID)
-		argIdx++
+			)`, argIdx, argIdx, argIdx)
+			args = append(args, *viewerUserID)
+			argIdx++
+		} else {
+			query += fmt.Sprintf(` AND (
+				e.user_id = $%d
+				OR pr.reviewer_id = $%d
+				OR e.organization_unit_id IN (
+					WITH RECURSIVE sub_units AS (
+						SELECT id FROM organization_units WHERE head_id = $%d
+						UNION ALL
+						SELECT ou.id FROM organization_units ou
+						INNER JOIN sub_units su ON ou.parent_id = su.id
+					)
+					SELECT id FROM sub_units
+				)
+			)`, argIdx, argIdx, argIdx)
+			args = append(args, *viewerUserID)
+			argIdx++
+		}
 	}
 
 	query += " ORDER BY pr.updated_at DESC"

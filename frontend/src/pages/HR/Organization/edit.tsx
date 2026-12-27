@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { SearchableSelect } from '@/components/SearchableSelect';
 import { Building2 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
-import { FormCard } from '@/components/ui/form-card';
+import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
@@ -125,11 +125,14 @@ export default function OrganizationEdit() {
                 submitText="Simpan Perubahan"
                 onCancel={() => navigate('/hr/organizations')}
             >
-                <div className="space-y-5">
+                <FormSection
+                    title="Identitas Unit Organisasi"
+                    description="Perbarui kode, nama unit, dan keterangan deskripsi departemen atau divisi"
+                >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="code" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Kode Unit <span className="text-rose-500">*</span>
+                            <Label htmlFor="code">
+                                Kode Unit <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <Input 
                                 id="code" 
@@ -138,12 +141,12 @@ export default function OrganizationEdit() {
                                 onChange={handleChange} 
                                 required 
                                 placeholder="Contoh: DIR, HRD, IT" 
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm font-mono" 
+                                className="h-9 text-sm font-mono" 
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="name" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Nama Unit <span className="text-rose-500">*</span>
+                            <Label htmlFor="name">
+                                Nama Unit <span className="text-[var(--danger)]">*</span>
                             </Label>
                             <Input 
                                 id="name" 
@@ -152,15 +155,13 @@ export default function OrganizationEdit() {
                                 onChange={handleChange} 
                                 required 
                                 placeholder="Contoh: Divisi Keuangan" 
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm" 
+                                className="h-9 text-sm" 
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="description" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Deskripsi
-                        </Label>
+                        <Label htmlFor="description">Deskripsi</Label>
                         <Textarea 
                             id="description" 
                             name="description" 
@@ -168,15 +169,18 @@ export default function OrganizationEdit() {
                             onChange={handleChange} 
                             rows={3} 
                             placeholder="Penjelasan singkat mengenai unit ini..." 
-                            className="rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm" 
+                            className="text-sm" 
                         />
                     </div>
+                </FormSection>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-neutral-200 dark:border-neutral-800 pt-4">
+                <FormSection
+                    title="Struktur Hierarki & Pimpinan"
+                    description="Atur level organisasi, unit atasan (parent), kepala unit, dan status aktif"
+                >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="level" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Tingkat Hierarki (Level)
-                            </Label>
+                            <Label htmlFor="level">Tingkat Hierarki (Level)</Label>
                             <SearchableSelect
                                 value={formData.level}
                                 onValueChange={(val) => handleSelectChange('level', val)}
@@ -190,9 +194,7 @@ export default function OrganizationEdit() {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="parent_id" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Induk Unit (Parent)
-                            </Label>
+                            <Label htmlFor="parent_id">Induk Unit (Parent)</Label>
                             <SearchableSelect
                                 value={formData.parent_id}
                                 onValueChange={(val) => handleSelectChange('parent_id', val)}
@@ -227,7 +229,7 @@ export default function OrganizationEdit() {
                             />
                         </div>
                     </div>
-                </div>
+                </FormSection>
             </FormCard>
 
             <ConfirmDialog

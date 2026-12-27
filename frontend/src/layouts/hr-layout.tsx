@@ -42,6 +42,7 @@ import {
   ChevronsUpDown,
   Users,
   LayoutDashboard,
+  Clock,
   Settings2,
   LogOut,
   ChevronRight,
@@ -93,6 +94,7 @@ import AppLogoIcon from '@/components/AppLogoIcon';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { EmployeeSearchDialog } from '@/components/EmployeeSearchDialog';
+import { NotificationBell } from '@/components/NotificationBell';
 
 // --- Workspace Switcher ---
 const workspaces = [
@@ -203,10 +205,20 @@ function WorkspaceSwitcherHR() {
 // --- Navigation ---
 const navItems = [
   {
-    title: 'Dashboard Presensi',
+    title: 'Dashboard HR',
     href: '/hr/dashboard',
     icon: LayoutDashboard,
     permission: 'dashboard.view',
+  },
+  {
+    title: 'Presensi',
+    href: '/hr/presensi',
+    icon: Clock,
+    children: [
+      { title: 'Portal Presensi (GPS)', href: '/hr/presensi' },
+      { title: 'Scan QR Kiosk (Tanpa GPS)', href: '/hr/presensi-qr' },
+      { title: 'Layar Kiosk QR (Monitor)', href: '/hr/kiosk-qr', permission: 'attendance.kiosk_display' },
+    ],
   },
   {
     title: 'Karyawan',
@@ -217,7 +229,10 @@ const navItems = [
       { title: 'Jadwal Karyawan', href: '/hr/rosters/planner', permission: 'roster.view' },
       { title: 'Tukar Shift', href: '/hr/shift-exchanges', permission: 'shift_exchange.view' },
       { title: 'Riwayat Absensi (Admin)', href: '/hr/attendances', permission: 'attendance.view' },
+      { title: 'Lembur & Koreksi', href: '/hr/overtime-corrections', permission: 'overtime.view' },
       { title: 'Izin & Cuti Karyawan', href: '/hr/leaves', permission: 'leave.view' },
+      { title: 'Saldo Cuti Tahunan', href: '/hr/leave-balances', permission: 'leave_balance.view' },
+      { title: 'STR, SIP & Kontrak', href: '/hr/credentials', permission: 'credential.view' },
     ],
   },
   {
@@ -225,6 +240,18 @@ const navItems = [
     href: '/hr/reports/attendance',
     icon: FileSpreadsheet,
     permission: 'report.view',
+  },
+  {
+    title: 'Penggajian Lite',
+    href: '/hr/payroll',
+    icon: FileSpreadsheet,
+    permission: 'payroll.view',
+  },
+  {
+    title: 'Audit Log',
+    href: '/audit-logs',
+    icon: Settings2,
+    permission: 'audit_log.view',
   },
   {
     title: 'Training',
@@ -237,10 +264,11 @@ const navItems = [
   },
   {
     title: 'Kinerja',
-    href: '/hr/performance-reviews',
+    href: '/hr/my-performance',
     icon: Award,
     children: [
-      { title: 'Penilaian Kinerja', href: '/hr/performance-reviews', permission: 'performance_review.view' },
+      { title: 'Penilaian Saya', href: '/hr/my-performance' },
+      { title: 'Penilaian Tim / Penguji', href: '/hr/performance-reviews', permission: 'performance_review.manager_review' },
       { title: '360 Feedback', href: '/hr/feedback360', permission: 'feedback_360.view' },
       { title: 'Kalibrasi', href: '/hr/calibration', permission: 'calibration.view' },
       { title: 'Periode Penilaian', href: '/hr/performance-periods', permission: 'performance_period.view' },
@@ -424,17 +452,18 @@ function NavUser() {
             <ChevronsUpDown className="ml-auto size-4 text-neutral-400 shrink-0 group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>} />
           <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-none border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 shadow-none"
+            className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-[7px] border border-[var(--line-strong)] bg-[var(--canvas)] shadow-[0_12px_28px_rgba(24,23,21,0.14)] p-1.5"
             align="end"
             side={isCollapsed ? 'right' : 'top'}
+            sideOffset={6}
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
-                  <div className="h-8 w-8 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
-                  <div className="grid flex-1">
-                    <span className="truncate font-semibold text-neutral-900 dark:text-neutral-100">{name}</span>
-                    <span className="truncate text-xs text-neutral-500 font-mono">{nipOrEmail}</span>
+                <div className="flex items-center gap-2.5 px-2 py-1.5 text-left text-sm">
+                  <div className="size-8 rounded-[6px] bg-[var(--wa)] text-white flex items-center justify-center font-semibold text-xs shrink-0">{initials}</div>
+                  <div className="grid flex-1 min-w-0">
+                    <span className="truncate text-[12.5px] font-semibold text-[var(--ink)]">{name}</span>
+                    <span className="truncate text-[11px] text-[var(--ink-3)] font-mono">{nipOrEmail}</span>
                   </div>
                 </div>
               </DropdownMenuLabel>
@@ -443,17 +472,17 @@ function NavUser() {
             {canAccessSettings && (
               <>
                 <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => navigate('/admin/settings')} className="cursor-pointer rounded-none">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings
+                  <DropdownMenuItem onClick={() => navigate('/settings', { state: { module: 'hr' } })} className="cursor-pointer rounded-[5px]">
+                    <Settings className="mr-2 size-4 text-[var(--ink-2)]" />
+                    Pengaturan
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
               </>
             )}
-            <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive rounded-none">
-              <LogOut className="mr-2 h-4 w-4" />
-              Log out
+            <DropdownMenuItem onClick={logout} className="cursor-pointer text-[var(--danger)] focus:text-[var(--danger)] rounded-[5px]">
+              <LogOut className="mr-2 size-4" />
+              Keluar
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -472,7 +501,48 @@ function HrBreadcrumbs() {
     ];
 
     if (path === '/hr/dashboard' || path === '/hr') {
-      list.push({ title: 'Dashboard Presensi' });
+      list.push({ title: 'Dashboard HR' });
+      return list;
+    }
+    if (path.startsWith('/hr/presensi-qr')) {
+      list.push({ title: 'Presensi QR Kiosk (Tanpa GPS)' });
+      return list;
+    }
+    if (path.startsWith('/hr/presensi')) {
+      list.push({ title: 'Portal Presensi' });
+      return list;
+    }
+    if (path.startsWith('/hr/kiosk-qr')) {
+      list.push({ title: 'Layar Kiosk QR' });
+      return list;
+    }
+
+    if (path.startsWith('/settings')) {
+      list.push({ title: 'Pengaturan' });
+      return list;
+    }
+    if (path.startsWith('/approvals')) {
+      list.push({ title: 'Pusat Persetujuan' });
+      return list;
+    }
+    if (path.startsWith('/audit-logs')) {
+      list.push({ title: 'Audit Log' });
+      return list;
+    }
+    if (path.startsWith('/hr/leave-balances')) {
+      list.push({ title: 'Saldo Cuti Tahunan' });
+      return list;
+    }
+    if (path.startsWith('/hr/overtime-corrections')) {
+      list.push({ title: 'Lembur & Koreksi Absensi' });
+      return list;
+    }
+    if (path.startsWith('/hr/credentials')) {
+      list.push({ title: 'STR, SIP & Kontrak' });
+      return list;
+    }
+    if (path.startsWith('/hr/payroll')) {
+      list.push({ title: 'Penggajian Lite' });
       return list;
     }
 
@@ -574,9 +644,20 @@ function HrBreadcrumbs() {
     }
 
     // 3. Kinerja
+    if (path.startsWith('/hr/my-performance')) {
+      list.push({
+        title: 'Penilaian Saya',
+        href: path === '/hr/my-performance' ? undefined : '/hr/my-performance',
+      });
+      if (path !== '/hr/my-performance') {
+        list.push({ title: 'Detail' });
+      }
+      return list;
+    }
+
     if (path.startsWith('/hr/performance-reviews')) {
       list.push({
-        title: 'Penilaian Kinerja',
+        title: 'Penilaian Tim / Penguji',
         href: path === '/hr/performance-reviews' ? undefined : '/hr/performance-reviews',
       });
       if (path === '/hr/performance-reviews/create') {
@@ -731,6 +812,13 @@ function HrBreadcrumbs() {
 
 // --- Layout ---
 export default function HrLayout({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
+  React.useEffect(() => {
+    if (!location.pathname.startsWith('/settings') && !location.pathname.startsWith('/approvals') && !location.pathname.startsWith('/audit-logs')) {
+      sessionStorage.setItem('active_module', 'hr');
+    }
+  }, [location.pathname]);
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
@@ -756,6 +844,7 @@ export default function HrLayout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <EmployeeSearchDialog />
+            <NotificationBell module="hr" />
             <ThemeToggle />
           </div>
         </header>

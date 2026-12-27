@@ -120,13 +120,72 @@ func (h *TrainingHandler) GetEmployeeTrainingByID(c *gin.Context) {
 	c.JSON(http.StatusOK, et)
 }
 
+type employeeTrainingInput struct {
+	EmployeeID        int      `json:"employee_id"`
+	TrainingID        int      `json:"training_id"`
+	Status            string   `json:"status"`
+	StartDate         *string  `json:"start_date"`
+	EndDate           *string  `json:"end_date"`
+	CompletionDate    *string  `json:"completion_date"`
+	Score             *float64 `json:"score"`
+	Grade             *string  `json:"grade"`
+	CertificateNumber *string  `json:"certificate_number"`
+	CertificatePath   *string  `json:"certificate_path"`
+	CertificateExpiry *string  `json:"certificate_expiry"`
+	Feedback          *string  `json:"feedback"`
+	Rating            *int     `json:"rating"`
+	Notes             *string  `json:"notes"`
+	ApprovedBy        *int     `json:"approved_by"`
+}
+
+func (in *employeeTrainingInput) toModel() (*models.EmployeeTraining, error) {
+	startDate, err := parseFlexDatePtr(in.StartDate)
+	if err != nil {
+		return nil, err
+	}
+	endDate, err := parseFlexDatePtr(in.EndDate)
+	if err != nil {
+		return nil, err
+	}
+	completionDate, err := parseFlexDatePtr(in.CompletionDate)
+	if err != nil {
+		return nil, err
+	}
+	certificateExpiry, err := parseFlexDatePtr(in.CertificateExpiry)
+	if err != nil {
+		return nil, err
+	}
+	return &models.EmployeeTraining{
+		EmployeeID:        in.EmployeeID,
+		TrainingID:        in.TrainingID,
+		Status:            in.Status,
+		StartDate:         startDate,
+		EndDate:           endDate,
+		CompletionDate:    completionDate,
+		Score:             in.Score,
+		Grade:             in.Grade,
+		CertificateNumber: in.CertificateNumber,
+		CertificatePath:   in.CertificatePath,
+		CertificateExpiry: certificateExpiry,
+		Feedback:          in.Feedback,
+		Rating:            in.Rating,
+		Notes:             in.Notes,
+		ApprovedBy:        in.ApprovedBy,
+	}, nil
+}
+
 func (h *TrainingHandler) CreateEmployeeTraining(c *gin.Context) {
-	var et models.EmployeeTraining
-	if err := c.ShouldBindJSON(&et); err != nil {
+	var in employeeTrainingInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.CreateEmployeeTraining(&et); err != nil {
+	et, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.CreateEmployeeTraining(et); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -139,12 +198,17 @@ func (h *TrainingHandler) UpdateEmployeeTraining(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
-	var et models.EmployeeTraining
-	if err := c.ShouldBindJSON(&et); err != nil {
+	var in employeeTrainingInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.UpdateEmployeeTraining(id, &et); err != nil {
+	et, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.UpdateEmployeeTraining(id, et); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}

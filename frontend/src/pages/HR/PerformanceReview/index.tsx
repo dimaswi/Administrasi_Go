@@ -35,6 +35,7 @@ export default function PerformanceReviewIndex() {
     const [page, setPage] = useState(1);
     const [perPage, setPerPage] = useState(10);
     const [searchTerm, setSearchTerm] = useState('');
+    const [statusTab, setStatusTab] = useState<'all' | 'ready' | 'waiting_staff' | 'completed'>('all');
 
     useEffect(() => {
         fetchData();
@@ -43,7 +44,7 @@ export default function PerformanceReviewIndex() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const res = await api.get('/performance-reviews');
+            const res = await api.get('/performance-reviews?scope=team');
             setData(Array.isArray(res.data) ? res.data : []);
         } catch (error) {
             console.error('Error fetching performance reviews:', error);
@@ -66,12 +67,24 @@ export default function PerformanceReviewIndex() {
         }
     };
 
-    const filteredData = data.filter(item =>
-        (item.employee_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-        (item.employee_nik?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-        (item.period_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-        (item.status_label?.toLowerCase() || '').includes(searchTerm.toLowerCase())
-    );
+    const counts = {
+        all: data.length,
+        ready: data.filter((i) => i.status === 'self_review' || i.status === 'manager_review').length,
+        waiting_staff: data.filter((i) => i.status === 'draft').length,
+        completed: data.filter((i) => i.status === 'completed').length,
+    };
+
+    const filteredData = data.filter(item => {
+        if (statusTab === 'ready' && item.status !== 'self_review' && item.status !== 'manager_review') return false;
+        if (statusTab === 'waiting_staff' && item.status !== 'draft') return false;
+        if (statusTab === 'completed' && item.status !== 'completed') return false;
+        return (
+            (item.employee_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+            (item.employee_nik?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+            (item.period_name?.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
+            (item.status_label?.toLowerCase() || '').includes(searchTerm.toLowerCase())
+        );
+    });
 
     const total = filteredData.length;
     const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage);
@@ -205,8 +218,38 @@ export default function PerformanceReviewIndex() {
     return (
         <HrLayout>
             <IndexPage
-                title="Penilaian Kinerja Pegawai"
-                description="Evaluasi performa berkala karyawan berdasarkan indikator KPI dan arahan kompetensi."
+                title="Penilaian Tim / Penguji"
+                description="Daftar penilaian kinerja bawahan dan tim yang perlu Anda evaluasi."
+                headerExtra={
+                    <div className="inline-flex items-center rounded-[5px] border border-[var(--line-strong)] bg-[var(--subtle)] p-0.5 text-[11.5px]">
+                        {[
+                            { key: 'all' as const, label: 'Semua', count: counts.all },
+                            { key: 'ready' as const, label: 'Siap Dinilai', count: counts.ready },
+                            { key: 'waiting_staff' as const, label: 'Menunggu Staf', count: counts.waiting_staff },
+                            { key: 'completed' as const, label: 'Selesai', count: counts.completed },
+                        ].map((tab) => (
+                            <button
+                                key={tab.key}
+                                type="button"
+                                onClick={() => { setStatusTab(tab.key); setPage(1); }}
+                                className={`inline-flex items-center gap-1.5 rounded-[4px] px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                                    statusTab === tab.key
+                                        ? 'bg-[var(--canvas)] text-[var(--ink)] shadow-xs'
+                                        : 'text-[var(--ink-3)] hover:text-[var(--ink)]'
+                                }`}
+                            >
+                                <span>{tab.label}</span>
+                                <span className={`font-mono text-[10px] px-1 rounded-[3px] ${
+                                    statusTab === tab.key
+                                        ? 'bg-[var(--wa-tint)] text-[var(--wa)] font-bold'
+                                        : 'bg-[var(--line)]/60 text-[var(--ink-3)]'
+                                }`}>
+                                    {tab.count}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                }
                 actions={[
                     ...(hasPermission('performance_period.view') ? [{ label: 'Periode Penilaian', href: '/hr/performance-periods', variant: 'outline' as const }] : []),
                     ...(hasPermission('performance_review.create') ? [{ label: 'Buat Penilaian', href: '/hr/performance-reviews/create', icon: Plus }] : []),

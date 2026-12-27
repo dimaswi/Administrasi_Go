@@ -105,6 +105,16 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 	employeeDetailRepo := repository.NewEmployeeDetailRepository(db)
 	employeeDetailHandler := handler.NewEmployeeDetailHandler(employeeDetailRepo)
 
+	// New Enterprise HR & Admin Feature Handlers
+	approvalNotificationHandler := handler.NewApprovalNotificationHandler(db, roleRepo)
+	leaveBalanceHandler := handler.NewLeaveBalanceHandler(db)
+	overtimeCorrectionHandler := handler.NewOvertimeCorrectionHandler(db)
+	credentialHandler := handler.NewCredentialHandler(db)
+	documentRepositoryHandler := handler.NewDocumentRepositoryHandler(db)
+	auditLogHandler := handler.NewAuditLogHandler(db)
+	payrollHandler := handler.NewPayrollHandler(db)
+	kioskAttendanceHandler := handler.NewKioskAttendanceHandler(db, jwtSecret)
+
 	api := r.Group("/api")
 	{
 		// Public routes
@@ -120,6 +130,7 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 		// Protected routes
 		protected := api.Group("/")
 		protected.Use(middleware.JWTAuthMiddleware(jwtSecret))
+		protected.Use(middleware.AuditLogger(db))
 		{
 			// Auth User Info
 			protected.GET("/auth/me", authHandler.Me)
@@ -250,6 +261,8 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 			leaves := protected.Group("/leaves")
 			{
 				leaves.GET("", leaveHandler.GetAll)
+				leaves.GET("/available-letters", leaveHandler.GetAvailableLetters)
+				leaves.POST("/upload-attachment", leaveHandler.UploadAttachment)
 				leaves.GET("/:id", leaveHandler.GetByID)
 				leaves.POST("", leaveHandler.Create)
 				leaves.PUT("/:id/status", middleware.RequirePermission(roleRepo, "leave.approve"), leaveHandler.UpdateStatus)
@@ -485,6 +498,80 @@ func SetupRouter(db *sqlx.DB, jwtSecret string) *gin.Engine {
 				calibration.PUT("/:id", middleware.RequirePermission(roleRepo, "calibration.edit"), performanceHandler.UpdateCalibrationSession)
 				calibration.DELETE("/:id", middleware.RequirePermission(roleRepo, "calibration.delete"), performanceHandler.DeleteCalibrationSession)
 			}
+
+			// 1. Approval Center & Notifications
+			protected.GET("/approvals/inbox", approvalNotificationHandler.GetApprovalInbox)
+			protected.POST("/notifications/:id/read", approvalNotificationHandler.MarkNotificationRead)
+			protected.POST("/notifications/read-all", approvalNotificationHandler.MarkAllNotificationsRead)
+
+			// 2. Leave Balances (Saldo Cuti Tahunan)
+			leaveBalances := protected.Group("/leave-balances")
+			{
+				leaveBalances.GET("", middleware.RequirePermission(roleRepo, "leave_balance.view"), leaveBalanceHandler.GetAll)
+				leaveBalances.PUT("/:id", middleware.RequirePermission(roleRepo, "leave_balance.edit"), leaveBalanceHandler.Update)
+				leaveBalances.POST("/reset-year", middleware.RequirePermission(roleRepo, "leave_balance.edit"), leaveBalanceHandler.InitializeYear)
+			}
+
+			// 3. Overtime Requests & Attendance Corrections
+			overtimes := protected.Group("/overtime-requests")
+			{
+				overtimes.GET("", middleware.RequirePermission(roleRepo, "overtime.view"), overtimeCorrectionHandler.GetAllOvertimes)
+				overtimes.GET("/:id", middleware.RequirePermission(roleRepo, "overtime.view"), overtimeCorrectionHandler.GetOvertimeByID)
+				overtimes.POST("", middleware.RequirePermission(roleRepo, "overtime.create"), overtimeCorrectionHandler.CreateOvertime)
+				overtimes.PUT("/:id", middleware.RequirePermission(roleRepo, "overtime.edit"), overtimeCorrectionHandler.UpdateOvertime)
+				overtimes.POST("/:id/review", middleware.RequirePermission(roleRepo, "overtime.approve"), overtimeCorrectionHandler.ReviewOvertime)
+			}
+			corrections := protected.Group("/attendance-corrections")
+			{
+				corrections.GET("", middleware.RequirePermission(roleRepo, "attendance_correction.view"), overtimeCorrectionHandler.GetAllCorrections)
+				corrections.GET("/:id", middleware.RequirePermission(roleRepo, "attendance_correction.view"), overtimeCorrectionHandler.GetCorrectionByID)
+				corrections.POST("", middleware.RequirePermission(roleRepo, "attendance_correction.create"), overtimeCorrectionHandler.CreateCorrection)
+				corrections.PUT("/:id", middleware.RequirePermission(roleRepo, "attendance_correction.edit"), overtimeCorrectionHandler.UpdateCorrection)
+				corrections.POST("/:id/review", middleware.RequirePermission(roleRepo, "attendance_correction.approve"), overtimeCorrectionHandler.ReviewCorrection)
+			}
+
+			// 4. Employee Credentials (STR, SIP, SIK, Kontrak)
+			credentials := protected.Group("/employee-credentials")
+			{
+				credentials.GET("", middleware.RequirePermission(roleRepo, "credential.view"), credentialHandler.GetAll)
+				credentials.GET("/:id", middleware.RequirePermission(roleRepo, "credential.view"), credentialHandler.GetByID)
+				credentials.POST("", middleware.RequirePermission(roleRepo, "credential.create"), credentialHandler.Create)
+				credentials.PUT("/:id", middleware.RequirePermission(roleRepo, "credential.edit"), credentialHandler.Update)
+				credentials.DELETE("/:id", middleware.RequirePermission(roleRepo, "credential.delete"), credentialHandler.Delete)
+			}
+
+			// 5. Document Repository (SOP, SK, Akreditasi)
+			docRepo := protected.Group("/document-repository")
+			{
+				docRepo.GET("", middleware.RequirePermission(roleRepo, "document_repository.view"), documentRepositoryHandler.GetAll)
+				docRepo.GET("/:id", middleware.RequirePermission(roleRepo, "document_repository.view"), documentRepositoryHandler.GetByID)
+				docRepo.POST("", middleware.RequirePermission(roleRepo, "document_repository.create"), documentRepositoryHandler.Create)
+				docRepo.PUT("/:id", middleware.RequirePermission(roleRepo, "document_repository.edit"), documentRepositoryHandler.Update)
+				docRepo.DELETE("/:id", middleware.RequirePermission(roleRepo, "document_repository.delete"), documentRepositoryHandler.Delete)
+			}
+
+			// 6. Audit Logs
+			protected.GET("/audit-logs", middleware.RequirePermission(roleRepo, "audit_log.view"), auditLogHandler.GetAll)
+
+			// 7. Payroll Lite
+			payroll := protected.Group("/payroll")
+			{
+				payroll.GET("/columns", middleware.RequirePermission(roleRepo, "payroll.view"), payrollHandler.GetColumns)
+				payroll.POST("/columns", middleware.RequirePermission(roleRepo, "payroll.edit"), payrollHandler.CreateColumn)
+				payroll.DELETE("/columns/:id", middleware.RequirePermission(roleRepo, "payroll.edit"), payrollHandler.DeleteColumn)
+				payroll.GET("/periods", middleware.RequirePermission(roleRepo, "payroll.view"), payrollHandler.GetPeriods)
+				payroll.POST("/periods", middleware.RequirePermission(roleRepo, "payroll.create"), payrollHandler.CreatePeriod)
+				payroll.GET("/periods/:id/items", middleware.RequirePermission(roleRepo, "payroll.view"), payrollHandler.GetPeriodItems)
+				payroll.PUT("/periods/:id/status", middleware.RequirePermission(roleRepo, "payroll.finalize"), payrollHandler.UpdatePeriodStatus)
+				payroll.GET("/items/:id", middleware.RequirePermission(roleRepo, "payroll.view"), payrollHandler.GetItemByID)
+				payroll.PUT("/items/:id", middleware.RequirePermission(roleRepo, "payroll.edit"), payrollHandler.UpdateItem)
+				payroll.DELETE("/items/:id", middleware.RequirePermission(roleRepo, "payroll.edit"), payrollHandler.DeleteItem)
+			}
+
+			// 8. Kiosk QR Attendance (Tanpa GPS) & HR Dashboard Summary
+			protected.GET("/hr/dashboard-summary", kioskAttendanceHandler.GetHRDashboardSummary)
+			protected.GET("/attendances/kiosk-token", middleware.RequireAnyPermission(roleRepo, "attendance.kiosk_display", "attendance.view"), kioskAttendanceHandler.GetKioskToken)
+			protected.POST("/attendances/kiosk-checkin", kioskAttendanceHandler.KioskCheckInOut)
 		}
 	}
 

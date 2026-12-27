@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { DoorOpen } from 'lucide-react';
-import { FormCard } from '@/components/ui/form-card';
+import { FormCard, FormSection } from '@/components/ui/form-card';
 import api from '@/lib/api';
 
 export default function RoomCreate() {
@@ -62,10 +62,13 @@ export default function RoomCreate() {
                 submitText="Simpan Ruangan"
                 onCancel={() => navigate('/admin/rooms')}
             >
-                <div className="space-y-5">
+                <FormSection
+                    title="Identitas & Lokasi Ruangan"
+                    description="Tentukan nama ruangan, lokasi gedung, lantai, dan kapasitas maksimal peserta"
+                >
                     <div className="space-y-1.5">
-                        <Label htmlFor="name" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Nama Ruangan <span className="text-rose-500">*</span>
+                        <Label htmlFor="name">
+                            Nama Ruangan <span className="text-[var(--danger)]">*</span>
                         </Label>
                         <Input 
                             id="name" 
@@ -74,41 +77,35 @@ export default function RoomCreate() {
                             value={formData.name} 
                             onChange={handleChange} 
                             placeholder="Contoh: Ruang Rapat Utama"
-                            className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                            className="h-9 text-sm"
                         />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-1.5">
-                            <Label htmlFor="building" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Gedung / Lokasi
-                            </Label>
+                            <Label htmlFor="building">Gedung / Lokasi</Label>
                             <Input 
                                 id="building" 
                                 name="building" 
                                 value={formData.building} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: Gedung A"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="h-9 text-sm"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="floor" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Lantai
-                            </Label>
+                            <Label htmlFor="floor">Lantai</Label>
                             <Input 
                                 id="floor" 
                                 name="floor" 
                                 value={formData.floor} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: Lantai 2"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                                className="h-9 text-sm"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="capacity" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                                Kapasitas (Orang)
-                            </Label>
+                            <Label htmlFor="capacity">Kapasitas (Orang)</Label>
                             <Input 
                                 id="capacity" 
                                 name="capacity" 
@@ -116,15 +113,18 @@ export default function RoomCreate() {
                                 value={formData.capacity} 
                                 onChange={handleChange} 
                                 placeholder="Contoh: 20"
-                                className="h-9 rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm font-mono"
+                                className="h-9 text-sm font-mono"
                             />
                         </div>
                     </div>
+                </FormSection>
 
+                <FormSection
+                    title="Fasilitas & Status Operasional"
+                    description="Catat kelengkapan sarana ruangan dan status ketersediaan untuk jadwal rapat"
+                >
                     <div className="space-y-1.5">
-                        <Label htmlFor="facilities" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Fasilitas
-                        </Label>
+                        <Label htmlFor="facilities">Fasilitas</Label>
                         <Textarea 
                             id="facilities" 
                             name="facilities" 
@@ -132,14 +132,12 @@ export default function RoomCreate() {
                             onChange={handleChange} 
                             placeholder="Contoh: Proyektor, AC, Whiteboard, Sound System, TV Display"
                             rows={3}
-                            className="rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                            className="text-sm"
                         />
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="description" className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 uppercase tracking-wider block">
-                            Keterangan Tambahan
-                        </Label>
+                        <Label htmlFor="description">Keterangan Tambahan</Label>
                         <Textarea 
                             id="description" 
                             name="description" 
@@ -147,16 +145,16 @@ export default function RoomCreate() {
                             onChange={handleChange} 
                             rows={3}
                             placeholder="Catatan penggunaan ruangan..."
-                            className="rounded-none border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-none text-sm"
+                            className="text-sm"
                         />
                     </div>
 
-                    <div className="flex items-center justify-between border border-neutral-200 dark:border-neutral-800 p-3 bg-neutral-50/50 dark:bg-neutral-900/40">
+                    <div className="flex items-center justify-between rounded-[6px] border border-[var(--line)] p-3.5 bg-[var(--subtle)]">
                         <div>
-                            <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 uppercase tracking-wide block">
+                            <span className="text-xs font-semibold text-[var(--ink)] block">
                                 Status Ruangan
                             </span>
-                            <p className="text-xs text-neutral-500">
+                            <p className="text-xs text-[var(--ink-3)]">
                                 {formData.is_active ? 'Ruangan aktif dan dapat dipilih untuk peminjaman rapat' : 'Ruangan dinonaktifkan / dalam perawatan'}
                             </p>
                         </div>
@@ -166,7 +164,7 @@ export default function RoomCreate() {
                             onCheckedChange={handleSwitchChange}
                         />
                     </div>
-                </div>
+                </FormSection>
             </FormCard>
         </AdminLayout>
     );

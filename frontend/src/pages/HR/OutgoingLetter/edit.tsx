@@ -35,6 +35,8 @@ export default function OutgoingLetterEdit() {
     });
 
     const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+    const [templateSnapshot, setTemplateSnapshot] = useState<any>(null);
+    const [templateSourceMode, setTemplateSourceMode] = useState<'snapshot' | 'latest'>('snapshot');
     const [signatories, setSignatories] = useState<any[]>([]);
     const [previewScale, setPreviewScale] = useState(0.67);
 
@@ -78,6 +80,15 @@ export default function OutgoingLetterEdit() {
                             letter_number: letter.letter_number || null
                         });
 
+                        if (letter.template_snapshot) {
+                            try {
+                                const snap = typeof letter.template_snapshot === 'string'
+                                    ? JSON.parse(letter.template_snapshot)
+                                    : letter.template_snapshot;
+                                setTemplateSnapshot(snap);
+                            } catch (e) { }
+                        }
+
                         // We don't set signatories here yet because the template useEffect will reset it.
                         // We will merge it inside the template useEffect.
                         // So let's store existing signatories temporarily
@@ -93,9 +104,15 @@ export default function OutgoingLetterEdit() {
         fetchInitialData();
     }, [id]);
 
-    // When template changes, parse its JSON settings
+    // When template or source mode changes, parse its JSON settings
     useEffect(() => {
-        const template = templates.find(t => t.id.toString() === formData.template_id);
+        const useSnapshot =
+            templateSourceMode === 'snapshot' &&
+            templateSnapshot &&
+            (!formData.template_id || templateSnapshot.id?.toString() === formData.template_id);
+        const template = useSnapshot
+            ? templateSnapshot
+            : templates.find(t => t.id.toString() === formData.template_id);
         if (template) {
             const parseJson = (str: any, defaultVal: any) => {
                 try { return typeof str === 'string' ? JSON.parse(str) : (str || defaultVal); }
@@ -158,7 +175,7 @@ export default function OutgoingLetterEdit() {
             setSelectedTemplate(null);
             setSignatories([]);
         }
-    }, [formData.template_id, templates]);
+    }, [formData.template_id, templates, templateSnapshot, templateSourceMode]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -197,6 +214,7 @@ export default function OutgoingLetterEdit() {
                 subject: formData.subject,
                 letter_date: formData.letter_date,
                 variable_values: JSON.stringify(finalVars),
+                refresh_template_snapshot: templateSourceMode === 'latest',
                 signatories: validSignatories.map(s => ({
                     user_id: parseInt(s.user_id),
                     slot_id: s.slot_id,
@@ -304,6 +322,45 @@ export default function OutgoingLetterEdit() {
                                                         disabled={true}
                                                     />
                                                 </div>
+
+                                                {templateSnapshot && (
+                                                    <div className="rounded-[6px] border border-[var(--line-strong)] bg-[var(--subtle)]/70 p-3 space-y-2">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <span className="text-[11.5px] font-semibold text-[var(--ink)]">
+                                                                Versi Template Surat
+                                                            </span>
+                                                            <div className="inline-flex rounded-[5px] border border-[var(--line-strong)] bg-[var(--canvas)] p-0.5 text-[11px]">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setTemplateSourceMode('snapshot')}
+                                                                    className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                                                                        templateSourceMode === 'snapshot'
+                                                                            ? 'bg-[var(--wa)] text-white'
+                                                                            : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                                                                    }`}
+                                                                >
+                                                                    Tetap Pakai Snapshot
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setTemplateSourceMode('latest')}
+                                                                    className={`rounded-[4px] px-2.5 py-1 font-medium transition-colors cursor-pointer ${
+                                                                        templateSourceMode === 'latest'
+                                                                            ? 'bg-[var(--wa)] text-white'
+                                                                            : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
+                                                                    }`}
+                                                                >
+                                                                    Ambil Template Terbaru
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        <p className="text-[11px] text-[var(--ink-3)] leading-relaxed">
+                                                            {templateSourceMode === 'snapshot'
+                                                                ? 'Menggunakan salinan template asli saat surat dibuat. Perubahan pada Master Template tidak mengubah surat ini.'
+                                                                : 'Mengambil versi terbaru dari Master Template. Snapshot surat akan ikut diperbarui saat Anda menekan Simpan.'}
+                                                        </p>
+                                                    </div>
+                                                )}
                                                 <div className="space-y-2">
                                                     <Label className="flex gap-1">Tanggal Surat <span className="text-destructive">*</span></Label>
                                                     <Input

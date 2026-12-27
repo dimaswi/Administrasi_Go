@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SearchableSelect } from '@/components/SearchableSelect';
+import { LeaveLetterAttachmentPicker, LeaveLetterBadge, type LeaveLetterValue } from '@/components/LeaveLetterAttachmentPicker';
 import { Eye, CheckCircle, XCircle, FileText, Plus, CalendarPlus, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -25,6 +26,11 @@ interface Leave {
   end_date: string;
   total_days: number;
   reason: string;
+  attachment?: string | null;
+  letter_source?: string | null;
+  letter_ref_id?: number | null;
+  letter_number?: string | null;
+  letter_subject?: string | null;
   delegation_to?: number;
   delegation_to_name?: string;
   status: string;
@@ -72,6 +78,12 @@ export default function LeaveMonitoring() {
     reason: '',
     delegation_to: '',
     status: 'approved', // Admin default langsung disetujui (ACC)
+  });
+  const [createLetter, setCreateLetter] = useState<LeaveLetterValue>({
+    letter_source: 'none',
+    letter_ref_id: null,
+    attachment: null,
+    attachment_name: null,
   });
 
   const fetchLeaves = async () => {
@@ -206,6 +218,12 @@ export default function LeaveMonitoring() {
         end_date: createForm.end_date,
         total_days: totalDays > 0 ? totalDays : 1,
         reason: createForm.reason.trim(),
+        attachment: createLetter.letter_source === 'upload' ? createLetter.attachment : null,
+        letter_source: createLetter.letter_source === 'none' ? null : createLetter.letter_source,
+        letter_ref_id:
+          createLetter.letter_source === 'outgoing_letter' || createLetter.letter_source === 'incoming_letter'
+            ? createLetter.letter_ref_id
+            : null,
         delegation_to: createForm.delegation_to ? parseInt(createForm.delegation_to) : null,
         status: createForm.status || 'approved',
       });
@@ -221,6 +239,7 @@ export default function LeaveMonitoring() {
         delegation_to: '',
         status: 'approved',
       });
+      setCreateLetter({ letter_source: 'none', letter_ref_id: null, attachment: null, attachment_name: null });
       fetchLeaves();
     } catch (err: any) {
       toast.error(err?.response?.data?.error || "Gagal mencatat cuti / izin.");
@@ -304,6 +323,21 @@ export default function LeaveMonitoring() {
         </span>
       ) : (
         <span className="text-xs text-muted-foreground italic">-</span>
+      ),
+    },
+    {
+      key: 'letter',
+      label: 'Surat / Lampiran',
+      className: 'whitespace-nowrap',
+      render: (leave: Leave) => (
+        <LeaveLetterBadge
+          compact
+          attachment={leave.attachment}
+          letterSource={leave.letter_source}
+          letterRefId={leave.letter_ref_id}
+          letterNumber={leave.letter_number}
+          letterSubject={leave.letter_subject}
+        />
       ),
     },
     {
@@ -408,6 +442,17 @@ export default function LeaveMonitoring() {
                 <div className="col-span-2 mt-2 font-medium text-amber-700 dark:text-amber-400">
                   {selectedLeave.delegation_to_name ? `👤 ${selectedLeave.delegation_to_name}` : '-'}
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-muted-foreground">Surat / Dokumen Pendukung</div>
+                <LeaveLetterBadge
+                  attachment={selectedLeave.attachment}
+                  letterSource={selectedLeave.letter_source}
+                  letterRefId={selectedLeave.letter_ref_id}
+                  letterNumber={selectedLeave.letter_number}
+                  letterSubject={selectedLeave.letter_subject}
+                />
               </div>
 
               {selectedLeave.status === 'pending' && (
@@ -530,6 +575,8 @@ export default function LeaveMonitoring() {
                 required
               />
             </div>
+
+            <LeaveLetterAttachmentPicker value={createLetter} onChange={setCreateLetter} />
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">

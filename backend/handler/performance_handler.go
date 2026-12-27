@@ -14,10 +14,31 @@ import (
 
 func parseFlexDate(raw string) (time.Time, error) {
 	s := strings.TrimSpace(raw)
-	if t, err := time.Parse("2006-01-02", s); err == nil {
-		return t, nil
+	layouts := []string{
+		"2006-01-02",
+		"2006-01-02T15:04",
+		"2006-01-02T15:04:05",
+		"2006-01-02 15:04:05",
+		time.RFC3339,
+		time.RFC3339Nano,
 	}
-	return time.Parse(time.RFC3339, s)
+	for _, layout := range layouts {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, &time.ParseError{Layout: "2006-01-02", Value: s, Message: "format tanggal harus YYYY-MM-DD"}
+}
+
+func parseFlexDatePtr(raw *string) (*time.Time, error) {
+	if raw == nil || strings.TrimSpace(*raw) == "" {
+		return nil, nil
+	}
+	t, err := parseFlexDate(*raw)
+	if err != nil {
+		return nil, err
+	}
+	return &t, nil
 }
 
 type performancePeriodInput struct {
@@ -188,14 +209,18 @@ func (h *PerformanceHandler) GetAllReviews(c *gin.Context) {
 	search := c.Query("search")
 	periodID, _ := strconv.Atoi(c.Query("period_id"))
 	status := c.Query("status")
+	scope := c.Query("scope") // "mine", "team", or ""
 
 	userID, isAdmin := h.currentUserAndAdmin(c)
 	var viewerUserID *int
-	if !isAdmin {
+	if scope == "mine" {
+		// Always scope strictly to logged-in user's own reviews
+		viewerUserID = userID
+	} else if !isAdmin {
 		viewerUserID = userID
 	}
 
-	data, err := h.repo.GetAllReviews(search, periodID, status, viewerUserID)
+	data, err := h.repo.GetAllReviews(search, periodID, status, viewerUserID, scope)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -400,13 +425,46 @@ func (h *PerformanceHandler) GetFeedback360SessionByID(c *gin.Context) {
 	c.JSON(http.StatusOK, fs)
 }
 
+type feedback360SessionInput struct {
+	PeriodID    int     `json:"period_id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description"`
+	StartDate   string  `json:"start_date"`
+	EndDate     string  `json:"end_date"`
+	Status      string  `json:"status"`
+}
+
+func (in *feedback360SessionInput) toModel() (*models.Feedback360Session, error) {
+	start, err := parseFlexDate(in.StartDate)
+	if err != nil {
+		return nil, err
+	}
+	end, err := parseFlexDate(in.EndDate)
+	if err != nil {
+		return nil, err
+	}
+	return &models.Feedback360Session{
+		PeriodID:    in.PeriodID,
+		Name:        in.Name,
+		Description: in.Description,
+		StartDate:   start,
+		EndDate:     end,
+		Status:      in.Status,
+	}, nil
+}
+
 func (h *PerformanceHandler) CreateFeedback360Session(c *gin.Context) {
-	var fs models.Feedback360Session
-	if err := c.ShouldBindJSON(&fs); err != nil {
+	var in feedback360SessionInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.CreateFeedback360Session(&fs); err != nil {
+	fs, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.CreateFeedback360Session(fs); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -419,12 +477,17 @@ func (h *PerformanceHandler) UpdateFeedback360Session(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
-	var fs models.Feedback360Session
-	if err := c.ShouldBindJSON(&fs); err != nil {
+	var in feedback360SessionInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.UpdateFeedback360Session(id, &fs); err != nil {
+	fs, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.UpdateFeedback360Session(id, fs); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -472,13 +535,40 @@ func (h *PerformanceHandler) GetCalibrationSessionByID(c *gin.Context) {
 	c.JSON(http.StatusOK, cs)
 }
 
+type calibrationSessionInput struct {
+	PeriodID    int     `json:"period_id"`
+	Name        string  `json:"name"`
+	Description *string `json:"description"`
+	Date        string  `json:"date"`
+	Status      string  `json:"status"`
+}
+
+func (in *calibrationSessionInput) toModel() (*models.CalibrationSession, error) {
+	d, err := parseFlexDate(in.Date)
+	if err != nil {
+		return nil, err
+	}
+	return &models.CalibrationSession{
+		PeriodID:    in.PeriodID,
+		Name:        in.Name,
+		Description: in.Description,
+		Date:        d,
+		Status:      in.Status,
+	}, nil
+}
+
 func (h *PerformanceHandler) CreateCalibrationSession(c *gin.Context) {
-	var cs models.CalibrationSession
-	if err := c.ShouldBindJSON(&cs); err != nil {
+	var in calibrationSessionInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.CreateCalibrationSession(&cs); err != nil {
+	cs, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.CreateCalibrationSession(cs); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -491,12 +581,17 @@ func (h *PerformanceHandler) UpdateCalibrationSession(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
 		return
 	}
-	var cs models.CalibrationSession
-	if err := c.ShouldBindJSON(&cs); err != nil {
+	var in calibrationSessionInput
+	if err := c.ShouldBindJSON(&in); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := h.repo.UpdateCalibrationSession(id, &cs); err != nil {
+	cs, err := in.toModel()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal tidak valid: " + err.Error()})
+		return
+	}
+	if err := h.repo.UpdateCalibrationSession(id, cs); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
